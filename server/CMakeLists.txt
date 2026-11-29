@@ -96,6 +96,7 @@ set(VERTEX_ADT_LS_CORE_SOURCES
   src/command_parse.cpp
   src/semantic_tokens.cpp
   src/validate.cpp
+  src/validate_profile.cpp
   src/validate_type_timeline.cpp
   src/validate_if_loop_indent.cpp
   src/validate_command_syntax.cpp

@@ -34,6 +34,7 @@
 #include "control_block_pairing.h"
 #include "indent_formatter.h"
 #include "text_util.h"
+#include "validate_profile.h"
 #include "dbcreate_field_completion.h"
 #include "debug_filename_completion.h"
 #include "debug_trace.h"
@@ -243,6 +244,14 @@ struct SignatureHelpSitesRequest
   static constexpr auto Kind = lsp::MessageKind::Request;
   using Params = lsp::TextDocumentPositionParams;
   using Result = lsp::Array<lsp::Position>;
+};
+
+// Validate profile totals (validate_profile.h). Params `{ "reset": bool }`.
+struct ValidateProfileRequest
+{
+  static constexpr auto Kind = lsp::MessageKind::Request;
+  using Params = lsp::json::Value;
+  using Result = lsp::json::Value;
 };
 
 struct ReferencesRequest
@@ -1132,6 +1141,30 @@ auto main() -> int
         -> lsp::RequestResult<lsp::TextDocumentCompletionResult>
       {
         return completionRequest(std::move(params), true);
+      });
+
+    endpoint.messageHandler().onCustom<ValidateProfileRequest>(
+      "vertexadt/validateProfile",
+      [&](lsp::json::Value&& rawParams) -> lsp::json::Value
+      {
+        lsp::json::Array entries;
+        for (const auto& entry : vertexadt::validateProfileSnapshot())
+        {
+          lsp::json::Object row;
+          row["name"] = lsp::json::Value(entry.name);
+          row["calls"] = lsp::json::Value(static_cast<double>(entry.calls));
+          row["ms"] = lsp::json::Value(static_cast<double>(entry.nanoseconds) / 1e6);
+          entries.push_back(lsp::json::Value(std::move(row)));
+        }
+        const auto* reset = rawParams.isObject() ? rawParams.object().find("reset") : nullptr;
+        if (reset && reset->isBoolean() && reset->boolean())
+        {
+          vertexadt::validateProfileReset();
+        }
+        lsp::json::Object result;
+        result["enabled"] = lsp::json::Value(vertexadt::validateProfileEnabled());
+        result["entries"] = lsp::json::Value(std::move(entries));
+        return lsp::json::Value(std::move(result));
       });
 
     endpoint.messageHandler().onCustom<SignatureHelpSitesRequest>(
