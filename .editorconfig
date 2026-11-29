@@ -5,3 +5,7 @@ end_of_line = lf
 
 [*.{bat,cmd}]
 end_of_line = crlf
+
+# test-fixtures/ keeps each file's own line endings (see .gitattributes).
+[test-fixtures/**]
+end_of_line = unset

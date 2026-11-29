@@ -37,5 +37,6 @@ cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\Tools\VsDe
 
 ## Conventions
 
+- Line endings: everything is LF except `test-fixtures/`, which is stored byte-for-byte (mostly CRLF, some LF; the oracle tapes depend on the exact bytes). Keep a fixture's existing line endings when editing it.
 - Use the glossary's terms in code, comments and docs; `CONTEXT.md` lists the names to avoid.
 - Record user-visible changes in `CHANGELOG_ADT.md`; a design decision gets an ADR in `docs/adr/` (next free number, same format as the others).
