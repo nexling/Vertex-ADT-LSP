@@ -376,40 +376,77 @@ auto buildDocumentPrep(
     prep->neighborhoodGeneration = state.generation;
   }
 
+  const auto indexByName = [](TypeTimeline& types) {
+    types.byName.clear();
+    for (std::size_t i = 0; i < types.writes.size(); ++i)
+    {
+      types.byName[types.writes[i].name].push_back(i);
+    }
+  };
   CrossCallAnalysis analysis;
-  if (injection)
+  const auto collect = [&](const CrossCallInjection* with) {
+    ctx.injection = with;
+    if (analysis.sameInjectionPrep)
+    {
+      prep->types = analysis.sameInjectionPrep->types;
+    }
+    else
+    {
+      collectTypeTimeline(ctx);
+    }
+    ctx.injection = nullptr;
+    indexByName(prep->types);
+  };
+
+  if (injection || !stores.crossCall || !stores.layout)
   {
-    ctx.injection = injection;
-  }
-  else if (stores.crossCall && stores.layout)
-  {
-    const CrossCallEnvironment env{
-      .layout = stores.layout,
-      .index = stores.index,
-      .textForPath = stores.textForPath,
-      .includedParents = stores.includedParents,
-      .strictModeEnabled = settings.strictModeEnabled,
-      .pollCancel = throwIfCanceled,
-    };
-    analysis = stores.crossCall->analyze(
-      pathFromUri(prep->snapshot.uri), prep->snapshot.text, env);
-    prep->crossCall = analysis.report;
-    ctx.injection = &analysis.injection;
+    collect(injection);
+    return prep;
   }
 
-  if (analysis.sameInjectionPrep)
+  const CrossCallEnvironment env{
+    .layout = stores.layout,
+    .index = stores.index,
+    .textForPath = stores.textForPath,
+    .includedParents = stores.includedParents,
+    .strictModeEnabled = settings.strictModeEnabled,
+    .pollCancel = throwIfCanceled,
+  };
+  const auto path = pathFromUri(prep->snapshot.uri);
+  // The same text, extracts and settings with parameter writes only: what
+  // callees read for this file's arguments (cross_call_types.h commit).
+  const ParamsOnlyPrep paramsOnly = [&](const CrossCallInjection& paramsInjection) {
+    auto paramsPrep = std::make_shared<DocumentPrep>();
+    paramsPrep->snapshot = prep->snapshot;
+    paramsPrep->lines = splitLines(paramsPrep->snapshot.text);
+    paramsPrep->sections = prep->sections;
+    paramsPrep->live = prep->live;
+    paramsPrep->neighborhood = prep->neighborhood;
+    paramsPrep->neighborhoodGeneration = prep->neighborhoodGeneration;
+    paramsPrep->strictModeEnabled = prep->strictModeEnabled;
+    ValidateContext paramsCtx;
+    paramsCtx.prep = paramsPrep;
+    paramsCtx.buildingTypes = &paramsPrep->types;
+    paramsCtx.settings = settings;
+    paramsCtx.stores = stores;
+    paramsCtx.throwIfCanceled = throwIfCanceled;
+    paramsCtx.injection = &paramsInjection;
+    collectTypeTimeline(paramsCtx);
+    paramsCtx.injection = nullptr;
+    indexByName(paramsPrep->types);
+    return std::shared_ptr<const DocumentPrep>(std::move(paramsPrep));
+  };
+  for (const bool forceWalk : {false, true})
   {
-    prep->types = analysis.sameInjectionPrep->types;
-  }
-  else
-  {
-    collectTypeTimeline(ctx);
-  }
-  ctx.injection = nullptr;
-  prep->types.byName.clear();
-  for (std::size_t i = 0; i < prep->types.writes.size(); ++i)
-  {
-    prep->types.byName[prep->types.writes[i].name].push_back(i);
+    analysis = stores.crossCall->analyze(path, prep->snapshot.text, env, forceWalk);
+    prep->crossCall = analysis.report;
+    collect(&analysis.injection);
+    // A reused analysis whose argument types moved walks again
+    // (docs/adr/0032-cross-call-analysis-reuse.md).
+    if (stores.crossCall->commit(path, analysis, *prep, paramsOnly) || !analysis.reused)
+    {
+      break;
+    }
   }
   return prep;
 }

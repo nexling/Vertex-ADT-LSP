@@ -454,6 +454,15 @@ endif()
 # (docs/adr/0027-native-infinite-loop-warnings.md; not shipped, not in ALL):
 #   cmake --build build --config Release --target infinite-loops-test
 #   build\Release\infinite-loops-test.exe
+add_executable(cross-call-reuse-test EXCLUDE_FROM_ALL
+  tests/cross_call_reuse_test.cpp
+)
+target_link_libraries(cross-call-reuse-test PRIVATE vertex-adt-core)
+target_precompile_headers(cross-call-reuse-test REUSE_FROM vertex-adt-core)
+if(MSVC)
+  target_compile_options(cross-call-reuse-test PRIVATE /utf-8 /bigobj)
+endif()
+
 add_executable(infinite-loops-test EXCLUDE_FROM_ALL
   tests/infinite_loops_test.cpp
 )

@@ -5,6 +5,8 @@
 
 #include <lsp/types.h>
 
+#include <atomic>
+#include <compare>
 #include <cstddef>
 #include <filesystem>
 #include <functional>
@@ -193,7 +195,18 @@ struct CrossCallAnalysis
   // the walk (callees needed this file's argument types); its timeline can
   // be reused instead of collecting it again.
   std::shared_ptr<const DocumentPrep> sameInjectionPrep;
+  // Taken from the previous version of this file without a walk
+  // (docs/adr/0032-cross-call-analysis-reuse.md). Only valid once `commit`
+  // confirms it against the final timeline.
+  bool reused = false;
+  // The cached report it was copied from (identifies the reuse entry).
+  std::shared_ptr<const CrossCallReport> reusedFrom;
 };
+
+// The root's timeline built with parameter writes only (no receivers), from
+// the same text, extracts and settings as the final prep.
+using ParamsOnlyPrep =
+  std::function<std::shared_ptr<const DocumentPrep>(const CrossCallInjection&)>;
 
 // ---------------------------------------------------------------------------
 // Resolver: walks the workspace call graph. Thread-safe; one walk at a time.
@@ -212,14 +225,57 @@ class CrossCallResolver
 {
 public:
   // Injection and report for one file (open or not). `text` is its buffer.
+  // Reuses the previous analysis of the same path when its call shape is
+  // unchanged and no other file changed since; `forceWalk` always walks.
   [[nodiscard]] auto analyze(
     const std::filesystem::path& path,
     const std::string& text,
-    const CrossCallEnvironment& env) -> CrossCallAnalysis;
+    const CrossCallEnvironment& env,
+    bool forceWalk = false) -> CrossCallAnalysis;
+
+  // Called with the final prep built from `analysis`. Computes the root's
+  // argument types that other files read during the walk. A walked analysis
+  // stores them; a reused one is compared with them. False: the reused
+  // analysis is stale, walk again with `forceWalk`.
+  [[nodiscard]] bool commit(
+    const std::filesystem::path& path,
+    const CrossCallAnalysis& analysis,
+    const DocumentPrep& finalPrep,
+    const ParamsOnlyPrep& paramsOnly);
+
+  // Another file's text may have changed: no other root reuses its analysis.
+  void noteFileChanged(const std::filesystem::path& path);
+  // The file closed: drop its reuse entry (and stale the others).
+  void forget(const std::filesystem::path& path);
+  // Settings, folders or the index changed: nothing is reused.
+  void invalidateReuse();
+
+  [[nodiscard]] std::size_t reuseHits() const { return hits_.load(); }
+  [[nodiscard]] std::size_t reuseMisses() const { return misses_.load(); }
 
   void clear();
 
 private:
+  // A root argument some other file read during the walk.
+  struct ArgRead
+  {
+    std::size_t site = 0; // index into CallFacts::calls
+    std::size_t arg = 0;
+    auto operator<=>(const ArgRead&) const = default;
+  };
+  struct RootEntry
+  {
+    std::string shapeKey;
+    bool strict = false;
+    bool reusable = false; // no same-file call
+    bool committed = false;
+    bool stale = false;
+    std::shared_ptr<const CrossCallReport> report;
+    std::vector<ArgRead> argReads;
+    std::vector<std::string> argTypes; // parallel to argReads, set by commit
+  };
+
+  auto factsFor(const std::string& norm, const std::string& text) -> std::shared_ptr<const CallFacts>;
   struct PrepEntry
   {
     std::size_t textHash = 0;
@@ -240,6 +296,13 @@ private:
   std::mutex cacheMutex_;
   std::unordered_map<std::string, std::vector<PrepEntry>> preps_;
   std::unordered_map<std::string, FactsEntry> facts_;
+  // Reuse entries by root path; guarded by cacheMutex_.
+  std::unordered_map<std::string, RootEntry> roots_;
+  // The root of the walk in flight and whether another file changed during it.
+  std::string walkingRoot_;
+  bool walkingStale_ = false;
+  std::atomic<std::size_t> hits_{0};
+  std::atomic<std::size_t> misses_{0};
 };
 
 } // namespace vertexadt

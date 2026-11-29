@@ -339,6 +339,8 @@ void WorkspaceState::didOpen(const lsp::DidOpenTextDocumentParams& params)
   dropDiagnosticCache(snapshot->uri);
   const auto normalized = normalizeFsPath(snapshot->uri.fsPath());
   linkedFiles_.put(normalized, snapshot->text, true);
+  // Its buffer now wins over the disk text other roots' walks read.
+  crossCall_.noteFileChanged(pathFromUri(snapshot->uri));
   scheduleExtracts(*snapshot, true);
   scheduleIndexNow(*snapshot);
 }
@@ -359,6 +361,7 @@ void WorkspaceState::didChange(const lsp::DidChangeTextDocumentParams& params)
   const auto normalized = normalizeFsPath(snapshot->uri.fsPath());
   linkedFiles_.put(normalized, snapshot->text, true);
   dirtyNeighborhoodsTouching(normalized);
+  crossCall_.noteFileChanged(pathFromUri(snapshot->uri));
 
   const auto previousNeighborhood = extracts_.neighborhood(snapshot->uri);
   const auto previousGraph = previousNeighborhood
@@ -406,6 +409,7 @@ void WorkspaceState::didClose(const lsp::DidCloseTextDocumentParams& params)
   dropDiagnosticCache(uri);
   linkedFiles_.drop(normalized);
   dirtyNeighborhoodsTouching(normalized);
+  crossCall_.forget(pathFromUri(uri));
 
   DebounceBatch batch;
   batch.diskPaths.insert(uri.fsPath());
@@ -431,6 +435,7 @@ void WorkspaceState::didChangeWatchedFiles(const lsp::DidChangeWatchedFilesParam
     }
     linkedFiles_.drop(normalized);
     dirtyNeighborhoodsTouching(normalized);
+    crossCall_.noteFileChanged(path);
     // A created parent may now resolve an `##included_from` that did not.
     prepCache_.clear();
     batch.diskPaths.insert(path.string());
@@ -463,6 +468,7 @@ void WorkspaceState::didChangeConfiguration(const lsp::DidChangeConfigurationPar
       || beforeImpactMin != settings_.impactAnalysisMinIncomingCount;
   }
   prepCache_.clear();
+  crossCall_.invalidateReuse();
   if (inferChanged)
   {
     refillAllOpenNeighborhoods();
@@ -495,6 +501,7 @@ void WorkspaceState::didChangeWorkspaceFolders(const lsp::DidChangeWorkspaceFold
   folders.insert(folders.end(), params.event.added.begin(), params.event.added.end());
   layout_.setFolders(std::move(folders), std::nullopt);
   prepCache_.clear();
+  crossCall_.invalidateReuse();
   DebounceBatch batch;
   batch.fullRebuild = true;
   batch.dropAllDiagnostics = true;
@@ -976,6 +983,8 @@ void WorkspaceState::walkLibraryTrees(const std::function<void()>& pollCancel, b
   index_.refreshCalleeFlags();
   // Neighborhoods filled while the walk ran saw a partial index.
   refillAllOpenNeighborhoods();
+  // So did cross-call walks: their callers came from the partial index.
+  crossCall_.invalidateReuse();
 }
 
 auto WorkspaceState::libraryTreeFiles(

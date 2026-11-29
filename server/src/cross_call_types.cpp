@@ -11,6 +11,7 @@
 #include <cctype>
 #include <map>
 #include <regex>
+#include <set>
 #include <unordered_set>
 #include <utility>
 
@@ -866,6 +867,95 @@ auto crossCallReturnFieldTypes(
   return fields;
 }
 
+namespace {
+
+// Parameter (and receiver) writes for one file from its report.
+auto injectionFrom(const CrossCallReport& report, const CallFacts& facts, bool withReceivers)
+  -> CrossCallInjection
+{
+  CrossCallInjection injection;
+  for (const auto& param : report.params)
+  {
+    if (param.conflict || param.type.empty())
+    {
+      continue;
+    }
+    const auto& read = facts.params[param.read];
+    injection.lineWrites[read.line].push_back({read.name, param.type});
+    injection.overrides[read.section + '\n' + read.name] = param.type;
+  }
+  if (!withReceivers)
+  {
+    return injection;
+  }
+  for (const auto& receiver : report.receivers)
+  {
+    if (receiver.type.empty())
+    {
+      continue;
+    }
+    const auto& fact = facts.receivers[receiver.receiver];
+    injection.lineWrites[fact.line].push_back({fact.name, receiver.type});
+    injection.overrides[fact.section + '\n' + fact.name] = receiver.type;
+  }
+  return injection;
+}
+
+// Everything the walk reads from the root's own text, without positions:
+// call sites, `$CALLPARAM` reads, receivers, `##included_from` and
+// `# include` lines. Return-format lines are left out (they only matter to
+// callers, which the index flush refreshes).
+auto shapeKey(const CallFacts& facts, std::string_view text) -> std::string
+{
+  constexpr char kField = '\x1f';
+  constexpr char kRecord = '\x1e';
+  std::string key;
+  key += "C";
+  for (const auto& site : facts.calls)
+  {
+    key += site.section + kField + site.calleePath + kField + site.targetSection + kField
+      + site.assignedTo + kField + (site.ignoreType ? '1' : '0');
+    for (const auto& arg : site.args)
+    {
+      key += kField + arg.text;
+    }
+    key += kRecord;
+  }
+  key += "P";
+  for (const auto& read : facts.params)
+  {
+    key += read.section + kField + read.name + kField + std::to_string(read.index) + kField
+      + read.commentType + kRecord;
+  }
+  key += "R";
+  for (const auto& receiver : facts.receivers)
+  {
+    key += receiver.section + kField + receiver.name + kField + std::to_string(receiver.callSite)
+      + kField + receiver.key + kField + receiver.commentType + kRecord;
+  }
+  key += "F";
+  for (const auto& raw : facts.includedFrom)
+  {
+    key += raw + kRecord;
+  }
+  key += "I";
+  for (const auto line : splitLines(text))
+  {
+    const auto trimmed = trim(line);
+    if (trimmed.size() > 1 && trimmed[0] == '#')
+    {
+      const auto rest = toLowerAscii(trim(trimmed.substr(1)));
+      if (rest.starts_with("include"))
+      {
+        key += std::string(trimmed) + kRecord;
+      }
+    }
+  }
+  return key;
+}
+
+} // namespace
+
 // ---------------------------------------------------------------------------
 // The walk.
 
@@ -898,6 +988,14 @@ public:
   auto analyzeRoot(const std::filesystem::path& path, const std::string& text) -> CrossCallAnalysis
   {
     auto& node = makeNode(path, text);
+    root_ = &node;
+    for (const auto& site : node.facts->calls)
+    {
+      if (const auto* resolved = resolveSite(site.calleePath); resolved && resolved->norm == node.norm)
+      {
+        selfCall_ = true;
+      }
+    }
     ensureParams(node, 0);
     node.full = State::InProgress;
     ensureReceivers(node, 0);
@@ -912,6 +1010,13 @@ public:
     }
     return analysis;
   }
+
+  // Root arguments other files read, in (site, arg) order, deduplicated.
+  [[nodiscard]] auto rootArgReads() const -> std::vector<CrossCallResolver::ArgRead>
+  {
+    return {rootArgReads_.begin(), rootArgReads_.end()};
+  }
+  [[nodiscard]] bool rootCallsItself() const { return selfCall_; }
 
 private:
   enum class State
@@ -955,19 +1060,7 @@ private:
 
   auto factsFor(const std::string& norm, const std::string& text) -> std::shared_ptr<const CallFacts>
   {
-    const auto hash = textHash(text);
-    {
-      const auto lock = std::lock_guard(resolver_.cacheMutex_);
-      if (const auto it = resolver_.facts_.find(norm);
-        it != resolver_.facts_.end() && it->second.textHash == hash)
-      {
-        return it->second.facts;
-      }
-    }
-    auto facts = std::make_shared<const CallFacts>(extractCallFacts(text));
-    const auto lock = std::lock_guard(resolver_.cacheMutex_);
-    resolver_.facts_[norm] = CrossCallResolver::FactsEntry{.textHash = hash, .facts = facts};
-    return facts;
+    return resolver_.factsFor(norm, text);
   }
 
   auto makeNode(const std::filesystem::path& path, std::string text) -> Node&
@@ -1223,6 +1316,14 @@ private:
         }
         const auto& arg = site.args[argIndex];
         auto type = crossCallArgumentType(callerPrep, arg.text, site.line);
+        if (&caller == root_)
+        {
+          // Recorded typed or not: a later edit may give it a type.
+          rootArgReads_.insert(CrossCallResolver::ArgRead{
+            .site = static_cast<std::size_t>(&site - caller.facts->calls.data()),
+            .arg = argIndex,
+          });
+        }
         if (type.empty())
         {
           continue;
@@ -1255,32 +1356,7 @@ private:
 
   static auto injectionFor(const Node& node, bool withReceivers) -> CrossCallInjection
   {
-    CrossCallInjection injection;
-    for (const auto& param : node.report->params)
-    {
-      if (param.conflict || param.type.empty())
-      {
-        continue;
-      }
-      const auto& read = node.facts->params[param.read];
-      injection.lineWrites[read.line].push_back({read.name, param.type});
-      injection.overrides[read.section + '\n' + read.name] = param.type;
-    }
-    if (!withReceivers)
-    {
-      return injection;
-    }
-    for (const auto& receiver : node.report->receivers)
-    {
-      if (receiver.type.empty())
-      {
-        continue;
-      }
-      const auto& fact = node.facts->receivers[receiver.receiver];
-      injection.lineWrites[fact.line].push_back({fact.name, receiver.type});
-      injection.overrides[fact.section + '\n' + fact.name] = receiver.type;
-    }
-    return injection;
+    return injectionFrom(*node.report, *node.facts, withReceivers);
   }
 
   // Parameters: every caller of this file, or of an `##included_from` parent.
@@ -1445,28 +1521,213 @@ private:
 
   CrossCallResolver& resolver_;
   const CrossCallEnvironment& env_;
+  const Node* root_ = nullptr;
+  bool selfCall_ = false;
+  std::set<CrossCallResolver::ArgRead> rootArgReads_;
   std::unordered_map<std::string, std::vector<std::shared_ptr<const IndexEntry>>> callersByKey_;
   std::unordered_map<std::string, std::unique_ptr<Node>> nodes_;
   std::unordered_map<std::string, std::optional<Resolved>> resolved_;
 };
 
+auto CrossCallResolver::factsFor(const std::string& norm, const std::string& text)
+  -> std::shared_ptr<const CallFacts>
+{
+  const auto hash = textHash(text);
+  {
+    const auto lock = std::lock_guard(cacheMutex_);
+    if (const auto it = facts_.find(norm); it != facts_.end() && it->second.textHash == hash)
+    {
+      return it->second.facts;
+    }
+  }
+  auto facts = std::make_shared<const CallFacts>(extractCallFacts(text));
+  const auto lock = std::lock_guard(cacheMutex_);
+  facts_[norm] = FactsEntry{.textHash = hash, .facts = facts};
+  return facts;
+}
+
 auto CrossCallResolver::analyze(
   const std::filesystem::path& path,
   const std::string& text,
-  const CrossCallEnvironment& env) -> CrossCallAnalysis
+  const CrossCallEnvironment& env,
+  bool forceWalk) -> CrossCallAnalysis
 {
+  const auto norm = normalizeFsPath(path.string());
   // No call site, `$CALLPARAM` read or return value: nothing to resolve.
   if (!containsCallToken(text) && text.find("exit") == std::string::npos)
   {
+    {
+      const auto lock = std::lock_guard(cacheMutex_);
+      roots_.erase(norm);
+    }
     CrossCallAnalysis empty;
     auto report = std::make_shared<CrossCallReport>();
     report->facts = std::make_shared<const CallFacts>();
     empty.report = std::move(report);
     return empty;
   }
-  const auto lock = std::lock_guard(walkMutex_);
+
+  // Reuse (docs/adr/0032-cross-call-analysis-reuse.md): same call shape, no
+  // other file changed, same strict flag, no same-file call. `commit` still
+  // has to confirm the root's argument types other files read.
+  if (!forceWalk)
+  {
+    auto facts = factsFor(norm, text);
+    const auto key = shapeKey(*facts, text);
+    const auto lock = std::lock_guard(cacheMutex_);
+    if (const auto it = roots_.find(norm); it != roots_.end())
+    {
+      const auto& entry = it->second;
+      if (entry.committed && !entry.stale && entry.reusable
+        && entry.strict == env.strictModeEnabled && entry.shapeKey == key)
+      {
+        auto report = std::make_shared<CrossCallReport>(*entry.report);
+        report->facts = facts;
+        for (auto& expectation : report->argExpectations)
+        {
+          expectation.line = facts->calls[expectation.site].line;
+        }
+        CrossCallAnalysis analysis;
+        analysis.injection = injectionFrom(*report, *facts, true);
+        analysis.report = std::move(report);
+        analysis.reused = true;
+        analysis.reusedFrom = entry.report;
+        ++hits_;
+        return analysis;
+      }
+    }
+  }
+
+  const auto walkLock = std::lock_guard(walkMutex_);
+  {
+    const auto lock = std::lock_guard(cacheMutex_);
+    walkingRoot_ = norm;
+    walkingStale_ = false;
+  }
   CrossCallWalk walk(*this, env);
-  return walk.analyzeRoot(path, text);
+  auto analysis = walk.analyzeRoot(path, text);
+  ++misses_;
+  RootEntry entry{
+    .shapeKey = shapeKey(*analysis.report->facts, text),
+    .strict = env.strictModeEnabled,
+    .reusable = !walk.rootCallsItself(),
+    .report = analysis.report,
+    .argReads = walk.rootArgReads(),
+  };
+  const auto lock = std::lock_guard(cacheMutex_);
+  entry.stale = walkingStale_;
+  walkingRoot_.clear();
+  roots_[norm] = std::move(entry);
+  return analysis;
+}
+
+bool CrossCallResolver::commit(
+  const std::filesystem::path& path,
+  const CrossCallAnalysis& analysis,
+  const DocumentPrep& finalPrep,
+  const ParamsOnlyPrep& paramsOnly)
+{
+  if (!analysis.report || !analysis.report->facts)
+  {
+    return true;
+  }
+  const auto norm = normalizeFsPath(path.string());
+  const auto& owner = analysis.reused ? analysis.reusedFrom : analysis.report;
+  std::vector<ArgRead> reads;
+  {
+    const auto lock = std::lock_guard(cacheMutex_);
+    const auto it = roots_.find(norm);
+    if (it == roots_.end() || it->second.report != owner)
+    {
+      return !analysis.reused;
+    }
+    reads = it->second.argReads;
+  }
+
+  // What callees read is the root's parameters-only timeline. Without typed
+  // receivers the final timeline is exactly that.
+  const auto& report = *analysis.report;
+  const auto& facts = *report.facts;
+  const bool typedReceivers = std::any_of(report.receivers.begin(), report.receivers.end(),
+    [](const CrossCallReceiver& receiver) { return !receiver.type.empty(); });
+  std::vector<std::string> types;
+  bool known = true;
+  if (!reads.empty())
+  {
+    std::shared_ptr<const DocumentPrep> paramsPrep;
+    if (typedReceivers)
+    {
+      if (paramsOnly)
+      {
+        paramsPrep = paramsOnly(injectionFrom(report, facts, false));
+      }
+      known = paramsPrep != nullptr;
+    }
+    const auto& prep = paramsPrep ? *paramsPrep : finalPrep;
+    if (known)
+    {
+      types.reserve(reads.size());
+      for (const auto& read : reads)
+      {
+        const auto& site = facts.calls[read.site];
+        types.push_back(crossCallArgumentType(prep, site.args[read.arg].text, site.line));
+      }
+    }
+  }
+
+  const auto lock = std::lock_guard(cacheMutex_);
+  const auto it = roots_.find(norm);
+  if (it == roots_.end() || it->second.report != owner)
+  {
+    return !analysis.reused;
+  }
+  auto& entry = it->second;
+  if (!analysis.reused)
+  {
+    entry.argTypes = std::move(types);
+    entry.committed = known;
+    return true;
+  }
+  if (known && !entry.stale && entry.argTypes == types)
+  {
+    return true;
+  }
+  entry.stale = true;
+  return false;
+}
+
+void CrossCallResolver::noteFileChanged(const std::filesystem::path& path)
+{
+  const auto norm = normalizeFsPath(path.string());
+  const auto lock = std::lock_guard(cacheMutex_);
+  for (auto& [root, entry] : roots_)
+  {
+    if (root != norm)
+    {
+      entry.stale = true;
+    }
+  }
+  if (!walkingRoot_.empty() && walkingRoot_ != norm)
+  {
+    walkingStale_ = true;
+  }
+}
+
+void CrossCallResolver::forget(const std::filesystem::path& path)
+{
+  noteFileChanged(path);
+  const auto lock = std::lock_guard(cacheMutex_);
+  roots_.erase(normalizeFsPath(path.string()));
+}
+
+void CrossCallResolver::invalidateReuse()
+{
+  const auto lock = std::lock_guard(cacheMutex_);
+  for (auto& [root, entry] : roots_)
+  {
+    entry.stale = true;
+  }
+  walkingStale_ = true;
 }
 
 void CrossCallResolver::clear()
@@ -1474,6 +1735,8 @@ void CrossCallResolver::clear()
   const auto lock = std::lock_guard(cacheMutex_);
   preps_.clear();
   facts_.clear();
+  roots_.clear();
+  walkingStale_ = true;
 }
 
 } // namespace vertexadt

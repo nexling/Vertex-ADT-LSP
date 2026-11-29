@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-29
+- **Faster typing in files with `call`s.** Editing a program that calls others, or is called, no longer re-checks the whole call graph on every keystroke when the edit leaves the calls alone. On `walldetailing.prg` with strict mode on, diagnostics after a keystroke come back in about 234 ms instead of 319 ms. Editing a call line, an `# include`, a `get($CALLPARAMn)` line, or a variable whose type a called program receives still re-checks everything, so what is reported is unchanged.
 - **Strict mode no longer stalls on overridden System files.** Opening or editing a `system` program that a Custom file of the same name overrides (for example `system\complibs\struct_tools\STUD.prg` next to `customlbab\complibs\struct_tools\STUD.prg`) took about 3 seconds per change with strict mode on, because the local slot checks scanned the whole workspace twice for a file they then skip. Diagnostics now come back in a few milliseconds. What is reported is unchanged.
 
 ## 2026-11-27
