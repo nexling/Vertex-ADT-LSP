@@ -1,10 +1,13 @@
 #include "validate.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <cctype>
 #include <iterator>
+#include <memory>
+#include <mutex>
 #include <regex>
 #include <tuple>
 #include <unordered_map>
@@ -384,24 +387,25 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
 [[nodiscard]] auto collectCallTargets(std::string_view codeLine) -> std::vector<CallTarget>
 {
   const std::string text(codeLine);
-  static const std::regex patterns[] = {
-    std::regex(R"re(call\s*\(\s*["']([^"']+)["'])re", std::regex::icase),
-    std::regex(R"re(call\s*\(\s*(\$[^"',)]+))re", std::regex::icase),
-    std::regex(R"re(\bcall\s+([^\s,(]+))re", std::regex::icase),
+  // Tried in order; the first form with a target outside quotes wins.
+  using Finder = std::optional<RegexSpan> (*)(std::string_view, std::size_t);
+  static constexpr Finder finders[] = {
+    &findCallQuotedTarget, // call("path" ...)
+    &findCallDollarTarget, // call($DIR ...)
+    &findCallWordTarget,   // call path
   };
-  for (const auto& pattern : patterns)
+  for (const auto finder : finders)
   {
     std::vector<CallTarget> targets;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern), last; it != last; ++it)
+    for (auto match = finder(text, 0); match; match = finder(text, match->end()))
     {
-      const auto index = static_cast<int>(it->position());
-      if (isInsideQuotes(text, static_cast<std::size_t>(index)))
+      if (isInsideQuotes(text, match->position))
       {
         continue;
       }
       targets.push_back(CallTarget{
-        .index = index,
-        .parsed = parseIncludeCallPathAndSection((*it)[1].str(), {}),
+        .index = static_cast<int>(match->position),
+        .parsed = parseIncludeCallPathAndSection(text.substr(match->groupPosition, match->groupLength), {}),
       });
     }
     if (!targets.empty())
@@ -427,19 +431,16 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
     return events;
   }
 
-  static const std::regex resourceRe{
-    R"re(\b(dbcreate|dbclose_by_name|dbopen|dbclose|open|close|dwgopen_bg)\s*\()re",
-    std::regex::icase};
-  for (std::sregex_iterator it(codeLine.begin(), codeLine.end(), resourceRe), last; it != last;
-       ++it)
+  for (auto match = findResourceCommandCall(codeLine); match; match = findResourceCommandCall(codeLine, match->end()))
   {
-    const auto index = static_cast<std::size_t>(it->position());
+    const auto index = match->position;
     if (isInsideQuotes(codeLine, index))
     {
       continue;
     }
-    const auto commandName = toLowerAscii((*it)[1].str());
-    const auto openParenIndex = static_cast<int>(index + it->length() - 1);
+    const auto commandName =
+      toLowerAscii(std::string_view(codeLine).substr(match->groupPosition, match->groupLength));
+    const auto openParenIndex = static_cast<int>(match->end() - 1);
     const auto closeParenIndex = findMatchingParenIndex(codeLine, openParenIndex);
     if (closeParenIndex < 0)
     {
@@ -521,15 +522,14 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
 
   // `dwgclose Port$` / `dwgclose(Port$)`: a statement, so the port is the rest
   // of its `;` statement.
-  static const std::regex dwgcloseRe{R"re(\bdwgclose\b)re", std::regex::icase};
-  for (std::sregex_iterator it(codeLine.begin(), codeLine.end(), dwgcloseRe), last; it != last; ++it)
+  for (auto match = findDwgcloseWord(codeLine); match; match = findDwgcloseWord(codeLine, match->end()))
   {
-    const auto index = static_cast<std::size_t>(it->position());
+    const auto index = match->position;
     if (isInsideQuotes(codeLine, index))
     {
       continue;
     }
-    const auto afterIndex = index + static_cast<std::size_t>(it->length());
+    const auto afterIndex = match->end();
     const auto rawTail = statementTail(std::string_view(codeLine).substr(afterIndex));
     auto tail = trim(rawTail);
     if (tail.empty() || tail.front() == '=')
@@ -696,7 +696,7 @@ struct LineStep
 };
 
 // Everything the walk reads from one line that depends only on the line's
-// text and the file's sections, so it is parsed once per file per pass.
+// text and the file's sections, so it is parsed once per file text (FileInfo).
 struct LineInfo
 {
   bool continuation = false;
@@ -721,10 +721,15 @@ struct LineInfo
   int paramIndex = 0;
 };
 
+// One file's text, its lines and, once asked for, its parsed lines. Shared
+// between validate runs by sharedFileInfo: a walk visits every included and
+// called file, and those rarely change between runs.
 struct FileInfo
 {
+  std::string text;
   std::vector<std::string> lines;
-  std::optional<std::vector<LineInfo>> parsed;
+  mutable std::once_flag parseOnce;
+  mutable std::vector<LineInfo> parsed;
 };
 
 [[nodiscard]] auto leadingWord(std::string_view lowerTrimmed) -> std::string_view
@@ -888,17 +893,15 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     return;
   }
 
-  static const std::regex assignRe{R"re(^([A-Za-z_][A-Za-z0-9_]*\$?)\s*=([^=].*|)$)re"};
   static const std::regex validRe{R"re(^\s*dbvalid\s*\(\s*([^()]+?)\s*\)\s*$)re", std::regex::icase};
   static const std::regex paramRe{R"re(^\s*get\s*\(\s*\$CALLPARAM(\d+)\s*\)\s*$)re", std::regex::icase};
-  std::smatch match;
-  const std::string text(trimmed);
-  if (!std::regex_match(text, match, assignRe))
+  const auto assignment = matchSimpleAssignment(trimmed);
+  if (!assignment)
   {
     return;
   }
-  info.assignVar = toLowerAscii(match[1].str());
-  const auto rhs = match[2].str();
+  info.assignVar = toLowerAscii(assignment->name);
+  const std::string rhs(assignment->rhs);
   std::smatch rhsMatch;
   if (std::regex_match(rhs, rhsMatch, validRe))
   {
@@ -1020,6 +1023,36 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     info.dbcreateContinues = info.continuation && std::regex_search(codeLine, dbcreateRe);
   }
   return infos;
+}
+
+// Bounds the cache: past this many paths it starts over.
+constexpr std::size_t kSharedFileInfoLimit = 8192;
+
+// The FileInfo for `text` at `normalized`, reused while the text is byte-for-byte
+// the same (any edit, in a buffer or on disk, gets a fresh one). Parsed lines
+// depend only on the text and the path, so a reused entry gives the same walk.
+[[nodiscard]] auto sharedFileInfo(const std::string& normalized, std::string text)
+  -> std::shared_ptr<const FileInfo>
+{
+  static std::mutex mutex;
+  static std::unordered_map<std::string, std::shared_ptr<const FileInfo>> cache;
+  {
+    const std::lock_guard lock(mutex);
+    if (const auto it = cache.find(normalized); it != cache.end() && it->second->text == text)
+    {
+      return it->second;
+    }
+  }
+  auto info = std::make_shared<FileInfo>();
+  info->lines = splitToOwnedLines(text);
+  info->text = std::move(text);
+  const std::lock_guard lock(mutex);
+  if (cache.size() >= kSharedFileInfoLimit && !cache.contains(normalized))
+  {
+    cache.clear();
+  }
+  cache.insert_or_assign(normalized, info);
+  return info;
 }
 
 // ---------------------------------------------------------------------------
@@ -1732,7 +1765,7 @@ struct ResourceWalker
 {
   ValidateContext& ctx;
   std::string currentFilePath;
-  std::unordered_map<std::string, FileInfo> fileCache;
+  std::unordered_map<std::string, std::shared_ptr<const FileInfo>> fileCache;
   std::unordered_map<std::string, std::string> resolveMemo;
   std::optional<std::unordered_map<std::string, std::vector<IncludeLinkInfo>>> parentsByTarget;
   std::unordered_map<std::string, Region> regionCache;
@@ -1744,7 +1777,7 @@ struct ResourceWalker
   std::vector<IncludeSite> includeSites;
   std::unordered_map<std::string, int> includeSiteIds;
 
-  [[nodiscard]] auto getFileInfo(const std::string& normalized) -> FileInfo*
+  [[nodiscard]] auto getFileInfo(const std::string& normalized) -> const FileInfo*
   {
     if (normalized.empty())
     {
@@ -1752,7 +1785,7 @@ struct ResourceWalker
     }
     if (const auto it = fileCache.find(normalized); it != fileCache.end())
     {
-      return &it->second;
+      return it->second.get();
     }
 
     std::optional<std::string> text;
@@ -1775,22 +1808,19 @@ struct ResourceWalker
     {
       return nullptr;
     }
-    const auto [it, _] = fileCache.emplace(normalized, FileInfo{.lines = splitToOwnedLines(*text)});
-    return &it->second;
+    const auto [it, _] = fileCache.emplace(normalized, sharedFileInfo(normalized, std::move(*text)));
+    return it->second.get();
   }
 
   [[nodiscard]] auto getParsed(const std::string& normalized) -> const std::vector<LineInfo>*
   {
-    auto* file = getFileInfo(normalized);
+    const auto* file = getFileInfo(normalized);
     if (!file)
     {
       return nullptr;
     }
-    if (!file->parsed)
-    {
-      file->parsed = parseLineInfos(file->lines, normalized);
-    }
-    return &*file->parsed;
+    std::call_once(file->parseOnce, [&]() { file->parsed = parseLineInfos(file->lines, normalized); });
+    return &file->parsed;
   }
 
   [[nodiscard]] auto getRegion(const std::string& normalized, const std::string& section) -> const Region*
@@ -1816,7 +1846,7 @@ struct ResourceWalker
       return it->second;
     }
     std::pair<bool, bool> flags{false, false};
-    if (auto* file = getFileInfo(normalized))
+    if (const auto* file = getFileInfo(normalized))
     {
       flags = parseFileCommonFlags(file->lines);
     }
@@ -1910,7 +1940,7 @@ struct ResourceWalker
 
   [[nodiscard]] auto lineText(const std::string& filePath, int line) -> std::string
   {
-    auto* file = getFileInfo(filePath);
+    const auto* file = getFileInfo(filePath);
     if (!file || line < 0 || line >= static_cast<int>(file->lines.size()))
     {
       return {};

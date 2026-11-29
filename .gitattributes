@@ -1,0 +1,14 @@
+# Text files are checked out with LF on every platform, overriding core.autocrlf.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaries.
+*.png binary
+*.jpg binary
+*.ico binary
+*.exe binary
+*.vsix binary
+d_* binary
