@@ -524,6 +524,14 @@ auto workspaceEntries(const ValidateContext& ctx) -> std::vector<std::shared_ptr
       return snap;
     }
   }
+  // The scan keeps only files with an overlay identity, so a file without one
+  // (outside the library trees, or a System file that a Custom file shadows)
+  // is never in it and the caller finds no current entry either way. Skipping
+  // it saves a full workspace scan per family per validation.
+  if (ctx.stores.layout && !ctx.stores.layout->overlayForUri(ctx.prep->snapshot.uri))
+  {
+    return {};
+  }
   return scanWorkspaceEntries(ctx);
 }
 

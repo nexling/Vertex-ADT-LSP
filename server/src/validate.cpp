@@ -4,12 +4,85 @@
 #include "substring_index.h"
 #include "text_util.h"
 
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <unordered_set>
 #include <utility>
 #include <variant>
 
 namespace vertexadt {
 namespace {
+
+// VERTEX_ADT_TIME_FAMILIES=1: one stderr line per validation with each
+// phase's wall time in microseconds, for measuring the post-loop families.
+bool familyTimingEnabled()
+{
+  static const bool enabled = [] {
+#ifdef _MSC_VER
+    char* value = nullptr;
+    std::size_t size = 0;
+    const bool set = _dupenv_s(&value, &size, "VERTEX_ADT_TIME_FAMILIES") == 0 && value
+      && value[0] != '\0' && value[0] != '0';
+    std::free(value);
+    return set;
+#else
+    const char* value = std::getenv("VERTEX_ADT_TIME_FAMILIES");
+    return value && value[0] != '\0' && value[0] != '0';
+#endif
+  }();
+  return enabled;
+}
+
+class FamilyTimer
+{
+public:
+  explicit FamilyTimer(const std::string& uri)
+    : enabled_(familyTimingEnabled())
+  {
+    if (enabled_)
+    {
+      line_ = "family-times\t" + uri;
+      start_ = last_ = std::chrono::steady_clock::now();
+    }
+  }
+
+  // Time since the previous mark (or construction), recorded under `name`.
+  void mark(const char* name)
+  {
+    if (!enabled_)
+    {
+      return;
+    }
+    const auto now = std::chrono::steady_clock::now();
+    line_ += "\t";
+    line_ += name;
+    line_ += "=";
+    line_ += std::to_string(std::chrono::duration_cast<std::chrono::microseconds>(now - last_).count());
+    last_ = now;
+  }
+
+  void flush()
+  {
+    if (!enabled_)
+    {
+      return;
+    }
+    mark("tail");
+    line_ += "\ttotal=";
+    line_ += std::to_string(
+      std::chrono::duration_cast<std::chrono::microseconds>(last_ - start_).count());
+    line_ += "\n";
+    std::fputs(line_.c_str(), stderr);
+    std::fflush(stderr);
+  }
+
+private:
+  bool enabled_ = false;
+  std::string line_;
+  std::chrono::steady_clock::time_point start_;
+  std::chrono::steady_clock::time_point last_;
+};
 
 
 struct NodebugRange
@@ -355,37 +428,47 @@ auto fullDocumentValidate(
     return {};
   }
 
+  FamilyTimer timer(snapshot.uri.toString());
   ctx.prep = prepare
     ? prepare()
     : buildDocumentPrep(snapshot, ctx.settings, ctx.stores, ctx.throwIfCanceled);
+  timer.mark("prep");
   ctx.diagnostics.clear();
   ctx.problems = 0;
   ctx.pollCancel();
   familyVectorToValue(ctx);
+  timer.mark("vectorToValue");
   familyPerLine(ctx);
-  runPostLoop(ctx, familyBracketBalance, false);
-  runPostLoop(ctx, familyLeftoverIf, true);
-  runPostLoop(ctx, familyLeftoverLoop, true);
-  runPostLoop(ctx, familyLeftoverIndent, true);
-  runPostLoop(ctx, familyUnusedVariables, false);
-  runPostLoop(ctx, familyCallParamCount, false);
-  runPostLoop(ctx, familyCrossCallTypes, false);
-  runPostLoop(ctx, familyUnknownSection, false);
-  runPostLoop(ctx, familyIncludedFromNotFound, true);
-  runPostLoop(ctx, familyUnclosedResources, false);
-  runPostLoop(ctx, familyInfiniteLoops, false);
-  runPostLoop(ctx, familyIteratorTypes, false);
-  runPostLoop(ctx, familyInFileDeclarationDuplicates, true);
-  runPostLoop(ctx, familyRedeclaration, false);
-  runPostLoop(ctx, familyLocalSlotsManifest, false);
-  runPostLoop(ctx, familyCalleeCommonRequirements, false);
-  runPostLoop(ctx, familyCrossFileDeclarationConflicts, false);
-  runPostLoop(ctx, familyLocalSlotNameConflicts, false);
-  runPostLoop(ctx, familyCalleeLocalNaming, false);
-  runPostLoop(ctx, familyJointSection, false);
-  runPostLoop(ctx, familyConcatWhitespace, false);
-  runPostLoop(ctx, familySubstringIndex, false);
+  timer.mark("perLine");
+  const auto post = [&](const char* name, void (*family)(ValidateContext&), bool ignoreCap) {
+    runPostLoop(ctx, family, ignoreCap);
+    timer.mark(name);
+  };
+  post("bracketBalance", familyBracketBalance, false);
+  post("leftoverIf", familyLeftoverIf, true);
+  post("leftoverLoop", familyLeftoverLoop, true);
+  post("leftoverIndent", familyLeftoverIndent, true);
+  post("unusedVariables", familyUnusedVariables, false);
+  post("callParamCount", familyCallParamCount, false);
+  post("crossCallTypes", familyCrossCallTypes, false);
+  post("unknownSection", familyUnknownSection, false);
+  post("includedFromNotFound", familyIncludedFromNotFound, true);
+  post("unclosedResources", familyUnclosedResources, false);
+  post("infiniteLoops", familyInfiniteLoops, false);
+  post("iteratorTypes", familyIteratorTypes, false);
+  post("inFileDeclarationDuplicates", familyInFileDeclarationDuplicates, true);
+  post("redeclaration", familyRedeclaration, false);
+  post("localSlotsManifest", familyLocalSlotsManifest, false);
+  post("calleeCommonRequirements", familyCalleeCommonRequirements, false);
+  post("crossFileDeclarationConflicts", familyCrossFileDeclarationConflicts, false);
+  post("localSlotNameConflicts", familyLocalSlotNameConflicts, false);
+  post("calleeLocalNaming", familyCalleeLocalNaming, false);
+  post("jointSection", familyJointSection, false);
+  post("concatWhitespace", familyConcatWhitespace, false);
+  post("substringIndex", familySubstringIndex, false);
   postFilter(ctx);
+  timer.mark("postFilter");
+  timer.flush();
   return std::move(ctx.diagnostics);
 }
 
