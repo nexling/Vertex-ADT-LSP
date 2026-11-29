@@ -5,6 +5,8 @@
 #include <filesystem>
 #include <cctype>
 #include <iterator>
+#include <memory>
+#include <mutex>
 #include <regex>
 #include <tuple>
 #include <unordered_map>
@@ -696,7 +698,7 @@ struct LineStep
 };
 
 // Everything the walk reads from one line that depends only on the line's
-// text and the file's sections, so it is parsed once per file per pass.
+// text and the file's sections, so it is parsed once per file text (FileInfo).
 struct LineInfo
 {
   bool continuation = false;
@@ -721,10 +723,15 @@ struct LineInfo
   int paramIndex = 0;
 };
 
+// One file's text, its lines and, once asked for, its parsed lines. Shared
+// between validate runs by sharedFileInfo: a walk visits every included and
+// called file, and those rarely change between runs.
 struct FileInfo
 {
+  std::string text;
   std::vector<std::string> lines;
-  std::optional<std::vector<LineInfo>> parsed;
+  mutable std::once_flag parseOnce;
+  mutable std::vector<LineInfo> parsed;
 };
 
 [[nodiscard]] auto leadingWord(std::string_view lowerTrimmed) -> std::string_view
@@ -1020,6 +1027,36 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     info.dbcreateContinues = info.continuation && std::regex_search(codeLine, dbcreateRe);
   }
   return infos;
+}
+
+// Bounds the cache: past this many paths it starts over.
+constexpr std::size_t kSharedFileInfoLimit = 8192;
+
+// The FileInfo for `text` at `normalized`, reused while the text is byte-for-byte
+// the same (any edit, in a buffer or on disk, gets a fresh one). Parsed lines
+// depend only on the text and the path, so a reused entry gives the same walk.
+[[nodiscard]] auto sharedFileInfo(const std::string& normalized, std::string text)
+  -> std::shared_ptr<const FileInfo>
+{
+  static std::mutex mutex;
+  static std::unordered_map<std::string, std::shared_ptr<const FileInfo>> cache;
+  {
+    const std::lock_guard lock(mutex);
+    if (const auto it = cache.find(normalized); it != cache.end() && it->second->text == text)
+    {
+      return it->second;
+    }
+  }
+  auto info = std::make_shared<FileInfo>();
+  info->lines = splitToOwnedLines(text);
+  info->text = std::move(text);
+  const std::lock_guard lock(mutex);
+  if (cache.size() >= kSharedFileInfoLimit && !cache.contains(normalized))
+  {
+    cache.clear();
+  }
+  cache.insert_or_assign(normalized, info);
+  return info;
 }
 
 // ---------------------------------------------------------------------------
@@ -1732,7 +1769,7 @@ struct ResourceWalker
 {
   ValidateContext& ctx;
   std::string currentFilePath;
-  std::unordered_map<std::string, FileInfo> fileCache;
+  std::unordered_map<std::string, std::shared_ptr<const FileInfo>> fileCache;
   std::unordered_map<std::string, std::string> resolveMemo;
   std::optional<std::unordered_map<std::string, std::vector<IncludeLinkInfo>>> parentsByTarget;
   std::unordered_map<std::string, Region> regionCache;
@@ -1744,7 +1781,7 @@ struct ResourceWalker
   std::vector<IncludeSite> includeSites;
   std::unordered_map<std::string, int> includeSiteIds;
 
-  [[nodiscard]] auto getFileInfo(const std::string& normalized) -> FileInfo*
+  [[nodiscard]] auto getFileInfo(const std::string& normalized) -> const FileInfo*
   {
     if (normalized.empty())
     {
@@ -1752,7 +1789,7 @@ struct ResourceWalker
     }
     if (const auto it = fileCache.find(normalized); it != fileCache.end())
     {
-      return &it->second;
+      return it->second.get();
     }
 
     std::optional<std::string> text;
@@ -1775,22 +1812,19 @@ struct ResourceWalker
     {
       return nullptr;
     }
-    const auto [it, _] = fileCache.emplace(normalized, FileInfo{.lines = splitToOwnedLines(*text)});
-    return &it->second;
+    const auto [it, _] = fileCache.emplace(normalized, sharedFileInfo(normalized, std::move(*text)));
+    return it->second.get();
   }
 
   [[nodiscard]] auto getParsed(const std::string& normalized) -> const std::vector<LineInfo>*
   {
-    auto* file = getFileInfo(normalized);
+    const auto* file = getFileInfo(normalized);
     if (!file)
     {
       return nullptr;
     }
-    if (!file->parsed)
-    {
-      file->parsed = parseLineInfos(file->lines, normalized);
-    }
-    return &*file->parsed;
+    std::call_once(file->parseOnce, [&]() { file->parsed = parseLineInfos(file->lines, normalized); });
+    return &file->parsed;
   }
 
   [[nodiscard]] auto getRegion(const std::string& normalized, const std::string& section) -> const Region*
@@ -1816,7 +1850,7 @@ struct ResourceWalker
       return it->second;
     }
     std::pair<bool, bool> flags{false, false};
-    if (auto* file = getFileInfo(normalized))
+    if (const auto* file = getFileInfo(normalized))
     {
       flags = parseFileCommonFlags(file->lines);
     }
@@ -1910,7 +1944,7 @@ struct ResourceWalker
 
   [[nodiscard]] auto lineText(const std::string& filePath, int line) -> std::string
   {
-    auto* file = getFileInfo(filePath);
+    const auto* file = getFileInfo(filePath);
     if (!file || line < 0 || line >= static_cast<int>(file->lines.size()))
     {
       return {};
