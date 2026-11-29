@@ -12,7 +12,7 @@
  * pass per scope.
  *
  * Usage: node scripts/measure-validate-profile.js [--root C:\vxbd320] [--passes 3]
- *          [--exe path] [--strict] [--out report.json] [--limit N]
+ *          [--exe path] [--strict] [--out report.json] [--limit N] [--only a.prg,b.prg]
  */
 
 const fs = require('fs');
@@ -32,6 +32,8 @@ const PASSES = Number(arg('--passes', '3'));
 const STRICT = args.includes('--strict');
 const OUT = arg('--out', undefined);
 const LIMIT = Number(arg('--limit', '0'));
+// Comma-separated basenames (case-insensitive) to open instead of every file.
+const ONLY = (arg('--only', '') || '').split(',').map((name) => name.trim().toLowerCase()).filter(Boolean);
 const EXE = path.resolve(arg('--exe', process.env.VERTEX_ADT_LS_EXE || path.join(REPO, 'server/vertex-adt-ls.exe')));
 const STARTUP_TIMEOUT_MS = 600000;
 
@@ -108,6 +110,7 @@ async function main() {
     if (!first.enabled) throw new Error('server profiling is off (VERTEX_ADT_PROFILE not seen)');
 
     let files = trees(ROOT).flatMap((tree) => walk(tree, []));
+    if (ONLY.length > 0) files = files.filter((file) => ONLY.some((name) => path.basename(file).toLowerCase() === name));
     if (LIMIT > 0) files = files.slice(0, LIMIT);
     const texts = files.map((file) => fs.readFileSync(file, 'latin1'));
     log(`${files.length} files, ${PASSES} passes${STRICT ? ', strict' : ''}`);
