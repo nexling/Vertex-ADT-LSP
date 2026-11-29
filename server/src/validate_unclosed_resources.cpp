@@ -1,4 +1,5 @@
 #include "validate.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
@@ -386,24 +387,25 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
 [[nodiscard]] auto collectCallTargets(std::string_view codeLine) -> std::vector<CallTarget>
 {
   const std::string text(codeLine);
-  static const std::regex patterns[] = {
-    std::regex(R"re(call\s*\(\s*["']([^"']+)["'])re", std::regex::icase),
-    std::regex(R"re(call\s*\(\s*(\$[^"',)]+))re", std::regex::icase),
-    std::regex(R"re(\bcall\s+([^\s,(]+))re", std::regex::icase),
+  // Tried in order; the first form with a target outside quotes wins.
+  using Finder = std::optional<RegexSpan> (*)(std::string_view, std::size_t);
+  static constexpr Finder finders[] = {
+    &findCallQuotedTarget, // call("path" ...)
+    &findCallDollarTarget, // call($DIR ...)
+    &findCallWordTarget,   // call path
   };
-  for (const auto& pattern : patterns)
+  for (const auto finder : finders)
   {
     std::vector<CallTarget> targets;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern), last; it != last; ++it)
+    for (auto match = finder(text, 0); match; match = finder(text, match->end()))
     {
-      const auto index = static_cast<int>(it->position());
-      if (isInsideQuotes(text, static_cast<std::size_t>(index)))
+      if (isInsideQuotes(text, match->position))
       {
         continue;
       }
       targets.push_back(CallTarget{
-        .index = index,
-        .parsed = parseIncludeCallPathAndSection((*it)[1].str(), {}),
+        .index = static_cast<int>(match->position),
+        .parsed = parseIncludeCallPathAndSection(text.substr(match->groupPosition, match->groupLength), {}),
       });
     }
     if (!targets.empty())
@@ -429,19 +431,16 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
     return events;
   }
 
-  static const std::regex resourceRe{
-    R"re(\b(dbcreate|dbclose_by_name|dbopen|dbclose|open|close|dwgopen_bg)\s*\()re",
-    std::regex::icase};
-  for (std::sregex_iterator it(codeLine.begin(), codeLine.end(), resourceRe), last; it != last;
-       ++it)
+  for (auto match = findResourceCommandCall(codeLine); match; match = findResourceCommandCall(codeLine, match->end()))
   {
-    const auto index = static_cast<std::size_t>(it->position());
+    const auto index = match->position;
     if (isInsideQuotes(codeLine, index))
     {
       continue;
     }
-    const auto commandName = toLowerAscii((*it)[1].str());
-    const auto openParenIndex = static_cast<int>(index + it->length() - 1);
+    const auto commandName =
+      toLowerAscii(std::string_view(codeLine).substr(match->groupPosition, match->groupLength));
+    const auto openParenIndex = static_cast<int>(match->end() - 1);
     const auto closeParenIndex = findMatchingParenIndex(codeLine, openParenIndex);
     if (closeParenIndex < 0)
     {
@@ -523,15 +522,14 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
 
   // `dwgclose Port$` / `dwgclose(Port$)`: a statement, so the port is the rest
   // of its `;` statement.
-  static const std::regex dwgcloseRe{R"re(\bdwgclose\b)re", std::regex::icase};
-  for (std::sregex_iterator it(codeLine.begin(), codeLine.end(), dwgcloseRe), last; it != last; ++it)
+  for (auto match = findDwgcloseWord(codeLine); match; match = findDwgcloseWord(codeLine, match->end()))
   {
-    const auto index = static_cast<std::size_t>(it->position());
+    const auto index = match->position;
     if (isInsideQuotes(codeLine, index))
     {
       continue;
     }
-    const auto afterIndex = index + static_cast<std::size_t>(it->length());
+    const auto afterIndex = match->end();
     const auto rawTail = statementTail(std::string_view(codeLine).substr(afterIndex));
     auto tail = trim(rawTail);
     if (tail.empty() || tail.front() == '=')
@@ -895,17 +893,15 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     return;
   }
 
-  static const std::regex assignRe{R"re(^([A-Za-z_][A-Za-z0-9_]*\$?)\s*=([^=].*|)$)re"};
   static const std::regex validRe{R"re(^\s*dbvalid\s*\(\s*([^()]+?)\s*\)\s*$)re", std::regex::icase};
   static const std::regex paramRe{R"re(^\s*get\s*\(\s*\$CALLPARAM(\d+)\s*\)\s*$)re", std::regex::icase};
-  std::smatch match;
-  const std::string text(trimmed);
-  if (!std::regex_match(text, match, assignRe))
+  const auto assignment = matchSimpleAssignment(trimmed);
+  if (!assignment)
   {
     return;
   }
-  info.assignVar = toLowerAscii(match[1].str());
-  const auto rhs = match[2].str();
+  info.assignVar = toLowerAscii(assignment->name);
+  const std::string rhs(assignment->rhs);
   std::smatch rhsMatch;
   if (std::regex_match(rhs, rhsMatch, validRe))
   {

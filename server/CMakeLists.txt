@@ -97,6 +97,7 @@ set(VERTEX_ADT_LS_CORE_SOURCES
   src/semantic_tokens.cpp
   src/validate.cpp
   src/validate_profile.cpp
+  src/regex_matchers.cpp
   src/validate_type_timeline.cpp
   src/validate_if_loop_indent.cpp
   src/validate_command_syntax.cpp
@@ -449,6 +450,19 @@ target_link_libraries(debug-trace-test PRIVATE vertex-adt-core)
 target_precompile_headers(debug-trace-test REUSE_FROM vertex-adt-core)
 if(MSVC)
   target_compile_options(debug-trace-test PRIVATE /utf-8 /bigobj)
+endif()
+
+# Hand matchers vs the std::regex they replaced (src/regex_matchers.h): hand
+# cases and a seeded fuzz, plus every line under a corpus root when given:
+#   cmake --build build --config Release --target regex-parity-test
+#   build\Release\regex-parity-test.exe [C:\vxbd320]
+add_executable(regex-parity-test EXCLUDE_FROM_ALL
+  tests/regex_parity_test.cpp
+)
+target_link_libraries(regex-parity-test PRIVATE vertex-adt-core)
+target_precompile_headers(regex-parity-test REUSE_FROM vertex-adt-core)
+if(MSVC)
+  target_compile_options(regex-parity-test PRIVATE /utf-8 /bigobj)
 endif()
 
 # Infinite-loop checks: bare loop with no exit, exitif that never changes
