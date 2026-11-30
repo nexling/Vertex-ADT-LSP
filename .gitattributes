@@ -1,0 +1,20 @@
+# Text files are checked out with LF on every platform, overriding core.autocrlf.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Fixtures are stored byte-for-byte, no line-ending conversion. Most are CRLF,
+# like real Vertex files, and some are LF on purpose: the oracle tapes in
+# scripts/goldens/oracle-tapes/ were recorded against these exact bytes (ranges
+# and callee text include the \r), and the Node server that recorded them is gone.
+# Keep a fixture's existing line endings when editing it.
+test-fixtures/** -text
+
+# Binaries.
+*.png binary
+*.jpg binary
+*.ico binary
+*.exe binary
+*.vsix binary

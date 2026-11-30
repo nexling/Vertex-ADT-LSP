@@ -3,6 +3,7 @@
 #include "concat_whitespace.h"
 #include "substring_index.h"
 #include "text_util.h"
+#include "validate_profile.h"
 
 #include <chrono>
 #include <cstdio>
@@ -125,8 +126,21 @@ bool skipSharedPerLine(ValidateContext& ctx, PerLineState& line)
   return false;
 }
 
+// Each family call is its own profile scope (validate_profile.h).
+#define VERTEX_PER_LINE(family)          \
+  {                                      \
+    VERTEX_PROFILE_SCOPE("line:" #family); \
+    family(ctx, line);                   \
+  }
+#define VERTEX_POST_LOOP(family, ignoreCap)     \
+  {                                             \
+    VERTEX_PROFILE_SCOPE("post:" #family);      \
+    runPostLoop(ctx, family, ignoreCap);        \
+  }
+
 void familyPerLine(ValidateContext& ctx)
 {
+  VERTEX_PROFILE_SCOPE("perLine");
   PerLineState line;
   for (int i = 0; i < static_cast<int>(ctx.prep->lines.size()); ++i)
   {
@@ -143,12 +157,12 @@ void familyPerLine(ValidateContext& ctx)
     {
       continue;
     }
-    familyLeadingDigit(ctx, line);
-    familyIfLogicalAndMatching(ctx, line);
-    familyUsedBeforeDeclaration(ctx, line);
-    familyEqualsAngle(ctx, line);
-    familyCommandSyntax(ctx, line);
-    familyIndentLine(ctx, line);
+    VERTEX_PER_LINE(familyLeadingDigit);
+    VERTEX_PER_LINE(familyIfLogicalAndMatching);
+    VERTEX_PER_LINE(familyUsedBeforeDeclaration);
+    VERTEX_PER_LINE(familyEqualsAngle);
+    VERTEX_PER_LINE(familyCommandSyntax);
+    VERTEX_PER_LINE(familyIndentLine);
   }
 }
 
@@ -465,10 +479,14 @@ auto fullDocumentValidate(
     return {};
   }
 
+  VERTEX_PROFILE_SCOPE("validate");
   FamilyTimer timer(snapshot.uri.toString());
-  ctx.prep = prepare
-    ? prepare()
-    : buildDocumentPrep(snapshot, ctx.settings, ctx.stores, ctx.throwIfCanceled);
+  {
+    VERTEX_PROFILE_SCOPE("prep");
+    ctx.prep = prepare
+      ? prepare()
+      : buildDocumentPrep(snapshot, ctx.settings, ctx.stores, ctx.throwIfCanceled);
+  }
   timer.mark("prep");
   ctx.diagnostics.clear();
   ctx.problems = 0;
@@ -477,33 +495,37 @@ auto fullDocumentValidate(
   timer.mark("vectorToValue");
   familyPerLine(ctx);
   timer.mark("perLine");
-  const auto post = [&](const char* name, void (*family)(ValidateContext&), bool ignoreCap) {
-    runPostLoop(ctx, family, ignoreCap);
-    timer.mark(name);
-  };
-  post("bracketBalance", familyBracketBalance, false);
-  post("leftoverIf", familyLeftoverIf, true);
-  post("leftoverLoop", familyLeftoverLoop, true);
-  post("leftoverIndent", familyLeftoverIndent, true);
-  post("unusedVariables", familyUnusedVariables, false);
-  post("callParamCount", familyCallParamCount, false);
-  post("crossCallTypes", familyCrossCallTypes, false);
-  post("unknownSection", familyUnknownSection, false);
-  post("includedFromNotFound", familyIncludedFromNotFound, true);
-  post("unclosedResources", familyUnclosedResources, false);
-  post("infiniteLoops", familyInfiniteLoops, false);
-  post("iteratorTypes", familyIteratorTypes, false);
-  post("inFileDeclarationDuplicates", familyInFileDeclarationDuplicates, true);
-  post("redeclaration", familyRedeclaration, false);
-  post("localSlotsManifest", familyLocalSlotsManifest, false);
-  post("calleeCommonRequirements", familyCalleeCommonRequirements, false);
-  post("crossFileDeclarationConflicts", familyCrossFileDeclarationConflicts, false);
-  post("localSlotNameConflicts", familyLocalSlotNameConflicts, false);
-  post("calleeLocalNaming", familyCalleeLocalNaming, false);
-  post("jointSection", familyJointSection, false);
-  post("concatWhitespace", familyConcatWhitespace, false);
-  post("substringIndex", familySubstringIndex, false);
-  postFilter(ctx);
+  // Profile scope (validate_profile.h) plus a VERTEX_ADT_TIME_FAMILIES mark.
+#define VERTEX_TIMED_POST_LOOP(name, family, ignoreCap) \
+  VERTEX_POST_LOOP(family, ignoreCap)                   \
+  timer.mark(name);
+  VERTEX_TIMED_POST_LOOP("bracketBalance", familyBracketBalance, false);
+  VERTEX_TIMED_POST_LOOP("leftoverIf", familyLeftoverIf, true);
+  VERTEX_TIMED_POST_LOOP("leftoverLoop", familyLeftoverLoop, true);
+  VERTEX_TIMED_POST_LOOP("leftoverIndent", familyLeftoverIndent, true);
+  VERTEX_TIMED_POST_LOOP("unusedVariables", familyUnusedVariables, false);
+  VERTEX_TIMED_POST_LOOP("callParamCount", familyCallParamCount, false);
+  VERTEX_TIMED_POST_LOOP("crossCallTypes", familyCrossCallTypes, false);
+  VERTEX_TIMED_POST_LOOP("unknownSection", familyUnknownSection, false);
+  VERTEX_TIMED_POST_LOOP("includedFromNotFound", familyIncludedFromNotFound, true);
+  VERTEX_TIMED_POST_LOOP("unclosedResources", familyUnclosedResources, false);
+  VERTEX_TIMED_POST_LOOP("infiniteLoops", familyInfiniteLoops, false);
+  VERTEX_TIMED_POST_LOOP("iteratorTypes", familyIteratorTypes, false);
+  VERTEX_TIMED_POST_LOOP("inFileDeclarationDuplicates", familyInFileDeclarationDuplicates, true);
+  VERTEX_TIMED_POST_LOOP("redeclaration", familyRedeclaration, false);
+  VERTEX_TIMED_POST_LOOP("localSlotsManifest", familyLocalSlotsManifest, false);
+  VERTEX_TIMED_POST_LOOP("calleeCommonRequirements", familyCalleeCommonRequirements, false);
+  VERTEX_TIMED_POST_LOOP("crossFileDeclarationConflicts", familyCrossFileDeclarationConflicts, false);
+  VERTEX_TIMED_POST_LOOP("localSlotNameConflicts", familyLocalSlotNameConflicts, false);
+  VERTEX_TIMED_POST_LOOP("calleeLocalNaming", familyCalleeLocalNaming, false);
+  VERTEX_TIMED_POST_LOOP("jointSection", familyJointSection, false);
+  VERTEX_TIMED_POST_LOOP("concatWhitespace", familyConcatWhitespace, false);
+  VERTEX_TIMED_POST_LOOP("substringIndex", familySubstringIndex, false);
+#undef VERTEX_TIMED_POST_LOOP
+  {
+    VERTEX_PROFILE_SCOPE("postFilter");
+    postFilter(ctx);
+  }
   timer.mark("postFilter");
   timer.flush();
   return std::move(ctx.diagnostics);
