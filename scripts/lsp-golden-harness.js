@@ -871,6 +871,7 @@ const FAMILY_GOLDENS = [
     '64-signature-box-follows-the-cursor',
     '65-infinite-loops',
     '66-typed-iterators',
+    '67-math-in-set-param',
 ];
 
 async function runFamilyGoldens() {

@@ -26,4 +26,5 @@ client/out/**
 !client/out/extension.js
 !client/out/slotSuggest.js
 !client/out/signatureFollow.js
+!client/out/adtDetection.js
 !ADT-documentation/*explainer.png

@@ -341,6 +341,17 @@ if(MSVC)
   target_compile_options(note-map-system-commands-test PRIVATE /utf-8 /bigobj)
 endif()
 
+# Math in set_*_param values (test-fixtures/math-in-set-param; not shipped, not in ALL):
+#   cmake --build build --config Release --target math-in-set-param-test
+add_executable(math-in-set-param-test EXCLUDE_FROM_ALL
+  tests/math_in_set_param_test.cpp
+)
+target_link_libraries(math-in-set-param-test PRIVATE vertex-adt-core)
+target_precompile_headers(math-in-set-param-test REUSE_FROM vertex-adt-core)
+if(MSVC)
+  target_compile_options(math-in-set-param-test PRIVATE /utf-8 /bigobj)
+endif()
+
 # File, map, error and form command entries (docs/adr/0028; not shipped, not in ALL):
 #   cmake --build build --config Release --target file-map-error-form-commands-test
 add_executable(file-map-error-form-commands-test EXCLUDE_FROM_ALL

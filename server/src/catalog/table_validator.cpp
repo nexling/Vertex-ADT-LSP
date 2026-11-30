@@ -863,6 +863,7 @@ void mixSlot(std::size_t& acc, const Slot& slot)
   acc ^= static_cast<std::size_t>(slot.kind) << 4;
   acc ^= static_cast<std::size_t>(slot.variableKind) << 8;
   acc ^= slot.required ? 1u : 0u;
+  acc ^= slot.noMath ? 2u : 0u;
   mix(acc, slot.invalid);
 }
 
@@ -1388,6 +1389,50 @@ bool isAsciiStringCommand(std::string_view expr)
     return false;
   }
   return isValidNormalVariable(inner);
+}
+
+bool hasTopLevelMath(std::string_view exprView)
+{
+  const auto expr = trim(exprView);
+  if (expr.find_first_of("+-*/") == std::string_view::npos)
+  {
+    return false;
+  }
+  // A signed or exponent number literal (`-1`, `+5`, `1e-3`) is a value, not math.
+  static const std::regex numberRe{R"(^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$)"};
+  if (std::regex_match(expr.begin(), expr.end(), numberRe))
+  {
+    return false;
+  }
+  int depth = 0;
+  char quote = 0;
+  for (const char ch : expr)
+  {
+    if (quote)
+    {
+      if (ch == quote)
+      {
+        quote = 0;
+      }
+    }
+    else if (ch == '"' || ch == '\'')
+    {
+      quote = ch;
+    }
+    else if (ch == '(')
+    {
+      ++depth;
+    }
+    else if (ch == ')')
+    {
+      --depth;
+    }
+    else if (depth == 0 && (ch == '+' || ch == '-' || ch == '*' || ch == '/'))
+    {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool isValidStringExpression(std::string_view expr)

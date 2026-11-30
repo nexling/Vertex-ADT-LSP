@@ -112,6 +112,9 @@ struct Slot
   VariableKind variableKind = VariableKind::None;
   bool required = false;
   std::string_view invalid{};
+  // The slot is stored as-is, not evaluated: a top-level `+ - * /` draws a
+  // warning (set_*_param values; see hasTopLevelMath).
+  bool noMath = false;
 };
 
 struct SlotTail

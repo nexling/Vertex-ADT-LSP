@@ -11,6 +11,7 @@ const vscode_1 = require("vscode");
 const node_1 = require("vscode-languageclient/node");
 const slotSuggest_1 = require("./slotSuggest");
 const signatureFollow_1 = require("./signatureFollow");
+const adtDetection_1 = require("./adtDetection");
 let client;
 
 //FUNCTIONS:-----------------------------------------------------------
@@ -671,12 +672,54 @@ function activate(context) {
             vscode_1.window.showErrorMessage(`Failed to move the program: ${message}`);
         }
     }));
+    setupProgramDetection(context);
     // Start the client. This will also launch the server
     if (client) {
         client.start();
     }
 }
 exports.activate = activate;
+/**
+ * Languages an extensionless file is never taken away from: our own, and Vertex FRM (its
+ * extension does the same detection for forms).
+ */
+const KEEP_LANGUAGES = new Set(['vertexadt', 'vertexfrm']);
+/**
+ * Switches extensionless files that look like ADT programs (e.g. macros/door_label) to vertexadt.
+ * Besides Plain Text this covers languages VS Code guessed from the content
+ * (workbench.editor.languageDetection labels some programs, e.g. joint_custom/HISS, as Julia).
+ * Each file is switched once per session, so choosing another language by hand afterwards sticks.
+ * Forms and list templates are left alone (the Vertex FRM extension handles forms).
+ */
+function setupProgramDetection(context) {
+    const switched = new Set();
+    const check = (doc) => {
+        if (KEEP_LANGUAGES.has(doc.languageId) || doc.uri.scheme !== 'file' || !adtDetection_1.hasNoExtension(doc.fileName)) {
+            return;
+        }
+        const key = doc.uri.toString();
+        if (switched.has(key)) {
+            return;
+        }
+        if (!vscode_1.workspace.getConfiguration('vertexadt', doc).get('detectProgramsWithoutExtension', true)) {
+            return;
+        }
+        if (!adtDetection_1.looksLikeAdtProgram(doc.getText())) {
+            return;
+        }
+        switched.add(key);
+        vscode_1.languages.setTextDocumentLanguage(doc, 'vertexadt').then(undefined, (err) => {
+            console.warn(`Could not switch ${doc.fileName} to Vertex ADT: ${err}`);
+        });
+    };
+    // A language change (also VS Code's own guess) closes the document and reopens it under the
+    // new language, so this sees the guessed language as well.
+    context.subscriptions.push(vscode_1.workspace.onDidOpenTextDocument(check));
+    // A new or empty file has nothing to recognise when it opens; check again once code is saved.
+    context.subscriptions.push(vscode_1.workspace.onDidSaveTextDocument(check));
+    // Files already open when the extension activated, e.g. restored as Julia at startup
+    vscode_1.workspace.textDocuments.forEach(check);
+}
 function deactivate() {
     if (!client) {
         return undefined;

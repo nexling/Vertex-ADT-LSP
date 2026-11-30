@@ -8013,7 +8013,7 @@ const Slot kInside_set_djparam[] = {
 };
 const Slot kAfter_set_djparam[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter after parentheses must be a valid string in set_djparam"}},
-  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid variable or string in set_djparam"}},
+  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid variable or string in set_djparam"}, .noMath = true},
 };
 const TableValidator kTable_set_djparam{
   .tooFewInside = "set_djparam requires 1 parameter inside parentheses",
@@ -8102,7 +8102,7 @@ const Slot kInside_set_joint_param[] = {
 };
 const Slot kAfter_set_joint_param[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter after parentheses must be a valid string in set_joint_param"}},
-  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid string or value in set_joint_param"}},
+  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid string or value in set_joint_param"}, .noMath = true},
 };
 const TableValidator kTable_set_joint_param{
   .tooFewInside = "set_joint_param requires 1 parameter inside parentheses",
@@ -8191,7 +8191,7 @@ const Slot kInside_set_macro_param[] = {
 };
 const Slot kAfter_set_macro_param[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter after parentheses must be a valid string in set_macro_param"}},
-  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid string or value in set_macro_param"}},
+  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Second parameter after parentheses must be a valid string or value in set_macro_param"}, .noMath = true},
 };
 const TableValidator kTable_set_macro_param{
   .tooFewInside = "set_macro_param requires 1 parameter inside parentheses",
@@ -8215,7 +8215,7 @@ const Slot kInside_set_obj_param[] = {
 };
 const Slot kAfter_set_obj_param[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Parameter name must be a valid string in set_obj_param"}},
-  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Parameter value must be a valid string or variable in set_obj_param"}},
+  {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::NormalVariable, .required = true, .invalid = std::string_view{"Parameter value must be a valid string or variable in set_obj_param"}, .noMath = true},
   {.index = 2, .kind = SlotKind::DigitLiteralOrVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Mode parameter must be a number or variable in set_obj_param"}},
   {.index = 3, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Obj2 parameter must be a valid variable in set_obj_param"}},
 };
@@ -8505,8 +8505,8 @@ const Slot kInside_set_pnt_param[] = {
 };
 const Slot kAfter_set_pnt_param[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter outside parentheses must be a valid string in set_pnt_param"}},
-  {.index = 1, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Second parameter outside parentheses must be a valid variable in set_pnt_param"}},
-  {.index = 2, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Third parameter outside parentheses must be a valid variable in set_pnt_param"}},
+  {.index = 1, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Second parameter outside parentheses must be a valid variable in set_pnt_param"}, .noMath = true},
+  {.index = 2, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Third parameter outside parentheses must be a valid variable in set_pnt_param"}, .noMath = true},
 };
 const TableValidator kTable_set_pnt_param{
   .tooFewInside = "set_pnt_param requires 1 parameter inside parentheses",

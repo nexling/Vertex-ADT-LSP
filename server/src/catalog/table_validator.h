@@ -44,6 +44,9 @@ struct ParsedCommand
 [[nodiscard]] bool isValidCommand(std::string_view expr);
 [[nodiscard]] bool isValidVariableOrCommand(std::string_view expr);
 [[nodiscard]] bool isValidMathExpression(std::string_view expr);
+// True when `expr` holds `+ - * /` outside quotes and parentheses and is not a
+// signed or exponent number literal: `w/2`, `-x`, but not `-1`, `"a-b"`, `a(i+1)`.
+[[nodiscard]] bool hasTopLevelMath(std::string_view expr);
 
 // True when `tail` (text after a call's `)` in an assigned value) continues
 // that value: `+ - * /` and a math expression (alone or inside `before`, the

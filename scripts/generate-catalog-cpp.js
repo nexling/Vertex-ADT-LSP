@@ -412,6 +412,9 @@ function emitSlot(slot) {
         `.required = ${slot.required ? 'true' : 'false'}`,
         `.invalid = ${cppStringView(slot.invalid)}`,
     ];
+    if (slot.noMath) {
+        fields.push('.noMath = true');
+    }
     return `  {${fields.join(', ')}},`;
 }
 

@@ -20,7 +20,9 @@
 	},
 	"main": "./client/out/extension",
 	"activationEvents": [
-		"onCommand:yourExtension.command"
+		"onCommand:yourExtension.command",
+		"onLanguage:plaintext",
+		"onStartupFinished"
 	],
 	"contributes": {
 		"keybindings": [
@@ -165,6 +167,11 @@
 					],
 					"default": "off",
 					"description": "Traces the communication between VS Code and the language server."
+				},
+				"vertexadt.detectProgramsWithoutExtension": {
+					"type": "boolean",
+					"default": true,
+					"description": "Switch files without an extension (e.g. macros/door_label) to Vertex ADT when their content looks like an ADT program, also when VS Code guessed another language for them (such as Julia). Forms and list templates are left alone."
 				},
 				"vertexadt.snippets.useExpandedSyntax": {
 					"type": "boolean",
@@ -313,6 +320,7 @@
 		"generate-catalogs": "node scripts/generate-catalog-cpp.js",
 		"test:goldens": "node scripts/lsp-golden-harness.js",
 		"test": "node scripts/lsp-golden-harness.js",
+		"test:detection": "node --test scripts/adt-detection.test.js",
 		"package": "vsce package --target win32-x64"
 	},
 	"devDependencies": {

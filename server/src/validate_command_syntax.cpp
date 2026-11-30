@@ -7,6 +7,7 @@
 #include "line_continuation.h"
 #include "text_util.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdint>
 #include <optional>
@@ -245,7 +246,13 @@ struct SyntaxIssue
 {
   std::string error;
   bool warning = false;
+  // Byte columns in the reported line's raw text; -1 underlines the whole line.
+  int startColumn = -1;
+  int endColumn = -1;
+  std::string_view code{};
 };
+
+constexpr std::string_view kMathInSetParamCode = "vertexadt/math-in-set-param";
 
 auto extractBaseVariableName(std::string_view variableName) -> std::string
 {
@@ -732,6 +739,38 @@ auto paramColumns(
   };
 }
 
+// Warnings for `+ - * /` in a noMath slot (the set_*_param values): Vertex
+// stores that text as the value, it does not evaluate it.
+void appendNoMathWarnings(
+  std::vector<SyntaxIssue>& out,
+  const catalog::TableValidator& table,
+  const catalog::ParsedCommand& parsed,
+  std::string_view commandName,
+  const std::vector<int>& afterColumns)
+{
+  for (const auto& slot : table.after)
+  {
+    if (!slot.noMath || slot.index >= parsed.afterParams.size())
+    {
+      continue;
+    }
+    const auto value = trimCopy(parsed.afterParams[slot.index]);
+    if (value.empty() || !catalog::hasTopLevelMath(value))
+    {
+      continue;
+    }
+    const int column = slot.index < afterColumns.size() ? afterColumns[slot.index] : -1;
+    out.push_back(SyntaxIssue{
+      .error = "Math is not evaluated in the " + std::string(commandName)
+        + " value; compute it into a variable first (e.g. tmp = " + value + ")",
+      .warning = true,
+      .startColumn = column,
+      .endColumn = column < 0 ? -1 : column + static_cast<int>(value.size()),
+      .code = kMathInSetParamCode,
+    });
+  }
+}
+
 // Where `trimmedLine` (the validated text) starts in line `lineIndex`'s raw
 // text, or -1. A joined `dbcreate` statement starts with its first line.
 int validatedTextBase(const ValidateContext& ctx, int lineIndex, std::string_view trimmedLine)
@@ -920,6 +959,7 @@ auto validateCommandSyntax(
     const bool mustHaveAssignment =
       config->structure.hasAssignment == catalog::AssignmentPresence::Required;
 
+    std::vector<SyntaxIssue> warnings;
     for (const auto& funcCall : functionCalls)
     {
       std::optional<catalog::ParsedCommand> parsed;
@@ -967,6 +1007,16 @@ auto validateCommandSyntax(
             .warning = validationError->warning,
           }};
         }
+        const auto& table = *config->tableValidator;
+        if (std::ranges::any_of(table.after, [](const catalog::Slot& slot) { return slot.noMath; }))
+        {
+          const auto lineIndex = lineNumber - 1;
+          const auto columns = config->structure.hasParentheses && !funcCall.statementForm
+            ? paramColumns(
+                trimmedLine, funcCall.startIndex, validatedTextBase(ctx, lineIndex, trimmedLine), *parsed)
+            : ParamColumns{};
+          appendNoMathWarnings(warnings, table, *parsed, commandName, columns.after);
+        }
       }
       else if (config->customValidator != catalog::CustomValidatorId::None)
       {
@@ -989,12 +1039,13 @@ auto validateCommandSyntax(
         if (auto strictError = validateStrictMode(
               ctx, *parsed, *config->strictMode, commandName, lineIndex, columns))
         {
-          return {std::move(*strictError)};
+          warnings.insert(warnings.begin(), std::move(*strictError));
+          return warnings;
         }
       }
     }
 
-    return {};
+    return warnings;
   }
 
   return {};
@@ -1024,18 +1075,25 @@ void emitIssues(
     {
       return;
     }
-    ctx.append(lsp::Diagnostic{
+    const bool spanned = issue.startColumn >= 0 && issue.endColumn > issue.startColumn
+      && static_cast<std::size_t>(issue.endColumn) <= lineText.size();
+    const auto start = spanned ? utf16Length(lineText.substr(0, static_cast<std::size_t>(issue.startColumn))) : 0;
+    const auto end = spanned ? utf16Length(lineText.substr(0, static_cast<std::size_t>(issue.endColumn)))
+                             : utf16Length(lineText);
+    lsp::Diagnostic diagnostic{
       .range = {
-        .start = {.line = static_cast<lsp::Uint>(lineIndex), .character = 0},
-        .end = {
-          .line = static_cast<lsp::Uint>(lineIndex),
-          .character = static_cast<lsp::Uint>(utf16Length(lineText)),
-        },
+        .start = {.line = static_cast<lsp::Uint>(lineIndex), .character = static_cast<lsp::Uint>(start)},
+        .end = {.line = static_cast<lsp::Uint>(lineIndex), .character = static_cast<lsp::Uint>(end)},
       },
       .message = issue.error,
       .severity = issue.warning ? lsp::DiagnosticSeverity::Warning : lsp::DiagnosticSeverity::Error,
       .source = std::string{"Syntax exception - ADT Plugin"},
-    });
+    };
+    if (!issue.code.empty())
+    {
+      diagnostic.code = std::string(issue.code);
+    }
+    ctx.append(std::move(diagnostic));
   }
 }
 

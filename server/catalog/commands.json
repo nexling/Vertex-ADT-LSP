@@ -309,7 +309,8 @@
           "kind": "string-or-variable",
           "variableKind": "normal variable",
           "required": true,
-          "invalid": "Parameter value must be a valid string or variable in set_obj_param"
+          "invalid": "Parameter value must be a valid string or variable in set_obj_param",
+          "noMath": true
         },
         {
           "index": 2,
@@ -3791,7 +3792,8 @@
           "kind": "string-or-variable",
           "variableKind": "normal variable",
           "required": true,
-          "invalid": "Second parameter after parentheses must be a valid variable or string in set_djparam"
+          "invalid": "Second parameter after parentheses must be a valid variable or string in set_djparam",
+          "noMath": true
         }
       ]
     }
@@ -5834,7 +5836,8 @@
           "kind": "string-or-variable",
           "variableKind": "normal variable",
           "required": true,
-          "invalid": "Second parameter after parentheses must be a valid string or value in set_macro_param"
+          "invalid": "Second parameter after parentheses must be a valid string or value in set_macro_param",
+          "noMath": true
         }
       ]
     }
@@ -6103,7 +6106,8 @@
           "kind": "string-or-variable",
           "variableKind": "normal variable",
           "required": true,
-          "invalid": "Second parameter after parentheses must be a valid string or value in set_joint_param"
+          "invalid": "Second parameter after parentheses must be a valid string or value in set_joint_param",
+          "noMath": true
         }
       ]
     }
@@ -7673,13 +7677,15 @@
           "index": 1,
           "kind": "normal variable",
           "required": true,
-          "invalid": "Second parameter outside parentheses must be a valid variable in set_pnt_param"
+          "invalid": "Second parameter outside parentheses must be a valid variable in set_pnt_param",
+          "noMath": true
         },
         {
           "index": 2,
           "kind": "normal variable",
           "required": false,
-          "invalid": "Third parameter outside parentheses must be a valid variable in set_pnt_param"
+          "invalid": "Third parameter outside parentheses must be a valid variable in set_pnt_param",
+          "noMath": true
         }
       ]
     }
