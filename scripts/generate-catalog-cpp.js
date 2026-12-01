@@ -33,6 +33,15 @@ const GENERATED_BANNER = [
     '',
 ].join('\n');
 
+// Leave unchanged files alone so their mtime holds and MSBuild skips them
+// (the generator runs before every "Launch Extension").
+function writeIfChanged(file, content, encoding) {
+    if (fs.existsSync(file) && fs.readFileSync(file, encoding) === content) {
+        return;
+    }
+    fs.writeFileSync(file, content, encoding);
+}
+
 function readJson(name) {
     return JSON.parse(fs.readFileSync(path.join(CATALOG_DIR, name), 'utf8'));
 }
@@ -225,7 +234,7 @@ extern const NameType kIteratorTypoHints[kIteratorTypoHintCount];
 
 } // namespace vertexadt::catalog::generated
 `;
-    fs.writeFileSync(path.join(GENERATED_DIR, 'catalog_data.h'), body, 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'catalog_data.h'), body, 'utf8');
 }
 
 // The shown slot count: finite max, else min (inside) / paramsOutside (after).
@@ -340,7 +349,7 @@ function writeCommandCatalogData(commands, keywords) {
     chunks.push('');
     chunks.push('} // namespace vertexadt::catalog::generated');
     chunks.push('');
-    fs.writeFileSync(path.join(GENERATED_DIR, 'command_catalog_data.cpp'), chunks.join('\n'), 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'command_catalog_data.cpp'), chunks.join('\n'), 'utf8');
 }
 
 function emitCommandStatics(name, row) {
@@ -580,7 +589,7 @@ function writeKeywordCatalogData(keywords) {
     lines.push('');
     lines.push('} // namespace vertexadt::catalog::generated');
     lines.push('');
-    fs.writeFileSync(path.join(GENERATED_DIR, 'keyword_catalog_data.cpp'), `${lines.join('\n')}`, 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'keyword_catalog_data.cpp'), `${lines.join('\n')}`, 'utf8');
 }
 
 function writeCommandTypeWritesData(writes) {
@@ -604,7 +613,7 @@ function writeCommandTypeWritesData(writes) {
         '} // namespace vertexadt::catalog::generated',
         '',
     ];
-    fs.writeFileSync(path.join(GENERATED_DIR, 'command_type_writes_data.cpp'), lines.join('\n'), 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'command_type_writes_data.cpp'), lines.join('\n'), 'utf8');
 }
 
 function writeObjectParametersData(objectParameters) {
@@ -654,7 +663,7 @@ function writeObjectParametersData(objectParameters) {
         '} // namespace vertexadt::catalog::generated',
         '',
     ];
-    fs.writeFileSync(path.join(GENERATED_DIR, 'object_parameters_data.cpp'), lines.join('\n'), 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'object_parameters_data.cpp'), lines.join('\n'), 'utf8');
 }
 
 function writeIteratorObjectTypesData(iter) {
@@ -673,7 +682,7 @@ function writeIteratorObjectTypesData(iter) {
         '} // namespace vertexadt::catalog::generated',
         '',
     ];
-    fs.writeFileSync(path.join(GENERATED_DIR, 'iterator_object_types_data.cpp'), lines.join('\n'), 'utf8');
+    writeIfChanged(path.join(GENERATED_DIR, 'iterator_object_types_data.cpp'), lines.join('\n'), 'utf8');
 }
 
 function optionalView(value) {
