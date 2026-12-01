@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { snippetParamNames } = require('./snippet-param-names');
 
 const CUSTOM_VALIDATORS = Object.freeze([
     'abs',
@@ -179,7 +180,7 @@ const CUSTOM_VALIDATOR_ID = Object.freeze({
 function writeGeneratedCpp(catalogs) {
     fs.mkdirSync(GENERATED_DIR, { recursive: true });
     writeGeneratedHeader(catalogs);
-    writeCommandCatalogData(catalogs.commands);
+    writeCommandCatalogData(catalogs.commands, catalogs.keywords);
     writeKeywordCatalogData(catalogs.keywords);
     writeCommandTypeWritesData(catalogs.commandTypeWrites);
     writeObjectParametersData(catalogs.objectParameters);
@@ -227,7 +228,79 @@ extern const NameType kIteratorTypoHints[kIteratorTypoHintCount];
     fs.writeFileSync(path.join(GENERATED_DIR, 'catalog_data.h'), body, 'utf8');
 }
 
-function writeCommandCatalogData(commands) {
+// The shown slot count: finite max, else min (inside) / paramsOutside (after).
+function shownCount(max, fallback) {
+    if (typeof max === 'number') {
+        return max;
+    }
+    return typeof fallback === 'number' ? fallback : 0;
+}
+
+// docs/adr/0034-parameter-names-from-keyword-snippets.md: keyword placeholder,
+// else strict-slot paramName, else "" (the server shows `param<N>`). Slot
+// counts stay with commands.json; extra placeholders are dropped.
+function resolveParamNames(name, row, keywordMap, mismatches) {
+    const keyword = keywordMap.get(name);
+    const snippet = keyword ? snippetParamNames(keyword.insertText) : null;
+    const usable = snippet && snippet.hasPlaceholder ? snippet : { inside: [], after: [] };
+    const s = row.structure;
+    const counts = {
+        inside: shownCount(s.maxParamsInside, s.minParamsInside),
+        after: shownCount(s.maxParamsOutside, s.paramsOutside),
+    };
+    if (snippet && snippet.hasPlaceholder
+        && (snippet.inside.length !== counts.inside || snippet.after.length !== counts.after)) {
+        mismatches.push(`${name}: snippet ${snippet.inside.length}+${snippet.after.length}, ` +
+            `commands.json ${counts.inside}+${counts.after}`);
+    }
+    const strict = row.strictMode || {};
+    const resolve = (snippetNames, count, strictSlots) => {
+        const maxStrict = strictSlots.reduce((m, slot) => Math.max(m, Number(slot.paramIndex) + 1), 0);
+        const length = Math.max(count, maxStrict);
+        const out = [];
+        for (let i = 0; i < length; i += 1) {
+            const strictSlot = strictSlots.find((slot) => Number(slot.paramIndex) === i);
+            out.push((i < count && snippetNames[i]) || (strictSlot && strictSlot.paramName) || '');
+        }
+        while (out.length > 0 && out[out.length - 1] === '') {
+            out.pop();
+        }
+        return out;
+    };
+    return {
+        inside: resolve(usable.inside, counts.inside, strict.inputTypes || []),
+        after: resolve(usable.after, counts.after, strict.afterParamTypes || []),
+    };
+}
+
+function keywordSnippetMap(keywords) {
+    const map = new Map();
+    for (const keyword of keywords) {
+        const key = keyword.label.toLowerCase();
+        if (keyword.insertText && !map.has(key)) {
+            map.set(key, keyword);
+        }
+    }
+    return map;
+}
+
+function emitParamNames(name, paramNames) {
+    const lines = [];
+    for (const side of ['inside', 'after']) {
+        if (paramNames[side].length === 0) {
+            continue;
+        }
+        lines.push(`const std::string_view kParamNames_${name}_${side}[] = {`);
+        for (const value of paramNames[side]) {
+            lines.push(`  ${cppStringView(value)},`);
+        }
+        lines.push('};');
+        lines.push('');
+    }
+    return lines.join('\n');
+}
+
+function writeCommandCatalogData(commands, keywords) {
     const names = Object.keys(commands).sort();
     const chunks = [
         GENERATED_BANNER,
@@ -238,15 +311,30 @@ function writeCommandCatalogData(commands) {
         '',
     ];
 
+    const keywordMap = keywordSnippetMap(keywords);
+    const mismatches = [];
+    const paramNames = new Map();
+    for (const name of names) {
+        paramNames.set(name, resolveParamNames(name, commands[name], keywordMap, mismatches));
+    }
+    if (mismatches.length > 0) {
+        console.warn(`warning: ${mismatches.length} keyword snippets differ from commands.json arity ` +
+            '(inside+after slots; extra placeholders dropped, missing ones fall back):');
+        for (const line of mismatches) {
+            console.warn(`  ${line}`);
+        }
+    }
+
     for (const name of names) {
         chunks.push(emitCommandStatics(name, commands[name]));
+        chunks.push(emitParamNames(name, paramNames.get(name)));
     }
 
     chunks.push('} // namespace');
     chunks.push('');
     chunks.push(`const CommandCatalogEntry kCommands[kCommandCount] = {`);
     for (const name of names) {
-        chunks.push(emitCommandEntry(name, commands[name]));
+        chunks.push(emitCommandEntry(name, commands[name], paramNames.get(name)));
     }
     chunks.push('};');
     chunks.push('');
@@ -306,7 +394,6 @@ function emitStrictSlots(lines, name, which, slots) {
         lines.push('  {');
         lines.push(`    .paramIndex = ${Number(slot.paramIndex)},`);
         lines.push(`    .allowedTypes = kStrictTypes_${name}_${which}_${i},`);
-        lines.push(`    .paramName = ${cppStringView(slot.paramName)},`);
         lines.push('  },');
     }
     lines.push('};');
@@ -422,7 +509,7 @@ function emitTail(tail) {
     return `{.from = ${Number(tail.from)}, .kind = ${slotKind(tail.kind)}, .variableKind = ${variableKind(tail.variableKind)}, .invalid = ${cppStringView(tail.invalid)}}`;
 }
 
-function emitCommandEntry(name, row) {
+function emitCommandEntry(name, row, paramNames) {
     const fields = [
         `  .name = ${cppStringView(name)}`,
         `  .structure = ${emitStructure(row.structure)}`,
@@ -442,6 +529,12 @@ function emitCommandEntry(name, row) {
             throw new Error(`Unknown custom validator id: ${row.customValidator}`);
         }
         fields.push(`  .customValidator = ${id}`);
+    }
+    if (paramNames.inside.length > 0) {
+        fields.push(`  .insideParamNames = kParamNames_${name}_inside`);
+    }
+    if (paramNames.after.length > 0) {
+        fields.push(`  .afterParamNames = kParamNames_${name}_after`);
     }
     return `{\n${fields.join(',\n')},\n},`;
 }

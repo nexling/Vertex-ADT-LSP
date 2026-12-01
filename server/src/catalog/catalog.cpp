@@ -44,6 +44,16 @@ const CommandCatalogEntry* findCommand(std::string_view lowercaseName)
   });
 }
 
+std::string paramLabel(const CommandCatalogEntry& entry, ParamSide side, std::size_t index)
+{
+  const auto names = side == ParamSide::Inside ? entry.insideParamNames : entry.afterParamNames;
+  if (index < names.size() && !names[index].empty())
+  {
+    return std::string(names[index]);
+  }
+  return "param" + std::to_string(index + 1);
+}
+
 std::span<const KeywordCatalogEntry> keywordCatalog()
 {
   return generated::kKeywords;

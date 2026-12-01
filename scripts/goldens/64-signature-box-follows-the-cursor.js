@@ -15,9 +15,9 @@ const { LspSession } = require('../lsp-golden-harness');
 
 const ROOT = path.resolve(__dirname, '../..');
 const CALL = 'call(path, mainDBid, sortmethod$)';
-const SR = 'set_regenerable(input object) regenerable value';
-const SR_AFTER = 'set_regenerable regenerable value';
-const CUBE = 'cube length x, length y, length z';
+const SR = 'set_regenerable(in_Obj) in_Mode';
+const SR_AFTER = 'set_regenerable in_Mode';
+const CUBE = 'cube inLx, inLy, inLz';
 const P = '"sortDB.prg"';
 
 // [text with `|` at the cursor, [label, active] or null]
@@ -34,7 +34,7 @@ const ROWS = [
     ['call("miss|ing.prg",a)', null],
     ['call("noinputs.prg",|a)', null],
     // Nesting.
-    [`call(${P},map_size("|n"),b)`, ['map_size(map name)', 0]],
+    [`call(${P},map_size("|n"),b)`, ['map_size(in_Map$)', 0]],
     [`call(${P},map_size("n"),|b)`, [CALL, 2]],
     [`call(${P},map_size("n")|,b)`, [CALL, 1]],
     [`call(${P},foo(a,|b),c)`, [CALL, 1]],

@@ -2,13 +2,18 @@
 
 #include "types.h"
 
+#include <cstddef>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace vertexadt::catalog {
 
 std::span<const CommandCatalogEntry> commandCatalog();
 const CommandCatalogEntry* findCommand(std::string_view lowercaseName);
+// The name shown for a parameter slot in signature help and type diagnostics:
+// keyword placeholder, else strict-slot paramName, else `param<N>` (ADR 0034).
+std::string paramLabel(const CommandCatalogEntry& entry, ParamSide side, std::size_t index);
 
 std::span<const KeywordCatalogEntry> keywordCatalog();
 const KeywordCatalogEntry* findKeyword(std::string_view label);

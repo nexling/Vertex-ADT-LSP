@@ -12,8 +12,10 @@
 #include <vector>
 
 // Labels follow server.js's onSignatureHelp with lowercase command-catalog
-// lookup, labels from catalog structure (never keyword-catalog insertText, min
-// prefix for unbounded maxima), and parenthesized `call(` labelled `path` plus
+// lookup, slot counts from catalog structure (min prefix for unbounded maxima),
+// slot names from catalog::paramLabel (keyword insertText placeholders first,
+// docs/adr/0034-parameter-names-from-keyword-snippets.md), and parenthesized
+// `call(` labelled `path` plus
 // the callee's remaining-param extract. The active command comes from a bracket
 // walk of the logical line (docs/adr/0022-signature-box-follows-the-cursor.md).
 // Text is scanned in UTF-16 code units so the cursor column and `\s` match JS.
@@ -67,26 +69,15 @@ auto arityCount(catalog::Arity arity) -> std::optional<int>
 // Inside: finite max, else min (omitted or unbounded max). After: finite max,
 // else paramsOutside. Unbounded never loops: the finite prefix is emitted.
 auto structureLabels(
-  std::span<const catalog::StrictTypeSlot> strictSlots,
+  const catalog::CommandCatalogEntry& entry,
+  catalog::ParamSide side,
   int count) -> std::vector<std::string>
 {
   std::vector<std::string> labels;
   labels.reserve(static_cast<std::size_t>(count > 0 ? count : 0));
   for (int i = 0; i < count; ++i)
   {
-    std::string label = "param" + std::to_string(i + 1);
-    for (const auto& slot : strictSlots)
-    {
-      if (slot.paramIndex == i)
-      {
-        if (!slot.paramName.empty())
-        {
-          label = std::string(slot.paramName);
-        }
-        break;
-      }
-    }
-    labels.push_back(std::move(label));
+    labels.push_back(catalog::paramLabel(entry, side, static_cast<std::size_t>(i)));
   }
   return labels;
 }
@@ -106,12 +97,9 @@ auto catalogLabels(const catalog::CommandCatalogEntry& entry) -> Labels
                         .value_or(arityCount(structure.minParamsInside).value_or(0));
   const auto after = arityCount(structure.maxParamsOutside)
                        .value_or(arityCount(structure.paramsOutside).value_or(0));
-  const auto* strict = entry.strictMode;
   return {
-    .inside = structureLabels(
-      strict ? strict->inputTypes : std::span<const catalog::StrictTypeSlot>{}, inside),
-    .after = structureLabels(
-      strict ? strict->afterParamTypes : std::span<const catalog::StrictTypeSlot>{}, after),
+    .inside = structureLabels(entry, catalog::ParamSide::Inside, inside),
+    .after = structureLabels(entry, catalog::ParamSide::After, after),
   };
 }
 

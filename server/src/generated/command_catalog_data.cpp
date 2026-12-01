@@ -13,12 +13,15 @@ const StrictTypeSlot kStrictSlots_abs_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_abs_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_abs{
   .enabled = true,
   .inputTypes = kStrictSlots_abs_input,
+};
+
+const std::string_view kParamNames_abs_inside[] = {
+  std::string_view{"input value"},
 };
 
 const std::string_view kStrictTypes_access_input_0[] = {
@@ -28,7 +31,6 @@ const StrictTypeSlot kStrictSlots_access_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_access_input_0,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_access{
@@ -53,6 +55,11 @@ const TableValidator kTable_access{
   .inside = kInside_access,
 };
 
+const std::string_view kParamNames_access_inside[] = {
+  std::string_view{"in_Path$"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_access_custom_input_0[] = {
   std::string_view{"value"},
 };
@@ -60,7 +67,6 @@ const StrictTypeSlot kStrictSlots_access_custom_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_access_custom_input_0,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_access_custom{
@@ -85,6 +91,11 @@ const TableValidator kTable_access_custom{
   .inside = kInside_access_custom,
 };
 
+const std::string_view kParamNames_access_custom_inside[] = {
+  std::string_view{""},
+  std::string_view{"input mode"},
+};
+
 const std::string_view kStrictTypes_acos_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -93,7 +104,6 @@ const StrictTypeSlot kStrictSlots_acos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_acos_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_acos{
@@ -118,6 +128,10 @@ const TableValidator kTable_acos{
   .inside = kInside_acos,
 };
 
+const std::string_view kParamNames_acos_inside[] = {
+  std::string_view{"value"},
+};
+
 const std::string_view kStrictTypes_add_area_frmdata_input_0[] = {
   std::string_view{"area"},
   std::string_view{"edge"},
@@ -127,7 +141,6 @@ const StrictTypeSlot kStrictSlots_add_area_frmdata_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_add_area_frmdata_input_0,
-    .paramName = std::string_view{"input area"},
   },
 };
 const StrictMode kStrict_add_area_frmdata{
@@ -149,6 +162,15 @@ const TableValidator kTable_add_area_frmdata{
   .after = kAfter_add_area_frmdata,
 };
 
+const std::string_view kParamNames_add_area_frmdata_inside[] = {
+  std::string_view{"inAreaobj"},
+};
+
+const std::string_view kParamNames_add_area_frmdata_after[] = {
+  std::string_view{"inParam"},
+  std::string_view{"inValue"},
+};
+
 const std::string_view kStrictTypes_add_aux_task_input_0[] = {
   std::string_view{"value"},
   std::string_view{"macro"},
@@ -164,7 +186,6 @@ const StrictTypeSlot kStrictSlots_add_aux_task_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_add_aux_task_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_add_aux_task{
@@ -182,6 +203,14 @@ const TableValidator kTable_add_aux_task{
   .afterTail = &kAfterTail_add_aux_task,
 };
 
+const std::string_view kParamNames_add_aux_task_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_add_aux_task_after[] = {
+  std::string_view{"TASK"},
+};
+
 const std::string_view kStrictTypes_add_comp_member_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"macro"},
@@ -192,7 +221,6 @@ const StrictTypeSlot kStrictSlots_add_comp_member_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_add_comp_member_input_0,
-    .paramName = std::string_view{"input component"},
   },
 };
 const StrictMode kStrict_add_comp_member{
@@ -211,6 +239,14 @@ const TableValidator kTable_add_comp_member{
   .tooFewAfter = "add_comp_member requires 1 parameter outside parentheses",
   .inside = kInside_add_comp_member,
   .after = kAfter_add_comp_member,
+};
+
+const std::string_view kParamNames_add_comp_member_inside[] = {
+  std::string_view{"inParent"},
+};
+
+const std::string_view kParamNames_add_comp_member_after[] = {
+  std::string_view{"inObj"},
 };
 
 const std::string_view kStrictTypes_add_edge_input_0[] = {
@@ -240,22 +276,18 @@ const StrictTypeSlot kStrictSlots_add_edge_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_add_edge_input_0,
-    .paramName = std::string_view{"input area"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_add_edge_input_1,
-    .paramName = std::string_view{"input start point"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_add_edge_input_2,
-    .paramName = std::string_view{"input end point"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_add_edge_input_3,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_add_edge{
@@ -283,6 +315,13 @@ const TableValidator kTable_add_edge{
   .inside = kInside_add_edge,
 };
 
+const std::string_view kParamNames_add_edge_inside[] = {
+  std::string_view{"inAreaobj"},
+  std::string_view{"inStartP"},
+  std::string_view{"inEndP"},
+  std::string_view{"inGroupNum"},
+};
+
 const std::string_view kStrictTypes_add_sobj_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"selemobj"},
@@ -299,7 +338,6 @@ const StrictTypeSlot kStrictSlots_add_sobj_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_add_sobj_input_0,
-    .paramName = std::string_view{"input parent"},
   },
 };
 const StrictMode kStrict_add_sobj{
@@ -321,6 +359,14 @@ const TableValidator kTable_add_sobj{
   .after = kAfter_add_sobj,
 };
 
+const std::string_view kParamNames_add_sobj_inside[] = {
+  std::string_view{"inParent"},
+};
+
+const std::string_view kParamNames_add_sobj_after[] = {
+  std::string_view{"inObj"},
+};
+
 const AssignmentCheck kAssign_ascii{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -336,6 +382,10 @@ const TableValidator kTable_ascii{
   .assignment = &kAssign_ascii,
   .tooFewInside = "ascii requires 1 parameter inside parentheses",
   .inside = kInside_ascii,
+};
+
+const std::string_view kParamNames_ascii_inside[] = {
+  std::string_view{"in_No"},
 };
 
 const AssignmentCheck kAssign_ask{
@@ -356,6 +406,11 @@ const TableValidator kTable_ask{
   .inside = kInside_ask,
 };
 
+const std::string_view kParamNames_ask_inside[] = {
+  std::string_view{"question"},
+  std::string_view{"suggestion"},
+};
+
 const std::string_view kStrictTypes_askdim_input_0[] = {
   std::string_view{"value"},
 };
@@ -363,7 +418,6 @@ const StrictTypeSlot kStrictSlots_askdim_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_askdim_input_0,
-    .paramName = std::string_view{"input dimension"},
   },
 };
 const StrictMode kStrict_askdim{
@@ -388,6 +442,11 @@ const TableValidator kTable_askdim{
   .inside = kInside_askdim,
 };
 
+const std::string_view kParamNames_askdim_inside[] = {
+  std::string_view{"question"},
+  std::string_view{"suggestion"},
+};
+
 const std::string_view kStrictTypes_atan_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -396,7 +455,6 @@ const StrictTypeSlot kStrictSlots_atan_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_atan_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_atan{
@@ -420,6 +478,10 @@ const TableValidator kTable_atan{
   .inside = kInside_atan,
 };
 
+const std::string_view kParamNames_atan_inside[] = {
+  std::string_view{"value"},
+};
+
 const std::string_view kStrictTypes_atan2_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -432,12 +494,10 @@ const StrictTypeSlot kStrictSlots_atan2_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_atan2_input_0,
-    .paramName = std::string_view{"input Y value"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_atan2_input_1,
-    .paramName = std::string_view{"input X value"},
   },
 };
 const StrictMode kStrict_atan2{
@@ -462,6 +522,11 @@ const TableValidator kTable_atan2{
   .inside = kInside_atan2,
 };
 
+const std::string_view kParamNames_atan2_inside[] = {
+  std::string_view{"y"},
+  std::string_view{"x"},
+};
+
 const std::string_view kStrictTypes_base_to_dwg_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -470,7 +535,6 @@ const StrictTypeSlot kStrictSlots_base_to_dwg_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_base_to_dwg_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_base_to_dwg{
@@ -494,6 +558,10 @@ const TableValidator kTable_base_to_dwg{
   .inside = kInside_base_to_dwg,
 };
 
+const std::string_view kParamNames_base_to_dwg_inside[] = {
+  std::string_view{"in_Value"},
+};
+
 const AssignmentCheck kAssign_bgsystem{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -509,6 +577,10 @@ const TableValidator kTable_bgsystem{
   .assignment = &kAssign_bgsystem,
   .tooFewInside = "bgsystem requires 1 parameter inside parentheses",
   .inside = kInside_bgsystem,
+};
+
+const std::string_view kParamNames_bgsystem_inside[] = {
+  std::string_view{"in_Command"},
 };
 
 const AssignmentCheck kAssign_build{
@@ -527,6 +599,10 @@ const TableValidator kTable_build{
   .inside = kInside_build,
 };
 
+const std::string_view kParamNames_build_inside[] = {
+  std::string_view{"in_Expr$"},
+};
+
 const std::string_view kStrictTypes_change_sheet_input_0[] = {
   std::string_view{"sheet"},
   std::string_view{"array"},
@@ -539,12 +615,10 @@ const StrictTypeSlot kStrictSlots_change_sheet_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_change_sheet_input_0,
-    .paramName = std::string_view{"input sheet"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_change_sheet_input_1,
-    .paramName = std::string_view{"optional thickness"},
   },
 };
 const StrictMode kStrict_change_sheet{
@@ -571,6 +645,13 @@ const TableValidator kTable_change_sheet{
   .inside = kInside_change_sheet,
 };
 
+const std::string_view kParamNames_change_sheet_inside[] = {
+  std::string_view{"inSheet"},
+  std::string_view{"Library"},
+  std::string_view{"Code"},
+  std::string_view{"Thickness"},
+};
+
 const std::string_view kStrictTypes_check_walljnts_input_0[] = {
   std::string_view{"wall"},
 };
@@ -578,7 +659,6 @@ const StrictTypeSlot kStrictSlots_check_walljnts_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_check_walljnts_input_0,
-    .paramName = std::string_view{"input wall"},
   },
 };
 const StrictMode kStrict_check_walljnts{
@@ -602,12 +682,20 @@ const TableValidator kTable_check_walljnts{
   .inside = kInside_check_walljnts,
 };
 
+const std::string_view kParamNames_check_walljnts_inside[] = {
+  std::string_view{"in_Wallobj"},
+};
+
 const Slot kInside_close[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Parameter inside parentheses must be a valid variable in close"}},
 };
 const TableValidator kTable_close{
   .tooFewInside = "close requires 1 parameter inside parentheses",
   .inside = kInside_close,
+};
+
+const std::string_view kParamNames_close_inside[] = {
+  std::string_view{"in_FileNo"},
 };
 
 const AssignmentCheck kAssign_cmp{
@@ -627,6 +715,11 @@ const TableValidator kTable_cmp{
   .inside = kInside_cmp,
 };
 
+const std::string_view kParamNames_cmp_inside[] = {
+  std::string_view{"in_Str1$"},
+  std::string_view{"in_Str2$"},
+};
+
 const AssignmentCheck kAssign_cmpi{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -644,6 +737,11 @@ const TableValidator kTable_cmpi{
   .inside = kInside_cmpi,
 };
 
+const std::string_view kParamNames_cmpi_inside[] = {
+  std::string_view{"in_Str1$"},
+  std::string_view{"in_Str2$"},
+};
+
 const std::string_view kStrictTypes_common_dbases_input_0[] = {
   std::string_view{"value"},
 };
@@ -651,7 +749,6 @@ const StrictTypeSlot kStrictSlots_common_dbases_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_common_dbases_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_common_dbases{
@@ -667,6 +764,10 @@ const TableValidator kTable_common_dbases{
   .after = kAfter_common_dbases,
 };
 
+const std::string_view kParamNames_common_dbases_inside[] = {
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_common_elements_input_0[] = {
   std::string_view{"value"},
 };
@@ -674,7 +775,6 @@ const StrictTypeSlot kStrictSlots_common_elements_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_common_elements_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_common_elements{
@@ -690,6 +790,10 @@ const TableValidator kTable_common_elements{
   .after = kAfter_common_elements,
 };
 
+const std::string_view kParamNames_common_elements_inside[] = {
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_common_files_input_0[] = {
   std::string_view{"value"},
 };
@@ -697,7 +801,6 @@ const StrictTypeSlot kStrictSlots_common_files_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_common_files_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_common_files{
@@ -713,6 +816,10 @@ const TableValidator kTable_common_files{
   .after = kAfter_common_files,
 };
 
+const std::string_view kParamNames_common_files_inside[] = {
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_common_indexes_input_0[] = {
   std::string_view{"value"},
 };
@@ -720,7 +827,6 @@ const StrictTypeSlot kStrictSlots_common_indexes_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_common_indexes_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_common_indexes{
@@ -736,6 +842,10 @@ const TableValidator kTable_common_indexes{
   .after = kAfter_common_indexes,
 };
 
+const std::string_view kParamNames_common_indexes_inside[] = {
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_common_points_input_0[] = {
   std::string_view{"value"},
 };
@@ -743,7 +853,6 @@ const StrictTypeSlot kStrictSlots_common_points_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_common_points_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_common_points{
@@ -759,6 +868,10 @@ const TableValidator kTable_common_points{
   .after = kAfter_common_points,
 };
 
+const std::string_view kParamNames_common_points_inside[] = {
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_connect_input_0[] = {
   std::string_view{"joint"},
   std::string_view{"array"},
@@ -767,7 +880,6 @@ const StrictTypeSlot kStrictSlots_connect_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_connect_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const std::string_view kStrictTypes_connect_after_0[] = {
@@ -789,12 +901,10 @@ const StrictTypeSlot kStrictSlots_connect_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_connect_after_0,
-    .paramName = std::string_view{"input object"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_connect_after_1,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_connect{
@@ -818,6 +928,16 @@ const TableValidator kTable_connect{
   .after = kAfter_connect,
 };
 
+const std::string_view kParamNames_connect_inside[] = {
+  std::string_view{"Joint"},
+};
+
+const std::string_view kParamNames_connect_after[] = {
+  std::string_view{"Obj"},
+  std::string_view{"ROLE"},
+  std::string_view{"input mode"},
+};
+
 const std::string_view kStrictTypes_copy_object_input_0[] = {
   std::string_view{"macro"},
 };
@@ -825,7 +945,6 @@ const StrictTypeSlot kStrictSlots_copy_object_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_copy_object_input_0,
-    .paramName = std::string_view{"input macro"},
   },
 };
 const StrictMode kStrict_copy_object{
@@ -850,6 +969,10 @@ const TableValidator kTable_copy_object{
   .inside = kInside_copy_object,
 };
 
+const std::string_view kParamNames_copy_object_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_copy_piece_pres_input_0[] = {
   std::string_view{"profile"},
 };
@@ -857,7 +980,6 @@ const StrictTypeSlot kStrictSlots_copy_piece_pres_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_copy_piece_pres_input_0,
-    .paramName = std::string_view{"input target profile"},
   },
 };
 const std::string_view kStrictTypes_copy_piece_pres_after_0[] = {
@@ -867,7 +989,6 @@ const StrictTypeSlot kStrictSlots_copy_piece_pres_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_copy_piece_pres_after_0,
-    .paramName = std::string_view{"input source profile"},
   },
 };
 const StrictMode kStrict_copy_piece_pres{
@@ -889,6 +1010,14 @@ const TableValidator kTable_copy_piece_pres{
   .after = kAfter_copy_piece_pres,
 };
 
+const std::string_view kParamNames_copy_piece_pres_inside[] = {
+  std::string_view{"in_Target"},
+};
+
+const std::string_view kParamNames_copy_piece_pres_after[] = {
+  std::string_view{"in_Source"},
+};
+
 const std::string_view kStrictTypes_cube_after_0[] = {
   std::string_view{"value"},
 };
@@ -902,17 +1031,14 @@ const StrictTypeSlot kStrictSlots_cube_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_cube_after_0,
-    .paramName = std::string_view{"length x"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_cube_after_1,
-    .paramName = std::string_view{"length y"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_cube_after_2,
-    .paramName = std::string_view{"length z"},
   },
 };
 const StrictMode kStrict_cube{
@@ -930,6 +1056,12 @@ const TableValidator kTable_cube{
   .after = kAfter_cube,
 };
 
+const std::string_view kParamNames_cube_after[] = {
+  std::string_view{"inLx"},
+  std::string_view{"inLy"},
+  std::string_view{"inLz"},
+};
+
 const AssignmentCheck kAssign_current_user{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -942,6 +1074,7 @@ const TableValidator kTable_current_user{
   .assignment = &kAssign_current_user,
 };
 
+
 const std::string_view kStrictTypes_dbadd_input_0[] = {
   std::string_view{"database"},
 };
@@ -949,7 +1082,6 @@ const StrictTypeSlot kStrictSlots_dbadd_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbadd_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbadd_after_0[] = {
@@ -970,22 +1102,18 @@ const StrictTypeSlot kStrictSlots_dbadd_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbadd_after_0,
-    .paramName = std::string_view{"input database list"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbadd_after_1,
-    .paramName = std::string_view{"input mode"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbadd_after_2,
-    .paramName = std::string_view{"input field name(can be empty)"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbadd_after_3,
-    .paramName = std::string_view{"input string"},
   },
 };
 const StrictMode kStrict_dbadd{
@@ -1010,6 +1138,17 @@ const TableValidator kTable_dbadd{
   .after = kAfter_dbadd,
 };
 
+const std::string_view kParamNames_dbadd_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbadd_after[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_Field$"},
+  std::string_view{"input string"},
+};
+
 const std::string_view kStrictTypes_dbaddrow_input_0[] = {
   std::string_view{"database"},
   std::string_view{"value"},
@@ -1018,7 +1157,6 @@ const StrictTypeSlot kStrictSlots_dbaddrow_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbaddrow_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbaddrow{
@@ -1046,6 +1184,11 @@ const TableValidator kTable_dbaddrow{
   .insideTail = &kInsideTail_dbaddrow,
 };
 
+const std::string_view kParamNames_dbaddrow_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dbalter_input_0[] = {
   std::string_view{"value"},
 };
@@ -1056,12 +1199,10 @@ const StrictTypeSlot kStrictSlots_dbalter_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbalter_input_0,
-    .paramName = std::string_view{"input mode 1"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbalter_input_1,
-    .paramName = std::string_view{"input mode 2"},
   },
 };
 const StrictMode kStrict_dbalter{
@@ -1080,6 +1221,23 @@ const TableValidator kTable_dbalter{
   .after = kAfter_dbalter,
 };
 
+const std::string_view kParamNames_dbalter_inside[] = {
+  std::string_view{""},
+  std::string_view{"input mode 1"},
+  std::string_view{"input mode 2"},
+};
+
+const std::string_view kParamNames_dbalter_after[] = {
+  std::string_view{"in_DBfilepath"},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{"in_FIELD"},
+  std::string_view{"in_TYPE"},
+  std::string_view{"in_LENGTH"},
+  std::string_view{"in_INDEXING"},
+};
+
 const std::string_view kStrictTypes_dbbind_input_0[] = {
   std::string_view{"database"},
 };
@@ -1087,7 +1245,6 @@ const StrictTypeSlot kStrictSlots_dbbind_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbbind_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbbind_after_0[] = {
@@ -1097,7 +1254,6 @@ const StrictTypeSlot kStrictSlots_dbbind_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbbind_after_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbbind{
@@ -1122,6 +1278,14 @@ const TableValidator kTable_dbbind{
   .after = kAfter_dbbind,
 };
 
+const std::string_view kParamNames_dbbind_inside[] = {
+  std::string_view{"input database"},
+};
+
+const std::string_view kParamNames_dbbind_after[] = {
+  std::string_view{"input database"},
+};
+
 const AssignmentCheck kAssign_dbbutton_disable{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -1138,6 +1302,10 @@ const TableValidator kTable_dbbutton_disable{
   .inside = kInside_dbbutton_disable,
 };
 
+const std::string_view kParamNames_dbbutton_disable_inside[] = {
+  std::string_view{"in_Command"},
+};
+
 const std::string_view kStrictTypes_dbchanged_input_0[] = {
   std::string_view{"database"},
 };
@@ -1145,7 +1313,6 @@ const StrictTypeSlot kStrictSlots_dbchanged_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbchanged_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbchanged{
@@ -1169,6 +1336,10 @@ const TableValidator kTable_dbchanged{
   .inside = kInside_dbchanged,
 };
 
+const std::string_view kParamNames_dbchanged_inside[] = {
+  std::string_view{"input database"},
+};
+
 const std::string_view kStrictTypes_dbclose_input_0[] = {
   std::string_view{"database"},
   std::string_view{"value"},
@@ -1177,7 +1348,6 @@ const StrictTypeSlot kStrictSlots_dbclose_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbclose_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbclose{
@@ -1191,6 +1361,10 @@ const Slot kInside_dbclose[] = {
 const TableValidator kTable_dbclose{
   .tooFewInside = "dbclose requires 1 parameter inside parentheses",
   .inside = kInside_dbclose,
+};
+
+const std::string_view kParamNames_dbclose_inside[] = {
+  std::string_view{"in_DBID"},
 };
 
 const AssignmentCheck kAssign_dbclose_by_name{
@@ -1209,6 +1383,10 @@ const TableValidator kTable_dbclose_by_name{
   .inside = kInside_dbclose_by_name,
 };
 
+const std::string_view kParamNames_dbclose_by_name_inside[] = {
+  std::string_view{"in_DBname"},
+};
+
 const std::string_view kStrictTypes_dbcontrol_disable_input_0[] = {
   std::string_view{"database"},
 };
@@ -1219,12 +1397,10 @@ const StrictTypeSlot kStrictSlots_dbcontrol_disable_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbcontrol_disable_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbcontrol_disable_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbcontrol_disable{
@@ -1251,6 +1427,13 @@ const TableValidator kTable_dbcontrol_disable{
   .inside = kInside_dbcontrol_disable,
 };
 
+const std::string_view kParamNames_dbcontrol_disable_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"TYPE"},
+  std::string_view{"in_Index"},
+  std::string_view{"in_Disable"},
+};
+
 const std::string_view kStrictTypes_dbcontrol_hide_input_0[] = {
   std::string_view{"database"},
 };
@@ -1261,12 +1444,10 @@ const StrictTypeSlot kStrictSlots_dbcontrol_hide_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbcontrol_hide_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbcontrol_hide_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbcontrol_hide{
@@ -1293,6 +1474,12 @@ const TableValidator kTable_dbcontrol_hide{
   .inside = kInside_dbcontrol_hide,
 };
 
+const std::string_view kParamNames_dbcontrol_hide_inside[] = {
+  std::string_view{"input database"},
+  std::string_view{""},
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbcopyrow_input_0[] = {
   std::string_view{"database"},
 };
@@ -1303,12 +1490,10 @@ const StrictTypeSlot kStrictSlots_dbcopyrow_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbcopyrow_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbcopyrow_input_1,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbcopyrow{
@@ -1335,6 +1520,13 @@ const TableValidator kTable_dbcopyrow{
   .inside = kInside_dbcopyrow,
 };
 
+const std::string_view kParamNames_dbcopyrow_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_DBID2"},
+  std::string_view{"in_RowID"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dbcreate_input_0[] = {
   std::string_view{"database"},
   std::string_view{"value"},
@@ -1343,7 +1535,6 @@ const StrictTypeSlot kStrictSlots_dbcreate_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbcreate_input_0,
-    .paramName = std::string_view{"output database id"},
   },
 };
 const std::string_view kStrictTypes_dbcreate_after_0[] = {
@@ -1363,28 +1554,35 @@ const StrictTypeSlot kStrictSlots_dbcreate_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbcreate_after_0,
-    .paramName = std::string_view{"database path"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbcreate_after_1,
-    .paramName = std::string_view{"mode"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbcreate_after_2,
-    .paramName = std::string_view{"mode or source database id"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbcreate_after_3,
-    .paramName = std::string_view{"field definitions"},
   },
 };
 const StrictMode kStrict_dbcreate{
   .enabled = true,
   .inputTypes = kStrictSlots_dbcreate_input,
   .afterParamTypes = kStrictSlots_dbcreate_after,
+};
+
+const std::string_view kParamNames_dbcreate_inside[] = {
+  std::string_view{"output database id"},
+};
+
+const std::string_view kParamNames_dbcreate_after[] = {
+  std::string_view{"database path"},
+  std::string_view{"mode"},
+  std::string_view{"mode or source database id"},
+  std::string_view{"field definitions"},
 };
 
 const std::string_view kStrictTypes_dbdebug_input_0[] = {
@@ -1394,7 +1592,6 @@ const StrictTypeSlot kStrictSlots_dbdebug_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbdebug_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbdebug{
@@ -1418,6 +1615,10 @@ const TableValidator kTable_dbdebug{
   .inside = kInside_dbdebug,
 };
 
+const std::string_view kParamNames_dbdebug_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
 const std::string_view kStrictTypes_dbdefsellist_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -1425,7 +1626,6 @@ const StrictTypeSlot kStrictSlots_dbdefsellist_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbdefsellist_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dbdefsellist{
@@ -1441,12 +1641,20 @@ const TableValidator kTable_dbdefsellist{
   .inside = kInside_dbdefsellist,
 };
 
+const std::string_view kParamNames_dbdefsellist_inside[] = {
+  std::string_view{"input databaselist"},
+};
+
 const Slot kAfter_dbdelete[] = {
   {.index = 0, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::AnyVariable, .required = true, .invalid = std::string_view{"Parameter must be a valid string or variable in dbdelete"}},
 };
 const TableValidator kTable_dbdelete{
   .tooFewAfter = "dbdelete requires 1 parameter",
   .after = kAfter_dbdelete,
+};
+
+const std::string_view kParamNames_dbdelete_after[] = {
+  std::string_view{"in_DBfilepath"},
 };
 
 const std::string_view kStrictTypes_dbdelrow_input_0[] = {
@@ -1457,7 +1665,6 @@ const StrictTypeSlot kStrictSlots_dbdelrow_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbdelrow_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbdelrow{
@@ -1479,6 +1686,14 @@ const TableValidator kTable_dbdelrow{
   .after = kAfter_dbdelrow,
 };
 
+const std::string_view kParamNames_dbdelrow_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbdelrow_after[] = {
+  std::string_view{"in_RowID"},
+};
+
 const std::string_view kStrictTypes_dbdelrowsl_input_0[] = {
   std::string_view{"database"},
 };
@@ -1486,7 +1701,6 @@ const StrictTypeSlot kStrictSlots_dbdelrowsl_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbdelrowsl_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbdelrowsl_after_0[] = {
@@ -1499,12 +1713,10 @@ const StrictTypeSlot kStrictSlots_dbdelrowsl_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbdelrowsl_after_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbdelrowsl_after_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbdelrowsl{
@@ -1527,6 +1739,15 @@ const TableValidator kTable_dbdelrowsl{
   .after = kAfter_dbdelrowsl,
 };
 
+const std::string_view kParamNames_dbdelrowsl_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbdelrowsl_after[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_DelFiles"},
+};
+
 const AssignmentCheck kAssign_dbdialog{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -1545,6 +1766,10 @@ const TableValidator kTable_dbdialog{
   .inside = kInside_dbdialog,
 };
 
+const std::string_view kParamNames_dbdialog_inside[] = {
+  std::string_view{"in_Form"},
+};
+
 const Slot kAfter_dbdump_to_xml[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter outside parentheses must be a valid string in dbdump_to_xml"}},
   {.index = 1, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Second parameter outside parentheses must be a valid string in dbdump_to_xml"}},
@@ -1553,6 +1778,7 @@ const TableValidator kTable_dbdump_to_xml{
   .tooFewAfter = "dbdump_to_xml requires 2 parameters outside parentheses",
   .after = kAfter_dbdump_to_xml,
 };
+
 
 const std::string_view kStrictTypes_dbedit_input_0[] = {
   std::string_view{"database"},
@@ -1564,12 +1790,10 @@ const StrictTypeSlot kStrictSlots_dbedit_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbedit_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbedit_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbedit{
@@ -1595,6 +1819,12 @@ const TableValidator kTable_dbedit{
   .inside = kInside_dbedit,
 };
 
+const std::string_view kParamNames_dbedit_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_Form"},
+  std::string_view{"in_Rights"},
+};
+
 const std::string_view kStrictTypes_dbeditfrm_input_0[] = {
   std::string_view{"database"},
 };
@@ -1602,7 +1832,6 @@ const StrictTypeSlot kStrictSlots_dbeditfrm_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbeditfrm_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbeditfrm{
@@ -1619,6 +1848,10 @@ const TableValidator kTable_dbeditfrm{
   .after = kAfter_dbeditfrm,
 };
 
+const std::string_view kParamNames_dbeditfrm_inside[] = {
+  std::string_view{"input database"},
+};
+
 const std::string_view kStrictTypes_dbemptyf_input_0[] = {
   std::string_view{"database"},
 };
@@ -1629,12 +1862,10 @@ const StrictTypeSlot kStrictSlots_dbemptyf_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbemptyf_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbemptyf_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbemptyf{
@@ -1660,6 +1891,12 @@ const TableValidator kTable_dbemptyf{
   .inside = kInside_dbemptyf,
 };
 
+const std::string_view kParamNames_dbemptyf_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_RowID"},
+  std::string_view{"in_Field"},
+};
+
 const std::string_view kStrictTypes_dbequalrows_input_0[] = {
   std::string_view{"database"},
 };
@@ -1679,27 +1916,22 @@ const StrictTypeSlot kStrictSlots_dbequalrows_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbequalrows_input_0,
-    .paramName = std::string_view{"input database 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbequalrows_input_1,
-    .paramName = std::string_view{"input row id 1"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbequalrows_input_2,
-    .paramName = std::string_view{"input database 2"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbequalrows_input_3,
-    .paramName = std::string_view{"input row id 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dbequalrows_input_4,
-    .paramName = std::string_view{"input variable 1"},
   },
 };
 const StrictMode kStrict_dbequalrows{
@@ -1727,6 +1959,14 @@ const TableValidator kTable_dbequalrows{
   .inside = kInside_dbequalrows,
 };
 
+const std::string_view kParamNames_dbequalrows_inside[] = {
+  std::string_view{"input database 1"},
+  std::string_view{"input row id 1"},
+  std::string_view{"input database 2"},
+  std::string_view{"input row id 2"},
+  std::string_view{"input variable 1"},
+};
+
 const std::string_view kStrictTypes_dbfenable_input_0[] = {
   std::string_view{"value"},
 };
@@ -1734,7 +1974,6 @@ const StrictTypeSlot kStrictSlots_dbfenable_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbfenable_input_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbfenable{
@@ -1749,6 +1988,11 @@ const Slot kAfter_dbfenable[] = {
 const TableValidator kTable_dbfenable{
   .tooFewAfter = "dbfenable requires 2 parameters outside parentheses",
   .after = kAfter_dbfenable,
+};
+
+const std::string_view kParamNames_dbfenable_inside[] = {
+  std::string_view{""},
+  std::string_view{"input variable"},
 };
 
 const std::string_view kStrictTypes_dbfield_bgcolor_input_0[] = {
@@ -1773,32 +2017,26 @@ const StrictTypeSlot kStrictSlots_dbfield_bgcolor_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_1,
-    .paramName = std::string_view{"input value 1"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_2,
-    .paramName = std::string_view{"input value 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_3,
-    .paramName = std::string_view{"input value 3"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_4,
-    .paramName = std::string_view{"input value 4"},
   },
   {
     .paramIndex = 6,
     .allowedTypes = kStrictTypes_dbfield_bgcolor_input_5,
-    .paramName = std::string_view{"input value 5"},
   },
 };
 const StrictMode kStrict_dbfield_bgcolor{
@@ -1828,6 +2066,16 @@ const TableValidator kTable_dbfield_bgcolor{
   .inside = kInside_dbfield_bgcolor,
 };
 
+const std::string_view kParamNames_dbfield_bgcolor_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_RowID"},
+  std::string_view{"in_Field"},
+  std::string_view{"in_R"},
+  std::string_view{"in_G"},
+  std::string_view{"in_B"},
+  std::string_view{"in_On"},
+};
+
 const std::string_view kStrictTypes_dbfind_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -1835,7 +2083,6 @@ const StrictTypeSlot kStrictSlots_dbfind_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbfind_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const std::string_view kStrictTypes_dbfind_after_0[] = {
@@ -1848,12 +2095,10 @@ const StrictTypeSlot kStrictSlots_dbfind_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbfind_after_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbfind_after_1,
-    .paramName = std::string_view{"mode"},
   },
 };
 const StrictMode kStrict_dbfind{
@@ -1878,6 +2123,16 @@ const TableValidator kTable_dbfind{
   .after = kAfter_dbfind,
 };
 
+const std::string_view kParamNames_dbfind_inside[] = {
+  std::string_view{"in_LID"},
+};
+
+const std::string_view kParamNames_dbfind_after[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_caseswitch"},
+};
+
 const AssignmentCheck kAssign_dbgetactrow{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -1895,6 +2150,10 @@ const TableValidator kTable_dbgetactrow{
   .inside = kInside_dbgetactrow,
 };
 
+const std::string_view kParamNames_dbgetactrow_inside[] = {
+  std::string_view{"in_OpenDBname"},
+};
+
 const std::string_view kStrictTypes_dbgetall_input_0[] = {
   std::string_view{"database"},
 };
@@ -1902,7 +2161,6 @@ const StrictTypeSlot kStrictSlots_dbgetall_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbgetall_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbgetall_after_0[] = {
@@ -1912,7 +2170,6 @@ const StrictTypeSlot kStrictSlots_dbgetall_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbgetall_after_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbgetall{
@@ -1934,6 +2191,14 @@ const TableValidator kTable_dbgetall{
   .after = kAfter_dbgetall,
 };
 
+const std::string_view kParamNames_dbgetall_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbgetall_after[] = {
+  std::string_view{"in_RowID"},
+};
+
 const std::string_view kStrictTypes_dbgetf_input_0[] = {
   std::string_view{"database"},
 };
@@ -1941,7 +2206,6 @@ const StrictTypeSlot kStrictSlots_dbgetf_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbgetf_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbgetf{
@@ -1968,6 +2232,12 @@ const TableValidator kTable_dbgetf{
   .inside = kInside_dbgetf,
 };
 
+const std::string_view kParamNames_dbgetf_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_RowID"},
+  std::string_view{"in_Field$"},
+};
+
 const std::string_view kStrictTypes_dbgetrid_input_0[] = {
   std::string_view{"database"},
 };
@@ -1975,7 +2245,6 @@ const StrictTypeSlot kStrictSlots_dbgetrid_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbgetrid_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbgetrid{
@@ -2001,6 +2270,12 @@ const TableValidator kTable_dbgetrid{
   .inside = kInside_dbgetrid,
 };
 
+const std::string_view kParamNames_dbgetrid_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_KeyField$"},
+  std::string_view{"in_KeyValue$"},
+};
+
 const std::string_view kStrictTypes_dbladd_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2008,7 +2283,6 @@ const StrictTypeSlot kStrictSlots_dbladd_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbladd_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const std::string_view kStrictTypes_dbladd_after_0[] = {
@@ -2018,7 +2292,6 @@ const StrictTypeSlot kStrictSlots_dbladd_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbladd_after_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbladd{
@@ -2040,6 +2313,14 @@ const TableValidator kTable_dbladd{
   .after = kAfter_dbladd,
 };
 
+const std::string_view kParamNames_dbladd_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dbladd_after[] = {
+  std::string_view{"in_RowID"},
+};
+
 const std::string_view kStrictTypes_dbladdl_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2047,7 +2328,6 @@ const StrictTypeSlot kStrictSlots_dbladdl_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbladdl_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const std::string_view kStrictTypes_dbladdl_after_0[] = {
@@ -2057,7 +2337,6 @@ const StrictTypeSlot kStrictSlots_dbladdl_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbladdl_after_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dbladdl{
@@ -2079,6 +2358,14 @@ const TableValidator kTable_dbladdl{
   .after = kAfter_dbladdl,
 };
 
+const std::string_view kParamNames_dbladdl_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dbladdl_after[] = {
+  std::string_view{"in_DBLID2"},
+};
+
 const std::string_view kStrictTypes_dblalreadyopen_after_0[] = {
   std::string_view{"database"},
 };
@@ -2089,12 +2376,10 @@ const StrictTypeSlot kStrictSlots_dblalreadyopen_after[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dblalreadyopen_after_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dblalreadyopen_after_1,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblalreadyopen{
@@ -2116,6 +2401,16 @@ const TableValidator kTable_dblalreadyopen{
   .after = kAfter_dblalreadyopen,
 };
 
+const std::string_view kParamNames_dblalreadyopen_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dblalreadyopen_after[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"in_CLID"},
+  std::string_view{"input databaselist"},
+};
+
 const std::string_view kStrictTypes_dblclear_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2123,7 +2418,6 @@ const StrictTypeSlot kStrictSlots_dblclear_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblclear_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_dblclear{
@@ -2139,6 +2433,10 @@ const TableValidator kTable_dblclear{
   .inside = kInside_dblclear,
 };
 
+const std::string_view kParamNames_dblclear_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
 const std::string_view kStrictTypes_dblclose_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2146,7 +2444,6 @@ const StrictTypeSlot kStrictSlots_dblclose_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblclose_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_dblclose{
@@ -2162,6 +2459,10 @@ const TableValidator kTable_dblclose{
   .inside = kInside_dblclose,
 };
 
+const std::string_view kParamNames_dblclose_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
 const std::string_view kStrictTypes_dbldebug_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2169,7 +2470,6 @@ const StrictTypeSlot kStrictSlots_dbldebug_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbldebug_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dbldebug{
@@ -2193,6 +2493,10 @@ const TableValidator kTable_dbldebug{
   .inside = kInside_dbldebug,
 };
 
+const std::string_view kParamNames_dbldebug_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
 const std::string_view kStrictTypes_dbldell_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2203,12 +2507,10 @@ const StrictTypeSlot kStrictSlots_dbldell_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbldell_input_0,
-    .paramName = std::string_view{"input databaselist 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbldell_input_1,
-    .paramName = std::string_view{"input databaselist 2"},
   },
 };
 const StrictMode kStrict_dbldell{
@@ -2233,6 +2535,11 @@ const TableValidator kTable_dbldell{
   .inside = kInside_dbldell,
 };
 
+const std::string_view kParamNames_dbldell_inside[] = {
+  std::string_view{"in_subDBLID"},
+  std::string_view{"in_mainDBLID"},
+};
+
 const std::string_view kStrictTypes_dbldelrid_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2240,7 +2547,6 @@ const StrictTypeSlot kStrictSlots_dbldelrid_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbldelrid_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const std::string_view kStrictTypes_dbldelrid_after_0[] = {
@@ -2250,7 +2556,6 @@ const StrictTypeSlot kStrictSlots_dbldelrid_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbldelrid_after_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbldelrid{
@@ -2272,6 +2577,14 @@ const TableValidator kTable_dbldelrid{
   .after = kAfter_dbldelrid,
 };
 
+const std::string_view kParamNames_dbldelrid_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dbldelrid_after[] = {
+  std::string_view{"in_RowID"},
+};
+
 const std::string_view kStrictTypes_dbledit_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2282,12 +2595,10 @@ const StrictTypeSlot kStrictSlots_dbledit_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbledit_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbledit_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbledit{
@@ -2313,6 +2624,12 @@ const TableValidator kTable_dbledit{
   .inside = kInside_dbledit,
 };
 
+const std::string_view kParamNames_dbledit_inside[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Form"},
+  std::string_view{"in_Rights"},
+};
+
 const std::string_view kStrictTypes_dbledit2_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2326,17 +2643,14 @@ const StrictTypeSlot kStrictSlots_dbledit2_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbledit2_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbledit2_input_1,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_dbledit2_input_2,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_dbledit2{
@@ -2365,6 +2679,15 @@ const TableValidator kTable_dbledit2{
   .inside = kInside_dbledit2,
 };
 
+const std::string_view kParamNames_dbledit2_inside[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_DBID2"},
+  std::string_view{"in_F1"},
+  std::string_view{"in_F2"},
+  std::string_view{"in_Form"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dbledit2_unrelated_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2378,17 +2701,14 @@ const StrictTypeSlot kStrictSlots_dbledit2_unrelated_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbledit2_unrelated_input_0,
-    .paramName = std::string_view{"input databaselist 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbledit2_unrelated_input_1,
-    .paramName = std::string_view{"input databaselist 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dbledit2_unrelated_input_2,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_dbledit2_unrelated{
@@ -2416,6 +2736,14 @@ const TableValidator kTable_dbledit2_unrelated{
   .inside = kInside_dbledit2_unrelated,
 };
 
+const std::string_view kParamNames_dbledit2_unrelated_inside[] = {
+  std::string_view{"input databaselist 1"},
+  std::string_view{"input databaselist 2"},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{"input mode"},
+};
+
 const std::string_view kStrictTypes_dblfind_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2423,7 +2751,6 @@ const StrictTypeSlot kStrictSlots_dblfind_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblfind_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const std::string_view kStrictTypes_dblfind_after_0[] = {
@@ -2436,12 +2763,10 @@ const StrictTypeSlot kStrictSlots_dblfind_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblfind_after_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dblfind_after_1,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_dblfind{
@@ -2465,6 +2790,15 @@ const TableValidator kTable_dblfind{
   .after = kAfter_dblfind,
 };
 
+const std::string_view kParamNames_dblfind_inside[] = {
+  std::string_view{"in_subDBLID"},
+};
+
+const std::string_view kParamNames_dblfind_after[] = {
+  std::string_view{"in_mainDBLID2"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dblgetval_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2475,12 +2809,10 @@ const StrictTypeSlot kStrictSlots_dblgetval_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblgetval_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dblgetval_input_1,
-    .paramName = std::string_view{"input mode"},
   },
 };
 const StrictMode kStrict_dblgetval{
@@ -2505,6 +2837,14 @@ const TableValidator kTable_dblgetval{
   .inside = kInside_dblgetval,
 };
 
+const std::string_view kParamNames_dblgetval_inside[] = {
+  std::string_view{"input databaselist"},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{"input mode"},
+};
+
 const std::string_view kStrictTypes_dblist_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2515,12 +2855,10 @@ const StrictTypeSlot kStrictSlots_dblist_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblist_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dblist_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dblist{
@@ -2545,6 +2883,11 @@ const TableValidator kTable_dblist{
   .inside = kInside_dblist,
 };
 
+const std::string_view kParamNames_dblist_inside[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Index"},
+};
+
 const std::string_view kStrictTypes_dblistnum_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2552,7 +2895,6 @@ const StrictTypeSlot kStrictSlots_dblistnum_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblistnum_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_dblistnum{
@@ -2576,6 +2918,10 @@ const TableValidator kTable_dblistnum{
   .inside = kInside_dblistnum,
 };
 
+const std::string_view kParamNames_dblistnum_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
 const std::string_view kStrictTypes_dblopen_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2583,7 +2929,6 @@ const StrictTypeSlot kStrictSlots_dblopen_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblopen_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const std::string_view kStrictTypes_dblopen_after_0[] = {
@@ -2593,7 +2938,6 @@ const StrictTypeSlot kStrictSlots_dblopen_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblopen_after_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dblopen{
@@ -2615,6 +2959,14 @@ const TableValidator kTable_dblopen{
   .after = kAfter_dblopen,
 };
 
+const std::string_view kParamNames_dblopen_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dblopen_after[] = {
+  std::string_view{"in_DBID"},
+};
+
 const std::string_view kStrictTypes_dblopenadd_after_0[] = {
   std::string_view{"value"},
 };
@@ -2625,12 +2977,10 @@ const StrictTypeSlot kStrictSlots_dblopenadd_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblopenadd_after_0,
-    .paramName = std::string_view{"value"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dblopenadd_after_1,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblopenadd{
@@ -2647,6 +2997,11 @@ const TableValidator kTable_dblopenadd{
   .after = kAfter_dblopenadd,
 };
 
+const std::string_view kParamNames_dblopenadd_after[] = {
+  std::string_view{"value"},
+  std::string_view{"input databaselist"},
+};
+
 const std::string_view kStrictTypes_dblopendel_after_0[] = {
   std::string_view{"value"},
 };
@@ -2657,12 +3012,10 @@ const StrictTypeSlot kStrictSlots_dblopendel_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblopendel_after_0,
-    .paramName = std::string_view{"value"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dblopendel_after_1,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblopendel{
@@ -2679,6 +3032,11 @@ const TableValidator kTable_dblopendel{
   .after = kAfter_dblopendel,
 };
 
+const std::string_view kParamNames_dblopendel_after[] = {
+  std::string_view{"value"},
+  std::string_view{"input databaselist"},
+};
+
 const std::string_view kStrictTypes_dblopensort_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2686,7 +3044,6 @@ const StrictTypeSlot kStrictSlots_dblopensort_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblopensort_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblopensort{
@@ -2707,6 +3064,14 @@ const TableValidator kTable_dblopensort{
   .after = kAfter_dblopensort,
 };
 
+const std::string_view kParamNames_dblopensort_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dblopensort_after[] = {
+  std::string_view{"in_Order$"},
+};
+
 const std::string_view kStrictTypes_dblprint_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2714,7 +3079,6 @@ const StrictTypeSlot kStrictSlots_dblprint_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblprint_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblprint{
@@ -2738,6 +3102,17 @@ const TableValidator kTable_dblprint{
   .after = kAfter_dblprint,
 };
 
+const std::string_view kParamNames_dblprint_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dblprint_after[] = {
+  std::string_view{"in_Format$"},
+  std::string_view{"in_OutFile$"},
+  std::string_view{"in_Selector$"},
+  std::string_view{"in_Charset$"},
+};
+
 const std::string_view kStrictTypes_dblselect_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2754,22 +3129,18 @@ const StrictTypeSlot kStrictSlots_dblselect_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblselect_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dblselect_input_1,
-    .paramName = std::string_view{"input variable 1"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dblselect_input_2,
-    .paramName = std::string_view{"input variable 2"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_dblselect_input_3,
-    .paramName = std::string_view{"input databaselist 2"},
   },
 };
 const StrictMode kStrict_dblselect{
@@ -2798,6 +3169,15 @@ const TableValidator kTable_dblselect{
   .inside = kInside_dblselect,
 };
 
+const std::string_view kParamNames_dblselect_inside[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Form"},
+  std::string_view{""},
+  std::string_view{"input variable 1"},
+  std::string_view{"input variable 2"},
+  std::string_view{"input databaselist 2"},
+};
+
 const AssignmentCheck kAssign_dblselectn{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -2820,6 +3200,16 @@ const TableValidator kTable_dblselectn{
   .inside = kInside_dblselectn,
 };
 
+const std::string_view kParamNames_dblselectn_inside[] = {
+  std::string_view{"out_DBLID"},
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Form"},
+  std::string_view{"in_Header"},
+  std::string_view{"in_DefaultDBLID"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_LockedDBLID"},
+};
+
 const std::string_view kStrictTypes_dblsort_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2827,7 +3217,6 @@ const StrictTypeSlot kStrictSlots_dblsort_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblsort_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_dblsort{
@@ -2848,6 +3237,14 @@ const TableValidator kTable_dblsort{
   .after = kAfter_dblsort,
 };
 
+const std::string_view kParamNames_dblsort_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
+const std::string_view kParamNames_dblsort_after[] = {
+  std::string_view{"in_Orderfield"},
+};
+
 const std::string_view kStrictTypes_dblstore_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2855,7 +3252,6 @@ const StrictTypeSlot kStrictSlots_dblstore_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblstore_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_dblstore{
@@ -2880,6 +3276,11 @@ const TableValidator kTable_dblstore{
   .inside = kInside_dblstore,
 };
 
+const std::string_view kParamNames_dblstore_inside[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_DBfilePath$"},
+};
+
 const std::string_view kStrictTypes_dblvalid_input_0[] = {
   std::string_view{"databaselist"},
 };
@@ -2887,7 +3288,6 @@ const StrictTypeSlot kStrictSlots_dblvalid_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dblvalid_input_0,
-    .paramName = std::string_view{"input databaselist"},
   },
 };
 const StrictMode kStrict_dblvalid{
@@ -2911,6 +3311,10 @@ const TableValidator kTable_dblvalid{
   .inside = kInside_dblvalid,
 };
 
+const std::string_view kParamNames_dblvalid_inside[] = {
+  std::string_view{"in_DBLID"},
+};
+
 const std::string_view kStrictTypes_dbname_input_0[] = {
   std::string_view{"database"},
 };
@@ -2921,12 +3325,10 @@ const StrictTypeSlot kStrictSlots_dbname_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbname_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbname_input_1,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_dbname{
@@ -2948,6 +3350,11 @@ const TableValidator kTable_dbname{
   .inside = kInside_dbname,
 };
 
+const std::string_view kParamNames_dbname_inside[] = {
+  std::string_view{"in_DBID"},
+  std::string_view{"input value"},
+};
+
 const std::string_view kStrictTypes_dbopen_input_0[] = {
   std::string_view{"database"},
   std::string_view{"value"},
@@ -2956,7 +3363,6 @@ const StrictTypeSlot kStrictSlots_dbopen_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbopen_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbopen_after_0[] = {
@@ -2969,12 +3375,10 @@ const StrictTypeSlot kStrictSlots_dbopen_after[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbopen_after_0,
-    .paramName = std::string_view{"mode"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbopen_after_1,
-    .paramName = std::string_view{"optional string"},
   },
 };
 const StrictMode kStrict_dbopen{
@@ -2998,6 +3402,16 @@ const TableValidator kTable_dbopen{
   .after = kAfter_dbopen,
 };
 
+const std::string_view kParamNames_dbopen_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbopen_after[] = {
+  std::string_view{"in_DBfilePath$"},
+  std::string_view{"in_Mode"},
+  std::string_view{"optional string"},
+};
+
 const std::string_view kStrictTypes_dbpage_input_0[] = {
   std::string_view{"value"},
 };
@@ -3005,7 +3419,6 @@ const StrictTypeSlot kStrictSlots_dbpage_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbpage_input_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbpage{
@@ -3022,6 +3435,10 @@ const TableValidator kTable_dbpage{
   .inside = kInside_dbpage,
 };
 
+const std::string_view kParamNames_dbpage_inside[] = {
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbpage2_input_0[] = {
   std::string_view{"value"},
 };
@@ -3029,7 +3446,6 @@ const StrictTypeSlot kStrictSlots_dbpage2_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbpage2_input_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbpage2{
@@ -3046,6 +3462,10 @@ const TableValidator kTable_dbpage2{
   .inside = kInside_dbpage2,
 };
 
+const std::string_view kParamNames_dbpage2_inside[] = {
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbpicformlist_input_0[] = {
   std::string_view{"database"},
 };
@@ -3053,7 +3473,6 @@ const StrictTypeSlot kStrictSlots_dbpicformlist_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbpicformlist_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbpicformlist{
@@ -3078,6 +3497,10 @@ const TableValidator kTable_dbpicformlist{
   .after = kAfter_dbpicformlist,
 };
 
+const std::string_view kParamNames_dbpicformlist_inside[] = {
+  std::string_view{"input database"},
+};
+
 const std::string_view kStrictTypes_dbprint_input_0[] = {
   std::string_view{"database"},
 };
@@ -3085,7 +3508,6 @@ const StrictTypeSlot kStrictSlots_dbprint_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbprint_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbprint{
@@ -3109,6 +3531,17 @@ const TableValidator kTable_dbprint{
   .after = kAfter_dbprint,
 };
 
+const std::string_view kParamNames_dbprint_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbprint_after[] = {
+  std::string_view{"in_Format$"},
+  std::string_view{"in_OutFile$"},
+  std::string_view{"in_Selector"},
+  std::string_view{"latin1"},
+};
+
 const std::string_view kStrictTypes_dbputall_input_0[] = {
   std::string_view{"database"},
 };
@@ -3116,7 +3549,6 @@ const StrictTypeSlot kStrictSlots_dbputall_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbputall_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbputall_after_0[] = {
@@ -3126,7 +3558,6 @@ const StrictTypeSlot kStrictSlots_dbputall_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbputall_after_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbputall{
@@ -3148,6 +3579,14 @@ const TableValidator kTable_dbputall{
   .after = kAfter_dbputall,
 };
 
+const std::string_view kParamNames_dbputall_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbputall_after[] = {
+  std::string_view{"in_RowID"},
+};
+
 const std::string_view kStrictTypes_dbputf_input_0[] = {
   std::string_view{"database"},
 };
@@ -3155,7 +3594,6 @@ const StrictTypeSlot kStrictSlots_dbputf_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbputf_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbputf{
@@ -3178,6 +3616,16 @@ const TableValidator kTable_dbputf{
   .after = kAfter_dbputf,
 };
 
+const std::string_view kParamNames_dbputf_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbputf_after[] = {
+  std::string_view{"in_RowID"},
+  std::string_view{"in_Field$"},
+  std::string_view{"in_Value$"},
+};
+
 const std::string_view kStrictTypes_dbrollout_input_0[] = {
   std::string_view{"database"},
 };
@@ -3185,7 +3633,6 @@ const StrictTypeSlot kStrictSlots_dbrollout_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbrollout_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbrollout_after_0[] = {
@@ -3198,12 +3645,10 @@ const StrictTypeSlot kStrictSlots_dbrollout_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbrollout_after_0,
-    .paramName = std::string_view{"input variable 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbrollout_after_1,
-    .paramName = std::string_view{"input variable 2"},
   },
 };
 const StrictMode kStrict_dbrollout{
@@ -3226,6 +3671,15 @@ const TableValidator kTable_dbrollout{
   .after = kAfter_dbrollout,
 };
 
+const std::string_view kParamNames_dbrollout_inside[] = {
+  std::string_view{"input database"},
+};
+
+const std::string_view kParamNames_dbrollout_after[] = {
+  std::string_view{"input variable 1"},
+  std::string_view{"input variable 2"},
+};
+
 const std::string_view kStrictTypes_dbrowstatus_input_0[] = {
   std::string_view{"database"},
 };
@@ -3236,12 +3690,10 @@ const StrictTypeSlot kStrictSlots_dbrowstatus_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbrowstatus_input_0,
-    .paramName = std::string_view{"input database"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbrowstatus_input_1,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbrowstatus{
@@ -3267,6 +3719,11 @@ const TableValidator kTable_dbrowstatus{
   .inside = kInside_dbrowstatus,
 };
 
+const std::string_view kParamNames_dbrowstatus_inside[] = {
+  std::string_view{"input database"},
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbsave_input_0[] = {
   std::string_view{"database"},
 };
@@ -3274,7 +3731,6 @@ const StrictTypeSlot kStrictSlots_dbsave_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbsave_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbsave{
@@ -3299,6 +3755,10 @@ const TableValidator kTable_dbsave{
   .inside = kInside_dbsave,
 };
 
+const std::string_view kParamNames_dbsave_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
 const std::string_view kStrictTypes_dbselect_input_0[] = {
   std::string_view{"database"},
 };
@@ -3306,7 +3766,6 @@ const StrictTypeSlot kStrictSlots_dbselect_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbselect_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbselect_after_0[] = {
@@ -3325,22 +3784,18 @@ const StrictTypeSlot kStrictSlots_dbselect_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbselect_after_0,
-    .paramName = std::string_view{"input databaselist"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_dbselect_after_1,
-    .paramName = std::string_view{"input variable 1"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbselect_after_2,
-    .paramName = std::string_view{"input variable 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_dbselect_after_3,
-    .paramName = std::string_view{"input variable 3"},
   },
 };
 const StrictMode kStrict_dbselect{
@@ -3367,6 +3822,19 @@ const TableValidator kTable_dbselect{
   .after = kAfter_dbselect,
 };
 
+const std::string_view kParamNames_dbselect_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
+const std::string_view kParamNames_dbselect_after[] = {
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_Format"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_Srow"},
+  std::string_view{"in_Scol"},
+  std::string_view{"in_Header"},
+};
+
 const std::string_view kStrictTypes_dbselector_inp_input_0[] = {
   std::string_view{"value"},
 };
@@ -3374,7 +3842,6 @@ const StrictTypeSlot kStrictSlots_dbselector_inp_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbselector_inp_input_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbselector_inp{
@@ -3400,6 +3867,11 @@ const TableValidator kTable_dbselector_inp{
   .inside = kInside_dbselector_inp,
 };
 
+const std::string_view kParamNames_dbselector_inp_inside[] = {
+  std::string_view{"in_Form"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dbsetactrow_input_0[] = {
   std::string_view{"value"},
 };
@@ -3407,7 +3879,6 @@ const StrictTypeSlot kStrictSlots_dbsetactrow_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_dbsetactrow_input_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbsetactrow{
@@ -3424,6 +3895,11 @@ const TableValidator kTable_dbsetactrow{
   .after = kAfter_dbsetactrow,
 };
 
+const std::string_view kParamNames_dbsetactrow_inside[] = {
+  std::string_view{""},
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbtranslate_input_0[] = {
   std::string_view{"database"},
 };
@@ -3431,7 +3907,6 @@ const StrictTypeSlot kStrictSlots_dbtranslate_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbtranslate_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const std::string_view kStrictTypes_dbtranslate_after_0[] = {
@@ -3441,7 +3916,6 @@ const StrictTypeSlot kStrictSlots_dbtranslate_after[] = {
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_dbtranslate_after_0,
-    .paramName = std::string_view{"input variable"},
   },
 };
 const StrictMode kStrict_dbtranslate{
@@ -3466,6 +3940,17 @@ const TableValidator kTable_dbtranslate{
   .after = kAfter_dbtranslate,
 };
 
+const std::string_view kParamNames_dbtranslate_inside[] = {
+  std::string_view{"input database"},
+};
+
+const std::string_view kParamNames_dbtranslate_after[] = {
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{"input variable"},
+};
+
 const std::string_view kStrictTypes_dbunset_input_0[] = {
   std::string_view{"database"},
 };
@@ -3473,7 +3958,6 @@ const StrictTypeSlot kStrictSlots_dbunset_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbunset_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbunset{
@@ -3489,6 +3973,10 @@ const TableValidator kTable_dbunset{
   .inside = kInside_dbunset,
 };
 
+const std::string_view kParamNames_dbunset_inside[] = {
+  std::string_view{"input database"},
+};
+
 const std::string_view kStrictTypes_dbvalid_input_0[] = {
   std::string_view{"database"},
 };
@@ -3496,7 +3984,6 @@ const StrictTypeSlot kStrictSlots_dbvalid_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dbvalid_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_dbvalid{
@@ -3520,6 +4007,10 @@ const TableValidator kTable_dbvalid{
   .inside = kInside_dbvalid,
 };
 
+const std::string_view kParamNames_dbvalid_inside[] = {
+  std::string_view{"in_DBID"},
+};
+
 const Slot kAfter_debug[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Parameter outside parentheses must be a valid string in debug"}},
 };
@@ -3527,6 +4018,7 @@ const TableValidator kTable_debug{
   .tooFewAfter = "debug requires 1 parameter outside parentheses",
   .after = kAfter_debug,
 };
+
 
 const std::string_view kStrictTypes_del_joint_det_input_0[] = {
   std::string_view{"joint"},
@@ -3544,7 +4036,6 @@ const StrictTypeSlot kStrictSlots_del_joint_det_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_del_joint_det_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_del_joint_det{
@@ -3558,6 +4049,10 @@ const Slot kInside_del_joint_det[] = {
 const TableValidator kTable_del_joint_det{
   .tooFewInside = "del_joint_det requires 1 parameter inside parentheses",
   .inside = kInside_del_joint_det,
+};
+
+const std::string_view kParamNames_del_joint_det_inside[] = {
+  std::string_view{"in_Joint"},
 };
 
 const std::string_view kStrictTypes_del_object_input_0[] = {
@@ -3574,7 +4069,6 @@ const StrictTypeSlot kStrictSlots_del_object_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_del_object_input_0,
-    .paramName = std::string_view{"object to delete"},
   },
 };
 const StrictMode kStrict_del_object{
@@ -3590,6 +4084,10 @@ const TableValidator kTable_del_object{
   .inside = kInside_del_object,
 };
 
+const std::string_view kParamNames_del_object_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_dircreate_input_0[] = {
   std::string_view{"string"},
 };
@@ -3597,7 +4095,6 @@ const StrictTypeSlot kStrictSlots_dircreate_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dircreate_input_0,
-    .paramName = std::string_view{"directory path"},
   },
 };
 const StrictMode kStrict_dircreate{
@@ -3611,6 +4108,10 @@ const Slot kInside_dircreate[] = {
 const TableValidator kTable_dircreate{
   .tooFewInside = "dircreate requires a directory path",
   .inside = kInside_dircreate,
+};
+
+const std::string_view kParamNames_dircreate_inside[] = {
+  std::string_view{"directory path"},
 };
 
 const std::string_view kStrictTypes_disconnect_input_0[] = {
@@ -3628,7 +4129,6 @@ const StrictTypeSlot kStrictSlots_disconnect_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_disconnect_input_0,
-    .paramName = std::string_view{"object to disconnect"},
   },
 };
 const StrictMode kStrict_disconnect{
@@ -3644,6 +4144,10 @@ const TableValidator kTable_disconnect{
   .inside = kInside_disconnect,
 };
 
+const std::string_view kParamNames_disconnect_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_drop_poly_input_0[] = {
   std::string_view{"polyline"},
 };
@@ -3651,7 +4155,6 @@ const StrictTypeSlot kStrictSlots_drop_poly_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_drop_poly_input_0,
-    .paramName = std::string_view{"input polyline"},
   },
 };
 const StrictMode kStrict_drop_poly{
@@ -3677,6 +4180,12 @@ const TableValidator kTable_drop_poly{
   .inside = kInside_drop_poly,
 };
 
+const std::string_view kParamNames_drop_poly_inside[] = {
+  std::string_view{"out_Poly"},
+  std::string_view{"in_PolyMain"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_dwg_to_base_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -3685,7 +4194,6 @@ const StrictTypeSlot kStrictSlots_dwg_to_base_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dwg_to_base_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_dwg_to_base{
@@ -3709,6 +4217,10 @@ const TableValidator kTable_dwg_to_base{
   .inside = kInside_dwg_to_base,
 };
 
+const std::string_view kParamNames_dwg_to_base_inside[] = {
+  std::string_view{"in_DwgValue"},
+};
+
 const std::string_view kStrictTypes_dwg_to_mm_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -3717,7 +4229,6 @@ const StrictTypeSlot kStrictSlots_dwg_to_mm_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_dwg_to_mm_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_dwg_to_mm{
@@ -3741,6 +4252,10 @@ const TableValidator kTable_dwg_to_mm{
   .inside = kInside_dwg_to_mm,
 };
 
+const std::string_view kParamNames_dwg_to_mm_inside[] = {
+  std::string_view{"in_DwgValue"},
+};
+
 const AssignmentCheck kAssign_dwgactivate{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -3757,6 +4272,10 @@ const TableValidator kTable_dwgactivate{
   .inside = kInside_dwgactivate,
 };
 
+const std::string_view kParamNames_dwgactivate_inside[] = {
+  std::string_view{"in_Port"},
+};
+
 const Slot kAfter_dwgclose[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Window name parameter must be a valid string in dwgclose"}},
 };
@@ -3766,9 +4285,11 @@ const TableValidator kTable_dwgclose{
   .after = kAfter_dwgclose,
 };
 
+
 const TableValidator kTable_dwgempty{
   .tooManyAfter = "dwgempty takes no parameters",
 };
+
 
 const AssignmentCheck kAssign_dwgopen_bg{
   .presence = AssignmentPresence::Optional,
@@ -3791,9 +4312,19 @@ const TableValidator kTable_dwgopen_bg{
   .inside = kInside_dwgopen_bg,
 };
 
+const std::string_view kParamNames_dwgopen_bg_inside[] = {
+  std::string_view{"in_Port"},
+  std::string_view{"in_File$"},
+  std::string_view{"in_Srow"},
+  std::string_view{"in_Scol"},
+  std::string_view{"in_Nrow"},
+  std::string_view{"in_Ncol"},
+};
+
 const TableValidator kTable_dwgredraw{
   .tooManyAfter = "dwgredraw takes no parameters",
 };
+
 
 const Slot kAfter_dwgsetlevels[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Settings parameter must be a valid string in dwgsetlevels"}},
@@ -3802,6 +4333,7 @@ const TableValidator kTable_dwgsetlevels{
   .tooFewAfter = "dwgsetlevels requires 1 parameter",
   .after = kAfter_dwgsetlevels,
 };
+
 
 const Slot kAfter_dwgsetlimits[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"First parameter must be a valid variable in dwgsetlimits"}},
@@ -3814,6 +4346,7 @@ const TableValidator kTable_dwgsetlimits{
   .after = kAfter_dwgsetlimits,
 };
 
+
 const Slot kAfter_dwgsetscale[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Scale parameter must be a valid variable in dwgsetscale"}},
 };
@@ -3822,6 +4355,7 @@ const TableValidator kTable_dwgsetscale{
   .tooManyAfter = "dwgsetscale accepts 1 parameter",
   .after = kAfter_dwgsetscale,
 };
+
 
 const AssignmentCheck kAssign_dwgstore{
   .presence = AssignmentPresence::Optional,
@@ -3841,9 +4375,14 @@ const TableValidator kTable_dwgstore{
   .inside = kInside_dwgstore,
 };
 
+const std::string_view kParamNames_dwgstore_inside[] = {
+  std::string_view{"in_File$"},
+};
+
 const TableValidator kTable_dwgupdatetext{
   .tooManyAfter = "dwgupdatetext takes no parameters",
 };
+
 
 const std::string_view kStrictTypes_edit_obj_data_input_0[] = {
   std::string_view{"string"},
@@ -3855,12 +4394,10 @@ const StrictTypeSlot kStrictSlots_edit_obj_data_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_edit_obj_data_input_0,
-    .paramName = std::string_view{"form"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_edit_obj_data_input_1,
-    .paramName = std::string_view{"mode"},
   },
 };
 const StrictMode kStrict_edit_obj_data{
@@ -3886,12 +4423,22 @@ const TableValidator kTable_edit_obj_data{
   .inside = kInside_edit_obj_data,
 };
 
+const std::string_view kParamNames_edit_obj_data_inside[] = {
+  std::string_view{"Object"},
+  std::string_view{"Form"},
+  std::string_view{"Mode"},
+};
+
 const Slot kInside_eof[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Parameter inside parentheses must be a valid variable in eof"}},
 };
 const TableValidator kTable_eof{
   .tooFewInside = "eof requires 1 parameter inside parentheses",
   .inside = kInside_eof,
+};
+
+const std::string_view kParamNames_eof_inside[] = {
+  std::string_view{"in_FileNo"},
 };
 
 const Slot kAfter_exit[] = {
@@ -3902,6 +4449,7 @@ const TableValidator kTable_exit{
   .after = kAfter_exit,
 };
 
+
 const std::string_view kStrictTypes_file_exists_input_0[] = {
   std::string_view{"string"},
 };
@@ -3909,7 +4457,6 @@ const StrictTypeSlot kStrictSlots_file_exists_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_file_exists_input_0,
-    .paramName = std::string_view{"file path"},
   },
 };
 const StrictMode kStrict_file_exists{
@@ -3933,6 +4480,10 @@ const TableValidator kTable_file_exists{
   .inside = kInside_file_exists,
 };
 
+const std::string_view kParamNames_file_exists_inside[] = {
+  std::string_view{"in_Path$"},
+};
+
 const std::string_view kStrictTypes_filecopy_after_0[] = {
   std::string_view{"string"},
 };
@@ -3943,12 +4494,10 @@ const StrictTypeSlot kStrictSlots_filecopy_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_filecopy_after_0,
-    .paramName = std::string_view{"source path"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_filecopy_after_1,
-    .paramName = std::string_view{"destination path"},
   },
 };
 const StrictMode kStrict_filecopy{
@@ -3963,6 +4512,11 @@ const Slot kAfter_filecopy[] = {
 const TableValidator kTable_filecopy{
   .tooFewAfter = "filecopy requires 2 parameters outside parentheses",
   .after = kAfter_filecopy,
+};
+
+const std::string_view kParamNames_filecopy_after[] = {
+  std::string_view{"source path"},
+  std::string_view{"destination path"},
 };
 
 const AssignmentCheck kAssign_filepath_custom{
@@ -3982,6 +4536,10 @@ const TableValidator kTable_filepath_custom{
   .inside = kInside_filepath_custom,
 };
 
+const std::string_view kParamNames_filepath_custom_inside[] = {
+  std::string_view{"in_Path$"},
+};
+
 const Slot kInside_fileremove[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"File path parameter must be a valid string in fileremove"}},
 };
@@ -3989,6 +4547,7 @@ const TableValidator kTable_fileremove{
   .tooFewInside = "fileremove requires a file path",
   .inside = kInside_fileremove,
 };
+
 
 const AssignmentCheck kAssign_findstr{
   .presence = AssignmentPresence::Optional,
@@ -4005,6 +4564,11 @@ const TableValidator kTable_findstr{
   .assignment = &kAssign_findstr,
   .tooFewInside = "findstr requires 2 parameters",
   .inside = kInside_findstr,
+};
+
+const std::string_view kParamNames_findstr_inside[] = {
+  std::string_view{"in_Str$"},
+  std::string_view{"in_SubStr"},
 };
 
 const AssignmentCheck kAssign_findstri{
@@ -4024,6 +4588,11 @@ const TableValidator kTable_findstri{
   .inside = kInside_findstri,
 };
 
+const std::string_view kParamNames_findstri_inside[] = {
+  std::string_view{"in_Str$"},
+  std::string_view{"in_SubStr"},
+};
+
 const std::string_view kStrictTypes_findstrr_input_0[] = {
   std::string_view{"string"},
 };
@@ -4034,12 +4603,10 @@ const StrictTypeSlot kStrictSlots_findstrr_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_findstrr_input_0,
-    .paramName = std::string_view{"input string"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_findstrr_input_1,
-    .paramName = std::string_view{"search string"},
   },
 };
 const StrictMode kStrict_findstrr{
@@ -4064,6 +4631,11 @@ const TableValidator kTable_findstrr{
   .inside = kInside_findstrr,
 };
 
+const std::string_view kParamNames_findstrr_inside[] = {
+  std::string_view{"in_Str$"},
+  std::string_view{"in_SubStr"},
+};
+
 const std::string_view kStrictTypes_findstrri_input_0[] = {
   std::string_view{"string"},
 };
@@ -4074,12 +4646,10 @@ const StrictTypeSlot kStrictSlots_findstrri_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_findstrri_input_0,
-    .paramName = std::string_view{"input string"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_findstrri_input_1,
-    .paramName = std::string_view{"search string"},
   },
 };
 const StrictMode kStrict_findstrri{
@@ -4104,6 +4674,11 @@ const TableValidator kTable_findstrri{
   .inside = kInside_findstrri,
 };
 
+const std::string_view kParamNames_findstrri_inside[] = {
+  std::string_view{"in_Str$"},
+  std::string_view{"in_SubStr"},
+};
+
 const AssignmentCheck kAssign_folder_files{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -4124,6 +4699,10 @@ const TableValidator kTable_folder_files{
   .inside = kInside_folder_files,
 };
 
+const std::string_view kParamNames_folder_files_inside[] = {
+  std::string_view{"in_Path$"},
+};
+
 const Slot kAfter_function[] = {
   {.index = 0, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::AnyVariable, .required = true, .invalid = std::string_view{"Function name parameter must be a valid string or variable in function"}},
 };
@@ -4131,6 +4710,7 @@ const TableValidator kTable_function{
   .tooFewAfter = "function requires 1 parameter",
   .after = kAfter_function,
 };
+
 
 const AssignmentCheck kAssign_get{
   .presence = AssignmentPresence::Optional,
@@ -4148,6 +4728,7 @@ const TableValidator kTable_get{
   .inside = kInside_get,
 };
 
+
 const std::string_view kStrictTypes_get_actual_area_input_0[] = {
   std::string_view{"slope"},
   std::string_view{"edge"},
@@ -4157,7 +4738,6 @@ const StrictTypeSlot kStrictSlots_get_actual_area_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_actual_area_input_0,
-    .paramName = std::string_view{"input slope or edge"},
   },
 };
 const StrictMode kStrict_get_actual_area{
@@ -4182,6 +4762,10 @@ const TableValidator kTable_get_actual_area{
   .inside = kInside_get_actual_area,
 };
 
+const std::string_view kParamNames_get_actual_area_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_get_actual_pcend_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -4190,7 +4774,6 @@ const StrictTypeSlot kStrictSlots_get_actual_pcend_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_actual_pcend_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_get_actual_pcend{
@@ -4216,6 +4799,11 @@ const TableValidator kTable_get_actual_pcend{
   .inside = kInside_get_actual_pcend,
 };
 
+const std::string_view kParamNames_get_actual_pcend_inside[] = {
+  std::string_view{"in_Pce"},
+  std::string_view{"in_EndNum"},
+};
+
 const std::string_view kStrictTypes_get_actual_piece_input_0[] = {
   std::string_view{"profileend"},
 };
@@ -4223,7 +4811,6 @@ const StrictTypeSlot kStrictSlots_get_actual_piece_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_actual_piece_input_0,
-    .paramName = std::string_view{"piece end"},
   },
 };
 const StrictMode kStrict_get_actual_piece{
@@ -4248,6 +4835,10 @@ const TableValidator kTable_get_actual_piece{
   .inside = kInside_get_actual_piece,
 };
 
+const std::string_view kParamNames_get_actual_piece_inside[] = {
+  std::string_view{"End"},
+};
+
 const std::string_view kStrictTypes_get_area_clips_with_edges_input_0[] = {
   std::string_view{"area"},
 };
@@ -4265,17 +4856,14 @@ const StrictTypeSlot kStrictSlots_get_area_clips_with_edges_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_area_clips_with_edges_input_0,
-    .paramName = std::string_view{"input area"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_area_clips_with_edges_input_1,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_area_clips_with_edges_input_2,
-    .paramName = std::string_view{"input direction vector"},
   },
 };
 const StrictMode kStrict_get_area_clips_with_edges{
@@ -4303,6 +4891,13 @@ const TableValidator kTable_get_area_clips_with_edges{
   .inside = kInside_get_area_clips_with_edges,
 };
 
+const std::string_view kParamNames_get_area_clips_with_edges_inside[] = {
+  std::string_view{"inArea"},
+  std::string_view{"inP"},
+  std::string_view{"inDir"},
+  std::string_view{"outFirstP"},
+};
+
 const std::string_view kStrictTypes_get_area_param_input_0[] = {
   std::string_view{"area"},
   std::string_view{"array"},
@@ -4312,12 +4907,16 @@ const StrictTypeSlot kStrictSlots_get_area_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_area_param_input_0,
-    .paramName = std::string_view{"input area"},
   },
 };
 const StrictMode kStrict_get_area_param{
   .enabled = true,
   .inputTypes = kStrictSlots_get_area_param_input,
+};
+
+const std::string_view kParamNames_get_area_param_inside[] = {
+  std::string_view{"in_Areaobj"},
+  std::string_view{"PARAM"},
 };
 
 const std::string_view kStrictTypes_get_area_plane_input_0[] = {
@@ -4327,7 +4926,6 @@ const StrictTypeSlot kStrictSlots_get_area_plane_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_area_plane_input_0,
-    .paramName = std::string_view{"input area"},
   },
 };
 const std::string_view kStrictTypes_get_area_plane_after_0[] = {
@@ -4337,7 +4935,6 @@ const StrictTypeSlot kStrictSlots_get_area_plane_after[] = {
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_area_plane_after_0,
-    .paramName = std::string_view{"input string"},
   },
 };
 const StrictMode kStrict_get_area_plane{
@@ -4361,6 +4958,16 @@ const TableValidator kTable_get_area_plane{
   .after = kAfter_get_area_plane,
 };
 
+const std::string_view kParamNames_get_area_plane_inside[] = {
+  std::string_view{"in_Areaobj"},
+};
+
+const std::string_view kParamNames_get_area_plane_after[] = {
+  std::string_view{"out_P"},
+  std::string_view{"out_N"},
+  std::string_view{"TOP"},
+};
+
 const std::string_view kStrictTypes_get_ctr_edge_input_0[] = {
   std::string_view{"area"},
   std::string_view{"edge"},
@@ -4370,7 +4977,6 @@ const StrictTypeSlot kStrictSlots_get_ctr_edge_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_ctr_edge_input_0,
-    .paramName = std::string_view{"input area or edge"},
   },
 };
 const StrictMode kStrict_get_ctr_edge{
@@ -4395,6 +5001,11 @@ const TableValidator kTable_get_ctr_edge{
   .inside = kInside_get_ctr_edge,
 };
 
+const std::string_view kParamNames_get_ctr_edge_inside[] = {
+  std::string_view{"in_Obj"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_get_edge_dir_input_0[] = {
   std::string_view{"edge"},
 };
@@ -4402,7 +5013,6 @@ const StrictTypeSlot kStrictSlots_get_edge_dir_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_edge_dir_input_0,
-    .paramName = std::string_view{"input edge"},
   },
 };
 const StrictMode kStrict_get_edge_dir{
@@ -4424,6 +5034,15 @@ const TableValidator kTable_get_edge_dir{
   .after = kAfter_get_edge_dir,
 };
 
+const std::string_view kParamNames_get_edge_dir_inside[] = {
+  std::string_view{"in_Edge"},
+};
+
+const std::string_view kParamNames_get_edge_dir_after[] = {
+  std::string_view{"out_P"},
+  std::string_view{"out_Dir"},
+};
+
 const std::string_view kStrictTypes_get_floor_level_name_input_0[] = {
   std::string_view{"area"},
   std::string_view{"profile"},
@@ -4438,7 +5057,6 @@ const StrictTypeSlot kStrictSlots_get_floor_level_name_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_floor_level_name_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_floor_level_name{
@@ -4463,6 +5081,10 @@ const TableValidator kTable_get_floor_level_name{
   .inside = kInside_get_floor_level_name,
 };
 
+const std::string_view kParamNames_get_floor_level_name_inside[] = {
+  std::string_view{"inObj"},
+};
+
 const std::string_view kStrictTypes_get_joint_param_input_0[] = {
   std::string_view{"joint"},
 };
@@ -4470,7 +5092,6 @@ const StrictTypeSlot kStrictSlots_get_joint_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_joint_param_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const StrictMode kStrict_get_joint_param{
@@ -4496,6 +5117,11 @@ const TableValidator kTable_get_joint_param{
   .inside = kInside_get_joint_param,
 };
 
+const std::string_view kParamNames_get_joint_param_inside[] = {
+  std::string_view{"Joint"},
+  std::string_view{"PARAM"},
+};
+
 const std::string_view kStrictTypes_get_log_wall_param_input_0[] = {
   std::string_view{"wall"},
 };
@@ -4506,12 +5132,10 @@ const StrictTypeSlot kStrictSlots_get_log_wall_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_log_wall_param_input_0,
-    .paramName = std::string_view{"input wall"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_log_wall_param_input_1,
-    .paramName = std::string_view{"parameter name"},
   },
 };
 const StrictMode kStrict_get_log_wall_param{
@@ -4537,6 +5161,11 @@ const TableValidator kTable_get_log_wall_param{
   .inside = kInside_get_log_wall_param,
 };
 
+const std::string_view kParamNames_get_log_wall_param_inside[] = {
+  std::string_view{"in_Wallobj"},
+  std::string_view{"PARAM"},
+};
+
 const std::string_view kStrictTypes_get_macro_param_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -4545,7 +5174,6 @@ const StrictTypeSlot kStrictSlots_get_macro_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_macro_param_input_0,
-    .paramName = std::string_view{"input macro"},
   },
 };
 const StrictMode kStrict_get_macro_param{
@@ -4570,6 +5198,11 @@ const TableValidator kTable_get_macro_param{
   .inside = kInside_get_macro_param,
 };
 
+const std::string_view kParamNames_get_macro_param_inside[] = {
+  std::string_view{"in_Mac"},
+  std::string_view{"PARAM"},
+};
+
 const std::string_view kStrictTypes_get_material_param_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -4578,7 +5211,6 @@ const StrictTypeSlot kStrictSlots_get_material_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_material_param_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_get_material_param{
@@ -4604,6 +5236,11 @@ const TableValidator kTable_get_material_param{
   .inside = kInside_get_material_param,
 };
 
+const std::string_view kParamNames_get_material_param_inside[] = {
+  std::string_view{"in_Pce"},
+  std::string_view{"PARAM"},
+};
+
 const AssignmentCheck kAssign_get_obj_param{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -4622,6 +5259,11 @@ const TableValidator kTable_get_obj_param{
   .assignment = &kAssign_get_obj_param,
   .tooFewInside = "get_obj_param requires at least 2 parameters",
   .inside = kInside_get_obj_param,
+};
+
+const std::string_view kParamNames_get_obj_param_inside[] = {
+  std::string_view{"in_Obj"},
+  std::string_view{"FIELD"},
 };
 
 const std::string_view kStrictTypes_get_obj_size_input_0[] = {
@@ -4663,27 +5305,22 @@ const StrictTypeSlot kStrictSlots_get_obj_size_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_obj_size_input_0,
-    .paramName = std::string_view{"input object"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_get_obj_size_input_1,
-    .paramName = std::string_view{"input point vector"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_get_obj_size_input_2,
-    .paramName = std::string_view{"input x vector"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_get_obj_size_input_3,
-    .paramName = std::string_view{"input y vector"},
   },
   {
     .paramIndex = 6,
     .allowedTypes = kStrictTypes_get_obj_size_input_4,
-    .paramName = std::string_view{"input z vector"},
   },
 };
 const StrictMode kStrict_get_obj_size{
@@ -4713,6 +5350,16 @@ const TableValidator kTable_get_obj_size{
   .inside = kInside_get_obj_size,
 };
 
+const std::string_view kParamNames_get_obj_size_inside[] = {
+  std::string_view{"in_Obj"},
+  std::string_view{"out_MinP"},
+  std::string_view{"out_MaxP"},
+  std::string_view{"in_P"},
+  std::string_view{"in_X"},
+  std::string_view{"in_Y"},
+  std::string_view{"in_Z"},
+};
+
 const AssignmentCheck kAssign_get_object_type{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -4729,6 +5376,10 @@ const TableValidator kTable_get_object_type{
   .inside = kInside_get_object_type,
 };
 
+const std::string_view kParamNames_get_object_type_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_get_origin_input_0[] = {
   std::string_view{"area"},
   std::string_view{"array"},
@@ -4743,17 +5394,14 @@ const StrictTypeSlot kStrictSlots_get_origin_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_origin_input_0,
-    .paramName = std::string_view{"input area"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_origin_input_1,
-    .paramName = std::string_view{"input string"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_origin_input_2,
-    .paramName = std::string_view{"index"},
   },
 };
 const StrictMode kStrict_get_origin{
@@ -4780,6 +5428,12 @@ const TableValidator kTable_get_origin{
   .inside = kInside_get_origin,
 };
 
+const std::string_view kParamNames_get_origin_inside[] = {
+  std::string_view{"in_Areaobj"},
+  std::string_view{"AREAORIG"},
+  std::string_view{"in_Index"},
+};
+
 const std::string_view kStrictTypes_get_origin_pnt_input_0[] = {
   std::string_view{"profileend"},
   std::string_view{"profile"},
@@ -4796,7 +5450,6 @@ const StrictTypeSlot kStrictSlots_get_origin_pnt_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_origin_pnt_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_origin_pnt{
@@ -4817,6 +5470,14 @@ const TableValidator kTable_get_origin_pnt{
   .after = kAfter_get_origin_pnt,
 };
 
+const std::string_view kParamNames_get_origin_pnt_inside[] = {
+  std::string_view{"in_OBJ"},
+};
+
+const std::string_view kParamNames_get_origin_pnt_after[] = {
+  std::string_view{"out_P"},
+};
+
 const std::string_view kStrictTypes_get_origin_pos_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"sheet"},
@@ -4833,7 +5494,6 @@ const StrictTypeSlot kStrictSlots_get_origin_pos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_origin_pos_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const StrictMode kStrict_get_origin_pos{
@@ -4857,6 +5517,17 @@ const TableValidator kTable_get_origin_pos{
   .after = kAfter_get_origin_pos,
 };
 
+const std::string_view kParamNames_get_origin_pos_inside[] = {
+  std::string_view{"in_OBJ"},
+};
+
+const std::string_view kParamNames_get_origin_pos_after[] = {
+  std::string_view{"out_P"},
+  std::string_view{"out_X"},
+  std::string_view{"out_Y"},
+  std::string_view{"out_Z"},
+};
+
 const std::string_view kStrictTypes_get_panel_input_0[] = {
   std::string_view{"slope"},
   std::string_view{"wall"},
@@ -4866,7 +5537,6 @@ const StrictTypeSlot kStrictSlots_get_panel_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_panel_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_panel{
@@ -4891,6 +5561,10 @@ const TableValidator kTable_get_panel{
   .inside = kInside_get_panel,
 };
 
+const std::string_view kParamNames_get_panel_inside[] = {
+  std::string_view{"inObj"},
+};
+
 const std::string_view kStrictTypes_get_panel_core_input_0[] = {
   std::string_view{"selemobj"},
   std::string_view{"area"},
@@ -4901,7 +5575,6 @@ const StrictTypeSlot kStrictSlots_get_panel_core_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_panel_core_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_panel_core{
@@ -4926,6 +5599,10 @@ const TableValidator kTable_get_panel_core{
   .inside = kInside_get_panel_core,
 };
 
+const std::string_view kParamNames_get_panel_core_inside[] = {
+  std::string_view{"in_ParentObj"},
+};
+
 const std::string_view kStrictTypes_get_parent_input_0[] = {
   std::string_view{"slope"},
   std::string_view{"area"},
@@ -4942,7 +5619,6 @@ const StrictTypeSlot kStrictSlots_get_parent_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_parent_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_parent{
@@ -4967,6 +5643,10 @@ const TableValidator kTable_get_parent{
   .inside = kInside_get_parent,
 };
 
+const std::string_view kParamNames_get_parent_inside[] = {
+  std::string_view{"in_Child"},
+};
+
 const std::string_view kStrictTypes_get_piece_dir_after_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -4975,7 +5655,6 @@ const StrictTypeSlot kStrictSlots_get_piece_dir_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_piece_dir_after_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_get_piece_dir{
@@ -4996,6 +5675,14 @@ const TableValidator kTable_get_piece_dir{
   .after = kAfter_get_piece_dir,
 };
 
+const std::string_view kParamNames_get_piece_dir_inside[] = {
+  std::string_view{"out_PYDir"},
+};
+
+const std::string_view kParamNames_get_piece_dir_after[] = {
+  std::string_view{"in_Pce"},
+};
+
 const std::string_view kStrictTypes_get_piece_end_trims_input_0[] = {
   std::string_view{"profileend"},
   std::string_view{"array"},
@@ -5007,12 +5694,10 @@ const StrictTypeSlot kStrictSlots_get_piece_end_trims_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_piece_end_trims_input_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_piece_end_trims_input_1,
-    .paramName = std::string_view{"input position vector"},
   },
 };
 const StrictMode kStrict_get_piece_end_trims{
@@ -5038,6 +5723,11 @@ const TableValidator kTable_get_piece_end_trims{
   .inside = kInside_get_piece_end_trims,
 };
 
+const std::string_view kParamNames_get_piece_end_trims_inside[] = {
+  std::string_view{"in_PceEnd"},
+  std::string_view{"out_PN"},
+};
+
 const std::string_view kStrictTypes_get_piece_localp_after_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5052,17 +5742,14 @@ const StrictTypeSlot kStrictSlots_get_piece_localp_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_piece_localp_after_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_piece_localp_after_1,
-    .paramName = std::string_view{"point name"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_piece_localp_after_2,
-    .paramName = std::string_view{"mode"},
   },
 };
 const StrictMode kStrict_get_piece_localp{
@@ -5085,6 +5772,16 @@ const TableValidator kTable_get_piece_localp{
   .after = kAfter_get_piece_localp,
 };
 
+const std::string_view kParamNames_get_piece_localp_inside[] = {
+  std::string_view{"outPoint"},
+};
+
+const std::string_view kParamNames_get_piece_localp_after[] = {
+  std::string_view{"Piece"},
+  std::string_view{"inPoint"},
+  std::string_view{"Mode"},
+};
+
 const std::string_view kStrictTypes_get_piece_point_after_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5099,17 +5796,14 @@ const StrictTypeSlot kStrictSlots_get_piece_point_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_piece_point_after_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_piece_point_after_1,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_piece_point_after_2,
-    .paramName = std::string_view{"input local point"},
   },
 };
 const StrictMode kStrict_get_piece_point{
@@ -5132,6 +5826,16 @@ const TableValidator kTable_get_piece_point{
   .after = kAfter_get_piece_point,
 };
 
+const std::string_view kParamNames_get_piece_point_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_get_piece_point_after[] = {
+  std::string_view{"in_Pce"},
+  std::string_view{"in_P"},
+  std::string_view{"in_LocalP"},
+};
+
 const std::string_view kStrictTypes_get_piece_tan_after_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5148,12 +5852,10 @@ const StrictTypeSlot kStrictSlots_get_piece_tan_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_piece_tan_after_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_piece_tan_after_1,
-    .paramName = std::string_view{"output direction vector"},
   },
 };
 const StrictMode kStrict_get_piece_tan{
@@ -5175,6 +5877,15 @@ const TableValidator kTable_get_piece_tan{
   .after = kAfter_get_piece_tan,
 };
 
+const std::string_view kParamNames_get_piece_tan_inside[] = {
+  std::string_view{"out_ZTan"},
+};
+
+const std::string_view kParamNames_get_piece_tan_after[] = {
+  std::string_view{"in_Pce"},
+  std::string_view{"in_Pnt"},
+};
+
 const std::string_view kStrictTypes_get_pnt_param_after_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -5191,7 +5902,6 @@ const StrictTypeSlot kStrictSlots_get_pnt_param_after[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_pnt_param_after_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_pnt_param{
@@ -5214,6 +5924,16 @@ const TableValidator kTable_get_pnt_param{
   .after = kAfter_get_pnt_param,
 };
 
+const std::string_view kParamNames_get_pnt_param_inside[] = {
+  std::string_view{"outP"},
+};
+
+const std::string_view kParamNames_get_pnt_param_after[] = {
+  std::string_view{"inPName"},
+  std::string_view{"inObj"},
+  std::string_view{"inMode"},
+};
+
 const std::string_view kStrictTypes_get_poly_ctr_input_0[] = {
   std::string_view{"polyline"},
 };
@@ -5224,12 +5944,10 @@ const StrictTypeSlot kStrictSlots_get_poly_ctr_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_poly_ctr_input_0,
-    .paramName = std::string_view{"polyline"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_poly_ctr_input_1,
-    .paramName = std::string_view{"pvector"},
   },
 };
 const StrictMode kStrict_get_poly_ctr{
@@ -5254,6 +5972,11 @@ const TableValidator kTable_get_poly_ctr{
   .inside = kInside_get_poly_ctr,
 };
 
+const std::string_view kParamNames_get_poly_ctr_inside[] = {
+  std::string_view{"inPoly"},
+  std::string_view{"outFirstP"},
+};
+
 const std::string_view kStrictTypes_get_poly_lim_input_0[] = {
   std::string_view{"polyline"},
   std::string_view{"array"},
@@ -5269,12 +5992,10 @@ const StrictTypeSlot kStrictSlots_get_poly_lim_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_poly_lim_input_0,
-    .paramName = std::string_view{"input polygon"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_get_poly_lim_input_1,
-    .paramName = std::string_view{"input direction vector"},
   },
 };
 const StrictMode kStrict_get_poly_lim{
@@ -5301,6 +6022,13 @@ const TableValidator kTable_get_poly_lim{
   .inside = kInside_get_poly_lim,
 };
 
+const std::string_view kParamNames_get_poly_lim_inside[] = {
+  std::string_view{"input polygon"},
+  std::string_view{""},
+  std::string_view{""},
+  std::string_view{"input direction vector"},
+};
+
 const std::string_view kStrictTypes_get_reactor_pos_input_0[] = {
   std::string_view{"joint"},
   std::string_view{"array"},
@@ -5312,12 +6040,10 @@ const StrictTypeSlot kStrictSlots_get_reactor_pos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_reactor_pos_input_0,
-    .paramName = std::string_view{"input joint"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_reactor_pos_input_1,
-    .paramName = std::string_view{"input wall"},
   },
 };
 const StrictMode kStrict_get_reactor_pos{
@@ -5346,6 +6072,15 @@ const TableValidator kTable_get_reactor_pos{
   .inside = kInside_get_reactor_pos,
 };
 
+const std::string_view kParamNames_get_reactor_pos_inside[] = {
+  std::string_view{"in_Joint"},
+  std::string_view{"in_Obj"},
+  std::string_view{"out_P"},
+  std::string_view{"out_X"},
+  std::string_view{"out_Y"},
+  std::string_view{"out_Z"},
+};
+
 const std::string_view kStrictTypes_get_section_param_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5354,7 +6089,6 @@ const StrictTypeSlot kStrictSlots_get_section_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_section_param_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_get_section_param{
@@ -5380,6 +6114,11 @@ const TableValidator kTable_get_section_param{
   .inside = kInside_get_section_param,
 };
 
+const std::string_view kParamNames_get_section_param_inside[] = {
+  std::string_view{"in_Piece"},
+  std::string_view{"in_Param"},
+};
+
 const std::string_view kStrictTypes_get_sheet_ctr_input_0[] = {
   std::string_view{"sheet"},
 };
@@ -5390,12 +6129,10 @@ const StrictTypeSlot kStrictSlots_get_sheet_ctr_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_sheet_ctr_input_0,
-    .paramName = std::string_view{"input sheet"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_sheet_ctr_input_1,
-    .paramName = std::string_view{"center type"},
   },
 };
 const StrictMode kStrict_get_sheet_ctr{
@@ -5422,6 +6159,12 @@ const TableValidator kTable_get_sheet_ctr{
   .inside = kInside_get_sheet_ctr,
 };
 
+const std::string_view kParamNames_get_sheet_ctr_inside[] = {
+  std::string_view{"in_Sheet"},
+  std::string_view{"out_P"},
+  std::string_view{"in_Ctr"},
+};
+
 const std::string_view kStrictTypes_get_sheet_type_input_0[] = {
   std::string_view{"sheet"},
   std::string_view{"array"},
@@ -5430,7 +6173,6 @@ const StrictTypeSlot kStrictSlots_get_sheet_type_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_sheet_type_input_0,
-    .paramName = std::string_view{"input sheet"},
   },
 };
 const StrictMode kStrict_get_sheet_type{
@@ -5454,6 +6196,10 @@ const TableValidator kTable_get_sheet_type{
   .inside = kInside_get_sheet_type,
 };
 
+const std::string_view kParamNames_get_sheet_type_inside[] = {
+  std::string_view{"in_Sheet"},
+};
+
 const std::string_view kStrictTypes_get_struct_core_input_0[] = {
   std::string_view{"slope"},
   std::string_view{"selemobj"},
@@ -5464,7 +6210,6 @@ const StrictTypeSlot kStrictSlots_get_struct_core_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_struct_core_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_struct_core{
@@ -5489,6 +6234,10 @@ const TableValidator kTable_get_struct_core{
   .inside = kInside_get_struct_core,
 };
 
+const std::string_view kParamNames_get_struct_core_inside[] = {
+  std::string_view{"inAreaobj"},
+};
+
 const std::string_view kStrictTypes_get_ultimate_pnt_input_0[] = {
   std::string_view{"profileend"},
   std::string_view{"array"},
@@ -5497,7 +6246,6 @@ const StrictTypeSlot kStrictSlots_get_ultimate_pnt_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_ultimate_pnt_input_0,
-    .paramName = std::string_view{"input profile end"},
   },
 };
 const StrictMode kStrict_get_ultimate_pnt{
@@ -5518,6 +6266,14 @@ const TableValidator kTable_get_ultimate_pnt{
   .after = kAfter_get_ultimate_pnt,
 };
 
+const std::string_view kParamNames_get_ultimate_pnt_inside[] = {
+  std::string_view{"in_PceEnd"},
+};
+
+const std::string_view kParamNames_get_ultimate_pnt_after[] = {
+  std::string_view{"out_P"},
+};
+
 const std::string_view kStrictTypes_get_vxgeom_after_0[] = {
   std::string_view{"profile"},
   std::string_view{"wall"},
@@ -5528,7 +6284,6 @@ const StrictTypeSlot kStrictSlots_get_vxgeom_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_vxgeom_after_0,
-    .paramName = std::string_view{"object to get vxgeom off"},
   },
 };
 const StrictMode kStrict_get_vxgeom{
@@ -5549,6 +6304,14 @@ const TableValidator kTable_get_vxgeom{
   .after = kAfter_get_vxgeom,
 };
 
+const std::string_view kParamNames_get_vxgeom_inside[] = {
+  std::string_view{"out_Vxgeom"},
+};
+
+const std::string_view kParamNames_get_vxgeom_after[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_get_vxgeom_len_input_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -5556,7 +6319,6 @@ const StrictTypeSlot kStrictSlots_get_vxgeom_len_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_vxgeom_len_input_0,
-    .paramName = std::string_view{"vxgeom"},
   },
 };
 const StrictMode kStrict_get_vxgeom_len{
@@ -5580,6 +6342,10 @@ const TableValidator kTable_get_vxgeom_len{
   .inside = kInside_get_vxgeom_len,
 };
 
+const std::string_view kParamNames_get_vxgeom_len_inside[] = {
+  std::string_view{"in_Geom"},
+};
+
 const std::string_view kStrictTypes_get_vxgeom_point_after_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -5590,12 +6356,10 @@ const StrictTypeSlot kStrictSlots_get_vxgeom_point_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_vxgeom_point_after_0,
-    .paramName = std::string_view{"vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_vxgeom_point_after_1,
-    .paramName = std::string_view{"point on vxgeom to get"},
   },
 };
 const StrictMode kStrict_get_vxgeom_point{
@@ -5617,6 +6381,15 @@ const TableValidator kTable_get_vxgeom_point{
   .after = kAfter_get_vxgeom_point,
 };
 
+const std::string_view kParamNames_get_vxgeom_point_inside[] = {
+  std::string_view{"out_PP"},
+};
+
+const std::string_view kParamNames_get_vxgeom_point_after[] = {
+  std::string_view{"in_GeomEdge"},
+  std::string_view{"in_PntName"},
+};
+
 const std::string_view kStrictTypes_get_vxgeom_tan_after_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -5628,12 +6401,10 @@ const StrictTypeSlot kStrictSlots_get_vxgeom_tan_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_vxgeom_tan_after_0,
-    .paramName = std::string_view{"vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_vxgeom_tan_after_1,
-    .paramName = std::string_view{"point on vxgeom to get tangent at"},
   },
 };
 const StrictMode kStrict_get_vxgeom_tan{
@@ -5655,6 +6426,15 @@ const TableValidator kTable_get_vxgeom_tan{
   .after = kAfter_get_vxgeom_tan,
 };
 
+const std::string_view kParamNames_get_vxgeom_tan_inside[] = {
+  std::string_view{"out_Tan"},
+};
+
+const std::string_view kParamNames_get_vxgeom_tan_after[] = {
+  std::string_view{"in_GeomP"},
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_get_vxtype_main_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -5671,7 +6451,6 @@ const StrictTypeSlot kStrictSlots_get_vxtype_main_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_vxtype_main_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_get_vxtype_main{
@@ -5696,6 +6475,10 @@ const TableValidator kTable_get_vxtype_main{
   .inside = kInside_get_vxtype_main,
 };
 
+const std::string_view kParamNames_get_vxtype_main_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_get_wall_from_wpnl_input_0[] = {
   std::string_view{"selemobj"},
 };
@@ -5703,7 +6486,6 @@ const StrictTypeSlot kStrictSlots_get_wall_from_wpnl_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_wall_from_wpnl_input_0,
-    .paramName = std::string_view{"input wall panel"},
   },
 };
 const StrictMode kStrict_get_wall_from_wpnl{
@@ -5728,6 +6510,10 @@ const TableValidator kTable_get_wall_from_wpnl{
   .inside = kInside_get_wall_from_wpnl,
 };
 
+const std::string_view kParamNames_get_wall_from_wpnl_inside[] = {
+  std::string_view{"in_Wpnl"},
+};
+
 const std::string_view kStrictTypes_get_wall_localp_after_0[] = {
   std::string_view{"wall"},
 };
@@ -5741,17 +6527,14 @@ const StrictTypeSlot kStrictSlots_get_wall_localp_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_wall_localp_after_0,
-    .paramName = std::string_view{"input wall"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_get_wall_localp_after_1,
-    .paramName = std::string_view{"line name"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_get_wall_localp_after_2,
-    .paramName = std::string_view{"height"},
   },
 };
 const StrictMode kStrict_get_wall_localp{
@@ -5774,6 +6557,16 @@ const TableValidator kTable_get_wall_localp{
   .after = kAfter_get_wall_localp,
 };
 
+const std::string_view kParamNames_get_wall_localp_inside[] = {
+  std::string_view{"Pnt"},
+};
+
+const std::string_view kParamNames_get_wall_localp_after[] = {
+  std::string_view{"Obj"},
+  std::string_view{"LINE_NAME"},
+  std::string_view{"HEIGHT"},
+};
+
 const std::string_view kStrictTypes_get_wall_type_input_0[] = {
   std::string_view{"wall"},
 };
@@ -5781,7 +6574,6 @@ const StrictTypeSlot kStrictSlots_get_wall_type_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_get_wall_type_input_0,
-    .paramName = std::string_view{"input wall"},
   },
 };
 const StrictMode kStrict_get_wall_type{
@@ -5806,6 +6598,10 @@ const TableValidator kTable_get_wall_type{
   .inside = kInside_get_wall_type,
 };
 
+const std::string_view kParamNames_get_wall_type_inside[] = {
+  std::string_view{"inWallObj"},
+};
+
 const Slot kAfter_group_updating[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Mode parameter must be a valid variable in group_updating"}},
 };
@@ -5814,6 +6610,7 @@ const TableValidator kTable_group_updating{
   .tooManyAfter = "group_updating accepts 1 parameter",
   .after = kAfter_group_updating,
 };
+
 
 const Slot kInside_groupf[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Group index parameter must be a valid variable in groupf"}},
@@ -5826,6 +6623,14 @@ const TableValidator kTable_groupf{
   .tooFewAfter = "groupf requires a file after parentheses",
   .inside = kInside_groupf,
   .after = kAfter_groupf,
+};
+
+const std::string_view kParamNames_groupf_inside[] = {
+  std::string_view{"out_Index"},
+};
+
+const std::string_view kParamNames_groupf_after[] = {
+  std::string_view{"in_File$"},
 };
 
 const Slot kInside_groupv[] = {
@@ -5843,6 +6648,14 @@ const TableValidator kTable_groupv{
   .afterTail = &kAfterTail_groupv,
 };
 
+const std::string_view kParamNames_groupv_inside[] = {
+  std::string_view{"index"},
+};
+
+const std::string_view kParamNames_groupv_after[] = {
+  std::string_view{"File$"},
+};
+
 const std::string_view kStrictTypes_inch_to_dwg_input_0[] = {
   std::string_view{"value"},
   std::string_view{"array"},
@@ -5851,7 +6664,6 @@ const StrictTypeSlot kStrictSlots_inch_to_dwg_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_inch_to_dwg_input_0,
-    .paramName = std::string_view{"input value"},
   },
 };
 const StrictMode kStrict_inch_to_dwg{
@@ -5875,6 +6687,10 @@ const TableValidator kTable_inch_to_dwg{
   .inside = kInside_inch_to_dwg,
 };
 
+const std::string_view kParamNames_inch_to_dwg_inside[] = {
+  std::string_view{"in_InchValue"},
+};
+
 const std::string_view kStrictTypes_init_iterator_after_0[] = {
   std::string_view{"value"},
   std::string_view{"macro"},
@@ -5893,7 +6709,6 @@ const StrictTypeSlot kStrictSlots_init_iterator_after[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_init_iterator_after_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_init_iterator{
@@ -5912,6 +6727,17 @@ const TableValidator kTable_init_iterator{
   .afterTail = &kAfterTail_init_iterator,
 };
 
+const std::string_view kParamNames_init_iterator_inside[] = {
+  std::string_view{"in_Iterator"},
+};
+
+const std::string_view kParamNames_init_iterator_after[] = {
+  std::string_view{"TYPE"},
+  std::string_view{"in_Obj"},
+  std::string_view{"TASK"},
+  std::string_view{"PARAM"},
+};
+
 const AssignmentCheck kAssign_int{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -5922,6 +6748,10 @@ const AssignmentCheck kAssign_int{
 const TableValidator kTable_int{
   .assignment = &kAssign_int,
   .tooFewInside = "int requires 1 parameter",
+};
+
+const std::string_view kParamNames_int_inside[] = {
+  std::string_view{"value"},
 };
 
 const AssignmentCheck kAssign_int_part{
@@ -5940,6 +6770,10 @@ const TableValidator kTable_int_part{
   .inside = kInside_int_part,
 };
 
+const std::string_view kParamNames_int_part_inside[] = {
+  std::string_view{"value"},
+};
+
 const std::string_view kStrictTypes_is_adapt_act_pos_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5952,12 +6786,10 @@ const StrictTypeSlot kStrictSlots_is_adapt_act_pos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_is_adapt_act_pos_input_0,
-    .paramName = std::string_view{"input profile 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_is_adapt_act_pos_input_1,
-    .paramName = std::string_view{"input profile 2"},
   },
 };
 const StrictMode kStrict_is_adapt_act_pos{
@@ -5983,6 +6815,11 @@ const TableValidator kTable_is_adapt_act_pos{
   .inside = kInside_is_adapt_act_pos,
 };
 
+const std::string_view kParamNames_is_adapt_act_pos_inside[] = {
+  std::string_view{"input profile 1"},
+  std::string_view{"input profile 2"},
+};
+
 const std::string_view kStrictTypes_is_crossing_pce_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"array"},
@@ -5995,12 +6832,10 @@ const StrictTypeSlot kStrictSlots_is_crossing_pce_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_is_crossing_pce_input_0,
-    .paramName = std::string_view{"input profile 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_is_crossing_pce_input_1,
-    .paramName = std::string_view{"input profile 2"},
   },
 };
 const StrictMode kStrict_is_crossing_pce{
@@ -6025,6 +6860,11 @@ const TableValidator kTable_is_crossing_pce{
   .inside = kInside_is_crossing_pce,
 };
 
+const std::string_view kParamNames_is_crossing_pce_inside[] = {
+  std::string_view{"in_Pce1"},
+  std::string_view{"in_Pce2"},
+};
+
 const std::string_view kStrictTypes_is_in_vxgeom_input_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -6046,22 +6886,18 @@ const StrictTypeSlot kStrictSlots_is_in_vxgeom_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_is_in_vxgeom_input_0,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_is_in_vxgeom_input_1,
-    .paramName = std::string_view{"input point vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_is_in_vxgeom_input_2,
-    .paramName = std::string_view{"input tolerance value"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_is_in_vxgeom_input_3,
-    .paramName = std::string_view{"input mode value"},
   },
 };
 const StrictMode kStrict_is_in_vxgeom{
@@ -6088,6 +6924,13 @@ const TableValidator kTable_is_in_vxgeom{
   .inside = kInside_is_in_vxgeom,
 };
 
+const std::string_view kParamNames_is_in_vxgeom_inside[] = {
+  std::string_view{"in_Geom"},
+  std::string_view{"in_P"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_Tole"},
+};
+
 const std::string_view kStrictTypes_is_point_inside_input_0[] = {
   std::string_view{"area"},
 };
@@ -6098,12 +6941,10 @@ const StrictTypeSlot kStrictSlots_is_point_inside_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_is_point_inside_input_0,
-    .paramName = std::string_view{"input area"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_is_point_inside_input_1,
-    .paramName = std::string_view{"input position vector"},
   },
 };
 const StrictMode kStrict_is_point_inside{
@@ -6129,6 +6970,11 @@ const TableValidator kTable_is_point_inside{
   .inside = kInside_is_point_inside,
 };
 
+const std::string_view kParamNames_is_point_inside_inside[] = {
+  std::string_view{"in_Obj"},
+  std::string_view{"in_P"},
+};
+
 const AssignmentCheck kAssign_is_struct_in_pdm{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -6140,6 +6986,7 @@ const AssignmentCheck kAssign_is_struct_in_pdm{
 const TableValidator kTable_is_struct_in_pdm{
   .assignment = &kAssign_is_struct_in_pdm,
 };
+
 
 const AssignmentCheck kAssign_len{
   .presence = AssignmentPresence::Optional,
@@ -6157,6 +7004,10 @@ const TableValidator kTable_len{
   .inside = kInside_len,
 };
 
+const std::string_view kParamNames_len_inside[] = {
+  std::string_view{"in_String"},
+};
+
 const Slot kAfter_linewidth[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Width parameter must be a valid variable in linewidth"}},
 };
@@ -6164,6 +7015,10 @@ const TableValidator kTable_linewidth{
   .tooFewAfter = "linewidth requires 1 parameter",
   .tooManyAfter = "linewidth accepts 1 parameter",
   .after = kAfter_linewidth,
+};
+
+const std::string_view kParamNames_linewidth_after[] = {
+  std::string_view{"in_Width"},
 };
 
 const AssignmentCheck kAssign_map_add_map{
@@ -6185,6 +7040,7 @@ const TableValidator kTable_map_add_map{
   .inside = kInside_map_add_map,
 };
 
+
 const AssignmentCheck kAssign_map_clear{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -6199,6 +7055,10 @@ const TableValidator kTable_map_clear{
   .assignment = &kAssign_map_clear,
   .tooFewInside = "map_clear requires 1 parameter inside parentheses",
   .inside = kInside_map_clear,
+};
+
+const std::string_view kParamNames_map_clear_inside[] = {
+  std::string_view{"in_Map$"},
 };
 
 const AssignmentCheck kAssign_map_cmp{
@@ -6219,6 +7079,7 @@ const TableValidator kTable_map_cmp{
   .inside = kInside_map_cmp,
 };
 
+
 const AssignmentCheck kAssign_map_del_map{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -6235,6 +7096,7 @@ const TableValidator kTable_map_del_map{
   .tooFewInside = "map_del_map requires 2 parameters inside parentheses",
   .inside = kInside_map_del_map,
 };
+
 
 const AssignmentCheck kAssign_map_diff_keys{
   .presence = AssignmentPresence::Required,
@@ -6255,6 +7117,7 @@ const TableValidator kTable_map_diff_keys{
   .inside = kInside_map_diff_keys,
 };
 
+
 const AssignmentCheck kAssign_map_edit{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -6271,6 +7134,10 @@ const TableValidator kTable_map_edit{
   .inside = kInside_map_edit,
 };
 
+const std::string_view kParamNames_map_edit_inside[] = {
+  std::string_view{"in_Map$"},
+};
+
 const Slot kInside_map_find_key[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter inside parentheses must be a valid string in map_find_key"}},
   {.index = 1, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Second parameter inside parentheses must be a valid string in map_find_key"}},
@@ -6281,6 +7148,7 @@ const TableValidator kTable_map_find_key{
   .tooFewInside = "map_find_key requires at least 3 parameters inside parentheses",
   .inside = kInside_map_find_key,
 };
+
 
 const Slot kInside_map_find_value[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter inside parentheses must be a valid string in map_find_value"}},
@@ -6293,6 +7161,7 @@ const TableValidator kTable_map_find_value{
   .inside = kInside_map_find_value,
 };
 
+
 const std::string_view kStrictTypes_map_from_dblist_input_0[] = {
   std::string_view{"dblist"},
 };
@@ -6300,7 +7169,6 @@ const StrictTypeSlot kStrictSlots_map_from_dblist_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_map_from_dblist_input_0,
-    .paramName = std::string_view{"input database list"},
   },
 };
 const StrictMode kStrict_map_from_dblist{
@@ -6327,6 +7195,13 @@ const TableValidator kTable_map_from_dblist{
   .inside = kInside_map_from_dblist,
 };
 
+const std::string_view kParamNames_map_from_dblist_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_DBLID"},
+  std::string_view{"in_KeyField"},
+  std::string_view{"in_ValField"},
+};
+
 const std::string_view kStrictTypes_map_from_dbrow_input_0[] = {
   std::string_view{"database"},
 };
@@ -6334,7 +7209,6 @@ const StrictTypeSlot kStrictSlots_map_from_dbrow_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_map_from_dbrow_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_map_from_dbrow{
@@ -6361,6 +7235,12 @@ const TableValidator kTable_map_from_dbrow{
   .inside = kInside_map_from_dbrow,
 };
 
+const std::string_view kParamNames_map_from_dbrow_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_DBID"},
+  std::string_view{"in_RowID"},
+};
+
 const AssignmentCheck kAssign_map_get{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -6377,6 +7257,11 @@ const TableValidator kTable_map_get{
   .assignment = &kAssign_map_get,
   .tooFewInside = "map_get requires 2 parameters inside parentheses",
   .inside = kInside_map_get,
+};
+
+const std::string_view kParamNames_map_get_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_Key$"},
 };
 
 const AssignmentCheck kAssign_map_get_first{
@@ -6397,6 +7282,12 @@ const TableValidator kTable_map_get_first{
   .inside = kInside_map_get_first,
 };
 
+const std::string_view kParamNames_map_get_first_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_KeyReplname"},
+  std::string_view{"in_ValueReplname"},
+};
+
 const AssignmentCheck kAssign_map_get_next{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -6413,6 +7304,12 @@ const TableValidator kTable_map_get_next{
   .assignment = &kAssign_map_get_next,
   .tooFewInside = "map_get_next requires 3 parameters inside parentheses",
   .inside = kInside_map_get_next,
+};
+
+const std::string_view kParamNames_map_get_next_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_KeyReplname"},
+  std::string_view{"in_ValueReplname"},
 };
 
 const AssignmentCheck kAssign_map_key_at{
@@ -6433,6 +7330,11 @@ const TableValidator kTable_map_key_at{
   .inside = kInside_map_key_at,
 };
 
+const std::string_view kParamNames_map_key_at_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_Index"},
+};
+
 const AssignmentCheck kAssign_map_read{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -6450,6 +7352,11 @@ const TableValidator kTable_map_read{
   .inside = kInside_map_read,
 };
 
+const std::string_view kParamNames_map_read_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_File$"},
+};
+
 const std::string_view kStrictTypes_map_save_input_0[] = {
   std::string_view{"string"},
 };
@@ -6463,17 +7370,14 @@ const StrictTypeSlot kStrictSlots_map_save_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_map_save_input_0,
-    .paramName = std::string_view{"map name"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_map_save_input_1,
-    .paramName = std::string_view{"file path"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_map_save_input_2,
-    .paramName = std::string_view{"optional variable"},
   },
 };
 const StrictMode kStrict_map_save{
@@ -6499,6 +7403,12 @@ const TableValidator kTable_map_save{
   .inside = kInside_map_save,
 };
 
+const std::string_view kParamNames_map_save_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_File$"},
+  std::string_view{"optional variable"},
+};
+
 const AssignmentCheck kAssign_map_set{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -6518,6 +7428,12 @@ const TableValidator kTable_map_set{
   .inside = kInside_map_set,
 };
 
+const std::string_view kParamNames_map_set_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_Key$"},
+  std::string_view{"in_Value$"},
+};
+
 const std::string_view kStrictTypes_map_size_input_0[] = {
   std::string_view{"string"},
 };
@@ -6525,7 +7441,6 @@ const StrictTypeSlot kStrictSlots_map_size_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_map_size_input_0,
-    .paramName = std::string_view{"map name"},
   },
 };
 const StrictMode kStrict_map_size{
@@ -6549,6 +7464,10 @@ const TableValidator kTable_map_size{
   .inside = kInside_map_size,
 };
 
+const std::string_view kParamNames_map_size_inside[] = {
+  std::string_view{"in_Map$"},
+};
+
 const std::string_view kStrictTypes_map_store_input_0[] = {
   std::string_view{"string"},
 };
@@ -6556,7 +7475,6 @@ const StrictTypeSlot kStrictSlots_map_store_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_map_store_input_0,
-    .paramName = std::string_view{"map name"},
   },
 };
 const StrictMode kStrict_map_store{
@@ -6580,6 +7498,10 @@ const TableValidator kTable_map_store{
   .inside = kInside_map_store,
 };
 
+const std::string_view kParamNames_map_store_inside[] = {
+  std::string_view{"in_Map$"},
+};
+
 const std::string_view kStrictTypes_map_to_dbrow_input_0[] = {
   std::string_view{"database"},
 };
@@ -6587,7 +7509,6 @@ const StrictTypeSlot kStrictSlots_map_to_dbrow_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_map_to_dbrow_input_0,
-    .paramName = std::string_view{"input database"},
   },
 };
 const StrictMode kStrict_map_to_dbrow{
@@ -6613,6 +7534,12 @@ const TableValidator kTable_map_to_dbrow{
   .inside = kInside_map_to_dbrow,
 };
 
+const std::string_view kParamNames_map_to_dbrow_inside[] = {
+  std::string_view{"in_Map$"},
+  std::string_view{"in_DBID"},
+  std::string_view{"in_RowID"},
+};
+
 const Slot kAfter_messagebox[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter must be a valid string in messagebox"}},
   {.index = 1, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Second parameter must be a valid string in messagebox"}},
@@ -6620,6 +7547,11 @@ const Slot kAfter_messagebox[] = {
 const TableValidator kTable_messagebox{
   .tooFewAfter = "messagebox requires 2 parameters",
   .after = kAfter_messagebox,
+};
+
+const std::string_view kParamNames_messagebox_after[] = {
+  std::string_view{"in_Message"},
+  std::string_view{"in_Header"},
 };
 
 const AssignmentCheck kAssign_milliseconds_since_1970{
@@ -6633,6 +7565,7 @@ const AssignmentCheck kAssign_milliseconds_since_1970{
 const TableValidator kTable_milliseconds_since_1970{
   .assignment = &kAssign_milliseconds_since_1970,
 };
+
 
 const AssignmentCheck kAssign_mm_to_dwg{
   .presence = AssignmentPresence::Optional,
@@ -6650,6 +7583,10 @@ const TableValidator kTable_mm_to_dwg{
   .inside = kInside_mm_to_dwg,
 };
 
+const std::string_view kParamNames_mm_to_dwg_inside[] = {
+  std::string_view{"in_MmValue"},
+};
+
 const Slot kAfter_modelopen[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Window name parameter must be a valid string in modelopen"}},
   {.index = 1, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Model parameter must be a valid string in modelopen"}},
@@ -6659,6 +7596,7 @@ const TableValidator kTable_modelopen{
   .tooManyAfter = "modelopen accepts at most 2 parameters",
   .after = kAfter_modelopen,
 };
+
 
 const AssignmentCheck kAssign_modelstore{
   .presence = AssignmentPresence::Optional,
@@ -6676,6 +7614,10 @@ const TableValidator kTable_modelstore{
   .assignment = &kAssign_modelstore,
   .tooFewInside = "modelstore requires at least 1 parameter",
   .inside = kInside_modelstore,
+};
+
+const std::string_view kParamNames_modelstore_inside[] = {
+  std::string_view{"in_Path$"},
 };
 
 const std::string_view kStrictTypes_new_djoint_input_0[] = {
@@ -6706,22 +7648,18 @@ const StrictTypeSlot kStrictSlots_new_djoint_input[] = {
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_djoint_input_0,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_djoint_input_1,
-    .paramName = std::string_view{"input direction vector 1"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_new_djoint_input_2,
-    .paramName = std::string_view{"input direction vector 2"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_new_djoint_input_3,
-    .paramName = std::string_view{"input direction vector 3"},
   },
 };
 const StrictMode kStrict_new_djoint{
@@ -6753,6 +7691,17 @@ const TableValidator kTable_new_djoint{
   .inside = kInside_new_djoint,
 };
 
+const std::string_view kParamNames_new_djoint_inside[] = {
+  std::string_view{"in_Library"},
+  std::string_view{"in_Code"},
+  std::string_view{"in_P"},
+  std::string_view{"in_X"},
+  std::string_view{"in_Y"},
+  std::string_view{"in_Z"},
+  std::string_view{"in_Type"},
+  std::string_view{"in_Mode"},
+};
+
 const AssignmentCheck kAssign_new_feature{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -6773,6 +7722,19 @@ const TableValidator kTable_new_feature{
   .insideTail = &kInsideTail_new_feature,
 };
 
+const std::string_view kParamNames_new_feature_inside[] = {
+  std::string_view{"TYPE"},
+  std::string_view{"0"},
+  std::string_view{"0"},
+};
+
+
+const std::string_view kParamNames_new_iterator_inside[] = {
+  std::string_view{"TYPE"},
+  std::string_view{"in_Obj"},
+  std::string_view{"TASK"},
+  std::string_view{"PARAM"},
+};
 
 const std::string_view kStrictTypes_new_macro_input_0[] = {
   std::string_view{"pvector"},
@@ -6806,22 +7768,18 @@ const StrictTypeSlot kStrictSlots_new_macro_input[] = {
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_macro_input_0,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_macro_input_1,
-    .paramName = std::string_view{"input direction vector 1"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_new_macro_input_2,
-    .paramName = std::string_view{"input direction vector 2"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_new_macro_input_3,
-    .paramName = std::string_view{"input direction vector 3"},
   },
 };
 const StrictMode kStrict_new_macro{
@@ -6848,6 +7806,19 @@ const TableValidator kTable_new_macro{
   .tooManyInside = "new_macro requires at most 10 parameters inside parentheses",
   .inside = kInside_new_macro,
   .insideTail = &kInsideTail_new_macro,
+};
+
+const std::string_view kParamNames_new_macro_inside[] = {
+  std::string_view{"in_Library"},
+  std::string_view{"in_Code"},
+  std::string_view{"in_P"},
+  std::string_view{"in_X"},
+  std::string_view{"in_Y"},
+  std::string_view{"in_Z"},
+  std::string_view{"in_Pres2d"},
+  std::string_view{"in_Pres3d"},
+  std::string_view{"in_Acc"},
+  std::string_view{"in_LeftRightCheck"},
 };
 
 const std::string_view kStrictTypes_new_ncaccessory_input_0[] = {
@@ -6902,42 +7873,34 @@ const StrictTypeSlot kStrictSlots_new_ncaccessory_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_0,
-    .paramName = std::string_view{"input type"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_1,
-    .paramName = std::string_view{"input Point vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_2,
-    .paramName = std::string_view{"input X vector"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_3,
-    .paramName = std::string_view{"input Y vector"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_4,
-    .paramName = std::string_view{"input Z vector"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_5,
-    .paramName = std::string_view{"input Pres2d"},
   },
   {
     .paramIndex = 6,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_6,
-    .paramName = std::string_view{"input Pres3d"},
   },
   {
     .paramIndex = 8,
     .allowedTypes = kStrictTypes_new_ncaccessory_input_7,
-    .paramName = std::string_view{"input Geom"},
   },
 };
 const StrictMode kStrict_new_ncaccessory{
@@ -6971,6 +7934,18 @@ const TableValidator kTable_new_ncaccessory{
   .insideTail = &kInsideTail_new_ncaccessory,
 };
 
+const std::string_view kParamNames_new_ncaccessory_inside[] = {
+  std::string_view{"inType"},
+  std::string_view{"inP"},
+  std::string_view{"inX"},
+  std::string_view{"inY"},
+  std::string_view{"inZ"},
+  std::string_view{"inPres2d"},
+  std::string_view{"inPres3d"},
+  std::string_view{"inParams"},
+  std::string_view{"inGeom"},
+};
+
 const std::string_view kStrictTypes_new_piece_input_0[] = {
   std::string_view{"pvector"},
 };
@@ -6996,27 +7971,22 @@ const StrictTypeSlot kStrictSlots_new_piece_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_new_piece_input_0,
-    .paramName = std::string_view{"input START position"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_new_piece_input_1,
-    .paramName = std::string_view{"point index 1-9"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_piece_input_2,
-    .paramName = std::string_view{"input END position"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_piece_input_3,
-    .paramName = std::string_view{"point index 1-9"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_new_piece_input_4,
-    .paramName = std::string_view{"input direction vector"},
   },
 };
 const StrictMode kStrict_new_piece{
@@ -7045,6 +8015,17 @@ const TableValidator kTable_new_piece{
   .inside = kInside_new_piece,
 };
 
+const std::string_view kParamNames_new_piece_inside[] = {
+  std::string_view{"in_StartP"},
+  std::string_view{"in_IP1"},
+  std::string_view{"in_EndP"},
+  std::string_view{"in_IP2"},
+  std::string_view{"in_PceYDir"},
+  std::string_view{"in_Set"},
+  std::string_view{"in_Library"},
+  std::string_view{"in_Code"},
+};
+
 const std::string_view kStrictTypes_new_piece2_input_0[] = {
   std::string_view{"pvector"},
 };
@@ -7058,17 +8039,14 @@ const StrictTypeSlot kStrictSlots_new_piece2_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_new_piece2_input_0,
-    .paramName = std::string_view{"input position vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_new_piece2_input_1,
-    .paramName = std::string_view{"input position vector 2"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_piece2_input_2,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_new_piece2{
@@ -7095,6 +8073,12 @@ const TableValidator kTable_new_piece2{
   .inside = kInside_new_piece2,
 };
 
+const std::string_view kParamNames_new_piece2_inside[] = {
+  std::string_view{"in_StartP1"},
+  std::string_view{"in_EndP2"},
+  std::string_view{"in_Pce"},
+};
+
 const std::string_view kStrictTypes_new_sheet_input_0[] = {
   std::string_view{"pvector"},
 };
@@ -7111,22 +8095,18 @@ const StrictTypeSlot kStrictSlots_new_sheet_input[] = {
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_sheet_input_0,
-    .paramName = std::string_view{"input position vector 1"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_sheet_input_1,
-    .paramName = std::string_view{"input position vector 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_new_sheet_input_2,
-    .paramName = std::string_view{"input position vector 3"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_new_sheet_input_3,
-    .paramName = std::string_view{"input position vector 4"},
   },
 };
 const StrictMode kStrict_new_sheet{
@@ -7154,6 +8134,15 @@ const TableValidator kTable_new_sheet{
   .insideTail = &kInsideTail_new_sheet,
 };
 
+const std::string_view kParamNames_new_sheet_inside[] = {
+  std::string_view{"in_Library$"},
+  std::string_view{"in_Code$"},
+  std::string_view{"input position vector 1"},
+  std::string_view{"input position vector 2"},
+  std::string_view{"input position vector 3"},
+  std::string_view{"input position vector 4"},
+};
+
 const std::string_view kStrictTypes_new_vxgeom_after_0[] = {
   std::string_view{"string"},
 };
@@ -7170,22 +8159,18 @@ const StrictTypeSlot kStrictSlots_new_vxgeom_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_new_vxgeom_after_0,
-    .paramName = std::string_view{"input vxgeom shape string"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_new_vxgeom_after_1,
-    .paramName = std::string_view{"point parameter 1"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_new_vxgeom_after_2,
-    .paramName = std::string_view{"point parameter 2"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_new_vxgeom_after_3,
-    .paramName = std::string_view{"point parameter 3"},
   },
 };
 const StrictMode kStrict_new_vxgeom{
@@ -7209,6 +8194,17 @@ const TableValidator kTable_new_vxgeom{
   .after = kAfter_new_vxgeom,
 };
 
+const std::string_view kParamNames_new_vxgeom_inside[] = {
+  std::string_view{"out_VxGeom"},
+};
+
+const std::string_view kParamNames_new_vxgeom_after[] = {
+  std::string_view{"input vxgeom shape string"},
+  std::string_view{"in_Shape"},
+  std::string_view{"in_P1"},
+  std::string_view{"in_P2"},
+};
+
 const AssignmentCheck kAssign_next_item{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -7226,6 +8222,10 @@ const TableValidator kTable_next_item{
   .inside = kInside_next_item,
 };
 
+const std::string_view kParamNames_next_item_inside[] = {
+  std::string_view{"in_Iterator"},
+};
+
 const Slot kInside_note[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Row parameter must be a valid variable in note"}},
 };
@@ -7240,12 +8240,24 @@ const TableValidator kTable_note{
   .after = kAfter_note,
 };
 
+const std::string_view kParamNames_note_inside[] = {
+  std::string_view{"in_Row"},
+};
+
+const std::string_view kParamNames_note_after[] = {
+  std::string_view{"in_Message"},
+};
+
 const Slot kInside_notewinclose[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Window index parameter must be a valid variable in notewinclose"}},
 };
 const TableValidator kTable_notewinclose{
   .tooFewInside = "notewinclose requires 1 parameter inside parentheses",
   .inside = kInside_notewinclose,
+};
+
+const std::string_view kParamNames_notewinclose_inside[] = {
+  std::string_view{"in_Index"},
 };
 
 const Slot kInside_notewinopen[] = {
@@ -7263,6 +8275,16 @@ const TableValidator kTable_notewinopen{
   .after = kAfter_notewinopen,
 };
 
+const std::string_view kParamNames_notewinopen_inside[] = {
+  std::string_view{"in_Index"},
+};
+
+const std::string_view kParamNames_notewinopen_after[] = {
+  std::string_view{"in_Header"},
+  std::string_view{"in_Rows"},
+  std::string_view{"in_Cols"},
+};
+
 const AssignmentCheck kAssign_numeric_string{
   .presence = AssignmentPresence::Optional,
   .hasKind = true,
@@ -7277,6 +8299,10 @@ const TableValidator kTable_numeric_string{
   .assignment = &kAssign_numeric_string,
   .tooFewInside = "numeric_string requires 1 parameter inside parentheses",
   .inside = kInside_numeric_string,
+};
+
+const std::string_view kParamNames_numeric_string_inside[] = {
+  std::string_view{"in_Str$"},
 };
 
 const std::string_view kStrictTypes_offset_vxgeom_after_0[] = {
@@ -7299,22 +8325,18 @@ const StrictTypeSlot kStrictSlots_offset_vxgeom_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_offset_vxgeom_after_0,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_offset_vxgeom_after_1,
-    .paramName = std::string_view{"plane point"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_offset_vxgeom_after_2,
-    .paramName = std::string_view{"plane normal"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_offset_vxgeom_after_3,
-    .paramName = std::string_view{"offset"},
   },
 };
 const StrictMode kStrict_offset_vxgeom{
@@ -7338,6 +8360,17 @@ const TableValidator kTable_offset_vxgeom{
   .after = kAfter_offset_vxgeom,
 };
 
+const std::string_view kParamNames_offset_vxgeom_inside[] = {
+  std::string_view{"out_Geom"},
+};
+
+const std::string_view kParamNames_offset_vxgeom_after[] = {
+  std::string_view{"in_Geom"},
+  std::string_view{"in_PlaneP"},
+  std::string_view{"in_PlaneN"},
+  std::string_view{"in_Offset"},
+};
+
 const Slot kInside_open[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Parameter inside parentheses must be a valid variable in open"}},
 };
@@ -7351,6 +8384,14 @@ const TableValidator kTable_open{
   .after = kAfter_open,
 };
 
+const std::string_view kParamNames_open_inside[] = {
+  std::string_view{"in_FileNo"},
+};
+
+const std::string_view kParamNames_open_after[] = {
+  std::string_view{"in_Path$"},
+};
+
 const std::string_view kStrictTypes_pnt_inside_poly_input_0[] = {
   std::string_view{"polyline"},
 };
@@ -7358,7 +8399,6 @@ const StrictTypeSlot kStrictSlots_pnt_inside_poly_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_pnt_inside_poly_input_0,
-    .paramName = std::string_view{"input polyline"},
   },
 };
 const StrictMode kStrict_pnt_inside_poly{
@@ -7382,6 +8422,11 @@ const TableValidator kTable_pnt_inside_poly{
   .assignment = &kAssign_pnt_inside_poly,
   .tooFewInside = "pnt_inside_poly requires 2 parameters inside parentheses",
   .inside = kInside_pnt_inside_poly,
+};
+
+const std::string_view kParamNames_pnt_inside_poly_inside[] = {
+  std::string_view{"inPoly"},
+  std::string_view{"inP"},
 };
 
 const std::string_view kStrictTypes_pnt_to_plane_input_0[] = {
@@ -7410,27 +8455,31 @@ const StrictTypeSlot kStrictSlots_pnt_to_plane_input[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_pnt_to_plane_input_0,
-    .paramName = std::string_view{"input pvector 1"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_pnt_to_plane_input_1,
-    .paramName = std::string_view{"input pvector 2"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_pnt_to_plane_input_2,
-    .paramName = std::string_view{"input direction vector 1"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_pnt_to_plane_input_3,
-    .paramName = std::string_view{"input direction vector 2"},
   },
 };
 const StrictMode kStrict_pnt_to_plane{
   .enabled = true,
   .inputTypes = kStrictSlots_pnt_to_plane_input,
+};
+
+const std::string_view kParamNames_pnt_to_plane_inside[] = {
+  std::string_view{"outP"},
+  std::string_view{"inP"},
+  std::string_view{"inPlaneP"},
+  std::string_view{"inPlaneN"},
+  std::string_view{"in_Dir"},
 };
 
 const std::string_view kStrictTypes_point_to_piece_after_0[] = {
@@ -7444,12 +8493,10 @@ const StrictTypeSlot kStrictSlots_point_to_piece_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_point_to_piece_after_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_point_to_piece_after_1,
-    .paramName = std::string_view{"input position vector"},
   },
 };
 const StrictMode kStrict_point_to_piece{
@@ -7471,6 +8518,15 @@ const TableValidator kTable_point_to_piece{
   .after = kAfter_point_to_piece,
 };
 
+const std::string_view kParamNames_point_to_piece_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_point_to_piece_after[] = {
+  std::string_view{"in_Piece"},
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_point_to_vxgeom_after_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -7486,12 +8542,10 @@ const StrictTypeSlot kStrictSlots_point_to_vxgeom_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_point_to_vxgeom_after_0,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_point_to_vxgeom_after_1,
-    .paramName = std::string_view{"input vector"},
   },
 };
 const StrictMode kStrict_point_to_vxgeom{
@@ -7509,6 +8563,15 @@ const TableValidator kTable_point_to_vxgeom{
   .after = kAfter_point_to_vxgeom,
 };
 
+const std::string_view kParamNames_point_to_vxgeom_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_point_to_vxgeom_after[] = {
+  std::string_view{"in_Geom"},
+  std::string_view{"in_Pnt2"},
+};
+
 const std::string_view kStrictTypes_points_to_poly_after_0[] = {
   std::string_view{"pvector"},
 };
@@ -7516,7 +8579,6 @@ const StrictTypeSlot kStrictSlots_points_to_poly_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_points_to_poly_after_0,
-    .paramName = std::string_view{"input position vector"},
   },
 };
 const StrictMode kStrict_points_to_poly{
@@ -7537,6 +8599,16 @@ const TableValidator kTable_points_to_poly{
   .tooFewAfter = "points_to_poly requires 3 parameters after parentheses",
   .inside = kInside_points_to_poly,
   .after = kAfter_points_to_poly,
+};
+
+const std::string_view kParamNames_points_to_poly_inside[] = {
+  std::string_view{"out_Poly"},
+};
+
+const std::string_view kParamNames_points_to_poly_after[] = {
+  std::string_view{"in_P1"},
+  std::string_view{"in_NumOfPnts"},
+  std::string_view{"in_Mode"},
 };
 
 const std::string_view kStrictTypes_proj_to_piece_input_0[] = {
@@ -7564,27 +8636,22 @@ const StrictTypeSlot kStrictSlots_proj_to_piece_input[] = {
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_proj_to_piece_input_0,
-    .paramName = std::string_view{"point-vector to go from"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_proj_to_piece_input_1,
-    .paramName = std::string_view{"direction vector to project along"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_proj_to_piece_input_2,
-    .paramName = std::string_view{"profile to project onto"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_proj_to_piece_input_3,
-    .paramName = std::string_view{"offset"},
   },
   {
     .paramIndex = 6,
     .allowedTypes = kStrictTypes_proj_to_piece_input_4,
-    .paramName = std::string_view{"mode"},
   },
 };
 const StrictMode kStrict_proj_to_piece{
@@ -7614,6 +8681,16 @@ const TableValidator kTable_proj_to_piece{
   .inside = kInside_proj_to_piece,
 };
 
+const std::string_view kParamNames_proj_to_piece_inside[] = {
+  std::string_view{"out_PP"},
+  std::string_view{"out_PN"},
+  std::string_view{"in_P"},
+  std::string_view{"in_Dir"},
+  std::string_view{"in_Piece"},
+  std::string_view{"in_Offset"},
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_proj_vxgeom_after_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -7633,27 +8710,22 @@ const StrictTypeSlot kStrictSlots_proj_vxgeom_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_proj_vxgeom_after_0,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_proj_vxgeom_after_1,
-    .paramName = std::string_view{"plane coefficient a"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_proj_vxgeom_after_2,
-    .paramName = std::string_view{"plane coefficient b"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_proj_vxgeom_after_3,
-    .paramName = std::string_view{"plane coefficient c"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_proj_vxgeom_after_4,
-    .paramName = std::string_view{"plane coefficient d"},
   },
 };
 const StrictMode kStrict_proj_vxgeom{
@@ -7676,6 +8748,18 @@ const TableValidator kTable_proj_vxgeom{
   .tooFewAfter = "proj_vxgeom requires 5 parameters after parentheses",
   .inside = kInside_proj_vxgeom,
   .after = kAfter_proj_vxgeom,
+};
+
+const std::string_view kParamNames_proj_vxgeom_inside[] = {
+  std::string_view{"outgeom"},
+};
+
+const std::string_view kParamNames_proj_vxgeom_after[] = {
+  std::string_view{"ingeom"},
+  std::string_view{"a"},
+  std::string_view{"b"},
+  std::string_view{"c"},
+  std::string_view{"d"},
 };
 
 const std::string_view kStrictTypes_proj_vxgeom_dir_after_0[] = {
@@ -7702,22 +8786,18 @@ const StrictTypeSlot kStrictSlots_proj_vxgeom_dir_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_proj_vxgeom_dir_after_0,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_proj_vxgeom_dir_after_1,
-    .paramName = std::string_view{"plane point"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_proj_vxgeom_dir_after_2,
-    .paramName = std::string_view{"plane normal"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_proj_vxgeom_dir_after_3,
-    .paramName = std::string_view{"projection direction"},
   },
 };
 const StrictMode kStrict_proj_vxgeom_dir{
@@ -7741,6 +8821,17 @@ const TableValidator kTable_proj_vxgeom_dir{
   .after = kAfter_proj_vxgeom_dir,
 };
 
+const std::string_view kParamNames_proj_vxgeom_dir_inside[] = {
+  std::string_view{"out_Geom"},
+};
+
+const std::string_view kParamNames_proj_vxgeom_dir_after[] = {
+  std::string_view{"in_Geom"},
+  std::string_view{"in_PlaneP"},
+  std::string_view{"in_PlaneN"},
+  std::string_view{"in_Dir"},
+};
+
 const std::string_view kStrictTypes_randomnumber_input_0[] = {
   std::string_view{"value"},
 };
@@ -7751,12 +8842,10 @@ const StrictTypeSlot kStrictSlots_randomnumber_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_randomnumber_input_0,
-    .paramName = std::string_view{"lowest value"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_randomnumber_input_1,
-    .paramName = std::string_view{"highest value"},
   },
 };
 const StrictMode kStrict_randomnumber{
@@ -7782,6 +8871,11 @@ const TableValidator kTable_randomnumber{
   .inside = kInside_randomnumber,
 };
 
+const std::string_view kParamNames_randomnumber_inside[] = {
+  std::string_view{"lowest value"},
+  std::string_view{"highest value"},
+};
+
 const AssignmentCheck kAssign_read{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -7797,6 +8891,10 @@ const TableValidator kTable_read{
   .assignment = &kAssign_read,
   .tooFewInside = "read requires 1 parameter inside parentheses",
   .inside = kInside_read,
+};
+
+const std::string_view kParamNames_read_inside[] = {
+  std::string_view{"in_FileNo"},
 };
 
 const AssignmentCheck kAssign_replace{
@@ -7818,6 +8916,12 @@ const TableValidator kTable_replace{
   .inside = kInside_replace,
 };
 
+const std::string_view kParamNames_replace_inside[] = {
+  std::string_view{"in_string"},
+  std::string_view{"in_Seek"},
+  std::string_view{"in_Repl"},
+};
+
 const AssignmentCheck kAssign_run_open{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -7833,6 +8937,10 @@ const TableValidator kTable_run_open{
   .assignment = &kAssign_run_open,
   .tooFewInside = "run_open requires 1 parameter inside parentheses",
   .inside = kInside_run_open,
+};
+
+const std::string_view kParamNames_run_open_inside[] = {
+  std::string_view{"in_pathFile$"},
 };
 
 const std::string_view kStrictTypes_section_to_poly_after_0[] = {
@@ -7856,22 +8964,18 @@ const StrictTypeSlot kStrictSlots_section_to_poly_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_section_to_poly_after_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_section_to_poly_after_1,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_section_to_poly_after_2,
-    .paramName = std::string_view{"input direction vector"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_section_to_poly_after_3,
-    .paramName = std::string_view{"input optional position vector"},
   },
 };
 const StrictMode kStrict_section_to_poly{
@@ -7892,6 +8996,18 @@ const TableValidator kTable_section_to_poly{
   .after = kAfter_section_to_poly,
 };
 
+const std::string_view kParamNames_section_to_poly_inside[] = {
+  std::string_view{"out_Poly"},
+};
+
+const std::string_view kParamNames_section_to_poly_after[] = {
+  std::string_view{"in_Pce"},
+  std::string_view{"in_P"},
+  std::string_view{"in_Dir"},
+  std::string_view{"in_Mode"},
+  std::string_view{"input optional position vector"},
+};
+
 const Slot kAfter_set[] = {
   {.index = 0, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::AnyVariable, .required = true, .invalid = std::string_view{"First parameter must be a valid variable or string in set"}},
   {.index = 1, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::AnyVariable, .required = true, .invalid = std::string_view{"Second parameter must be a valid variable or string in set"}},
@@ -7899,6 +9015,11 @@ const Slot kAfter_set[] = {
 const TableValidator kTable_set{
   .tooFewAfter = "set requires 2 parameters",
   .after = kAfter_set,
+};
+
+const std::string_view kParamNames_set_after[] = {
+  std::string_view{"in_paramname"},
+  std::string_view{"in_value"},
 };
 
 const std::string_view kStrictTypes_set_base_label_input_0[] = {
@@ -7913,7 +9034,6 @@ const StrictTypeSlot kStrictSlots_set_base_label_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_base_label_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_set_base_label{
@@ -7934,6 +9054,14 @@ const TableValidator kTable_set_base_label{
   .after = kAfter_set_base_label,
 };
 
+const std::string_view kParamNames_set_base_label_inside[] = {
+  std::string_view{"inObj"},
+};
+
+const std::string_view kParamNames_set_base_label_after[] = {
+  std::string_view{"inPrefixString"},
+};
+
 const std::string_view kStrictTypes_set_djmember_input_0[] = {
   std::string_view{"joint"},
 };
@@ -7941,7 +9069,6 @@ const StrictTypeSlot kStrictSlots_set_djmember_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_djmember_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const std::string_view kStrictTypes_set_djmember_after_0[] = {
@@ -7960,7 +9087,6 @@ const StrictTypeSlot kStrictSlots_set_djmember_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_djmember_after_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_set_djmember{
@@ -7985,6 +9111,15 @@ const TableValidator kTable_set_djmember{
   .after = kAfter_set_djmember,
 };
 
+const std::string_view kParamNames_set_djmember_inside[] = {
+  std::string_view{"in_Joint"},
+};
+
+const std::string_view kParamNames_set_djmember_after[] = {
+  std::string_view{"in_Object"},
+  std::string_view{"ROLE"},
+};
+
 const std::string_view kStrictTypes_set_djparam_input_0[] = {
   std::string_view{"joint"},
 };
@@ -7992,7 +9127,6 @@ const StrictTypeSlot kStrictSlots_set_djparam_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_djparam_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const StrictMode kStrict_set_djparam{
@@ -8022,6 +9156,15 @@ const TableValidator kTable_set_djparam{
   .after = kAfter_set_djparam,
 };
 
+const std::string_view kParamNames_set_djparam_inside[] = {
+  std::string_view{"in_Joint"},
+};
+
+const std::string_view kParamNames_set_djparam_after[] = {
+  std::string_view{"in_Param"},
+  std::string_view{"in_Value"},
+};
+
 const std::string_view kStrictTypes_set_edge_shape_input_0[] = {
   std::string_view{"edge"},
 };
@@ -8035,17 +9178,14 @@ const StrictTypeSlot kStrictSlots_set_edge_shape_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_edge_shape_input_0,
-    .paramName = std::string_view{"input edge"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_edge_shape_input_1,
-    .paramName = std::string_view{"input vxgeom"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_set_edge_shape_input_2,
-    .paramName = std::string_view{"angle"},
   },
 };
 const StrictMode kStrict_set_edge_shape{
@@ -8073,6 +9213,13 @@ const TableValidator kTable_set_edge_shape{
   .inside = kInside_set_edge_shape,
 };
 
+const std::string_view kParamNames_set_edge_shape_inside[] = {
+  std::string_view{"in_Edge"},
+  std::string_view{"in_Geom"},
+  std::string_view{"in_Mode"},
+  std::string_view{"in_Ang"},
+};
+
 const std::string_view kStrictTypes_set_joint_param_input_0[] = {
   std::string_view{"joint"},
   std::string_view{"array"},
@@ -8081,7 +9228,6 @@ const StrictTypeSlot kStrictSlots_set_joint_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_joint_param_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const StrictMode kStrict_set_joint_param{
@@ -8111,6 +9257,15 @@ const TableValidator kTable_set_joint_param{
   .after = kAfter_set_joint_param,
 };
 
+const std::string_view kParamNames_set_joint_param_inside[] = {
+  std::string_view{"Joint"},
+};
+
+const std::string_view kParamNames_set_joint_param_after[] = {
+  std::string_view{"PARAM"},
+  std::string_view{"VALUE"},
+};
+
 const std::string_view kStrictTypes_set_joint_punch_input_0[] = {
   std::string_view{"joint"},
   std::string_view{"array"},
@@ -8119,7 +9274,6 @@ const StrictTypeSlot kStrictSlots_set_joint_punch_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_joint_punch_input_0,
-    .paramName = std::string_view{"input joint"},
   },
 };
 const StrictMode kStrict_set_joint_punch{
@@ -8142,6 +9296,16 @@ const TableValidator kTable_set_joint_punch{
   .after = kAfter_set_joint_punch,
 };
 
+const std::string_view kParamNames_set_joint_punch_inside[] = {
+  std::string_view{"in_Joint"},
+};
+
+const std::string_view kParamNames_set_joint_punch_after[] = {
+  std::string_view{"in_Dx"},
+  std::string_view{"in_Dy"},
+  std::string_view{"in_SearchZ"},
+};
+
 const std::string_view kStrictTypes_set_macro_form_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -8150,7 +9314,6 @@ const StrictTypeSlot kStrictSlots_set_macro_form_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_macro_form_input_0,
-    .paramName = std::string_view{"input macro"},
   },
 };
 const StrictMode kStrict_set_macro_form{
@@ -8171,6 +9334,14 @@ const TableValidator kTable_set_macro_form{
   .after = kAfter_set_macro_form,
 };
 
+const std::string_view kParamNames_set_macro_form_inside[] = {
+  std::string_view{"in_Mac"},
+};
+
+const std::string_view kParamNames_set_macro_form_after[] = {
+  std::string_view{"in_FormName"},
+};
+
 const std::string_view kStrictTypes_set_macro_param_input_0[] = {
   std::string_view{"macro"},
 };
@@ -8178,7 +9349,6 @@ const StrictTypeSlot kStrictSlots_set_macro_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_macro_param_input_0,
-    .paramName = std::string_view{"input macro"},
   },
 };
 const StrictMode kStrict_set_macro_param{
@@ -8198,6 +9368,15 @@ const TableValidator kTable_set_macro_param{
   .tooFewAfter = "set_macro_param requires at least 2 parameters after parentheses",
   .inside = kInside_set_macro_param,
   .after = kAfter_set_macro_param,
+};
+
+const std::string_view kParamNames_set_macro_param_inside[] = {
+  std::string_view{"in_Mac"},
+};
+
+const std::string_view kParamNames_set_macro_param_after[] = {
+  std::string_view{"in_Param"},
+  std::string_view{"in_Value"},
 };
 
 const CleanupSlot kCleanupSlots_set_obj_param[] = {
@@ -8223,6 +9402,15 @@ const TableValidator kTable_set_obj_param{
   .tooFewAfter = "set_obj_param requires at least 2 parameters after parentheses",
   .inside = kInside_set_obj_param,
   .after = kAfter_set_obj_param,
+};
+
+const std::string_view kParamNames_set_obj_param_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_set_obj_param_after[] = {
+  std::string_view{"in_Param"},
+  std::string_view{"in_Value"},
 };
 
 const std::string_view kStrictTypes_set_origin_pos_input_0[] = {
@@ -8265,27 +9453,22 @@ const StrictTypeSlot kStrictSlots_set_origin_pos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_origin_pos_input_0,
-    .paramName = std::string_view{"input object"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_origin_pos_input_1,
-    .paramName = std::string_view{"input position vector 1"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_set_origin_pos_input_2,
-    .paramName = std::string_view{"input direction vector 1"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_set_origin_pos_input_3,
-    .paramName = std::string_view{"input direction vector 2"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_set_origin_pos_input_4,
-    .paramName = std::string_view{"input direction vector 3"},
   },
 };
 const StrictMode kStrict_set_origin_pos{
@@ -8309,6 +9492,21 @@ const TableValidator kTable_set_origin_pos{
   .after = kAfter_set_origin_pos,
 };
 
+const std::string_view kParamNames_set_origin_pos_inside[] = {
+  std::string_view{"in_Obj"},
+  std::string_view{"input position vector 1"},
+  std::string_view{"input direction vector 1"},
+  std::string_view{"input direction vector 2"},
+  std::string_view{"input direction vector 3"},
+};
+
+const std::string_view kParamNames_set_origin_pos_after[] = {
+  std::string_view{"in_P"},
+  std::string_view{"in_X"},
+  std::string_view{"in_Y"},
+  std::string_view{"in_Z"},
+};
+
 const std::string_view kStrictTypes_set_piece_inst_input_0[] = {
   std::string_view{"profile"},
 };
@@ -8316,7 +9514,6 @@ const StrictTypeSlot kStrictSlots_set_piece_inst_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_piece_inst_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_set_piece_inst{
@@ -8336,6 +9533,15 @@ const TableValidator kTable_set_piece_inst{
   .tooFewAfter = "set_piece_inst requires 2 parameters after parentheses",
   .inside = kInside_set_piece_inst,
   .after = kAfter_set_piece_inst,
+};
+
+const std::string_view kParamNames_set_piece_inst_inside[] = {
+  std::string_view{"in_Pce"},
+};
+
+const std::string_view kParamNames_set_piece_inst_after[] = {
+  std::string_view{"PROP"},
+  std::string_view{"in_Value$"},
 };
 
 const std::string_view kStrictTypes_set_piece_pos_input_0[] = {
@@ -8359,22 +9565,18 @@ const StrictTypeSlot kStrictSlots_set_piece_pos_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_piece_pos_input_0,
-    .paramName = std::string_view{"input profile"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_piece_pos_input_1,
-    .paramName = std::string_view{"input start position"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_set_piece_pos_input_2,
-    .paramName = std::string_view{"input end position"},
   },
   {
     .paramIndex = 5,
     .allowedTypes = kStrictTypes_set_piece_pos_input_3,
-    .paramName = std::string_view{"input direction vector"},
   },
 };
 const StrictMode kStrict_set_piece_pos{
@@ -8403,6 +9605,15 @@ const TableValidator kTable_set_piece_pos{
   .inside = kInside_set_piece_pos,
 };
 
+const std::string_view kParamNames_set_piece_pos_inside[] = {
+  std::string_view{"in_Piece"},
+  std::string_view{"in_StartP"},
+  std::string_view{"in_Ip1"},
+  std::string_view{"in_EndP"},
+  std::string_view{"in_Ip2"},
+  std::string_view{"in_PDir"},
+};
+
 const std::string_view kStrictTypes_set_piece_sect_input_0[] = {
   std::string_view{"profile"},
 };
@@ -8410,7 +9621,6 @@ const StrictTypeSlot kStrictSlots_set_piece_sect_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_piece_sect_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_set_piece_sect{
@@ -8431,6 +9641,15 @@ const TableValidator kTable_set_piece_sect{
   .insideTail = &kInsideTail_set_piece_sect,
 };
 
+const std::string_view kParamNames_set_piece_sect_inside[] = {
+  std::string_view{"inPce"},
+  std::string_view{"inLib"},
+  std::string_view{"inCode"},
+  std::string_view{"inWdt"},
+  std::string_view{"inHgt"},
+  std::string_view{"inMat"},
+};
+
 const std::string_view kStrictTypes_set_piece_set_input_0[] = {
   std::string_view{"profile"},
 };
@@ -8438,7 +9657,6 @@ const StrictTypeSlot kStrictSlots_set_piece_set_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_piece_set_input_0,
-    .paramName = std::string_view{"input profile"},
   },
 };
 const StrictMode kStrict_set_piece_set{
@@ -8460,6 +9678,15 @@ const TableValidator kTable_set_piece_set{
   .after = kAfter_set_piece_set,
 };
 
+const std::string_view kParamNames_set_piece_set_inside[] = {
+  std::string_view{"inObj"},
+};
+
+const std::string_view kParamNames_set_piece_set_after[] = {
+  std::string_view{"inSetName"},
+  std::string_view{"inMode"},
+};
+
 const std::string_view kStrictTypes_set_pnt_param_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -8476,7 +9703,6 @@ const StrictTypeSlot kStrictSlots_set_pnt_param_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_pnt_param_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const std::string_view kStrictTypes_set_pnt_param_after_0[] = {
@@ -8491,7 +9717,6 @@ const StrictTypeSlot kStrictSlots_set_pnt_param_after[] = {
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_pnt_param_after_0,
-    .paramName = std::string_view{"input point/vector"},
   },
 };
 const StrictMode kStrict_set_pnt_param{
@@ -8515,6 +9740,16 @@ const TableValidator kTable_set_pnt_param{
   .after = kAfter_set_pnt_param,
 };
 
+const std::string_view kParamNames_set_pnt_param_inside[] = {
+  std::string_view{"inObj"},
+};
+
+const std::string_view kParamNames_set_pnt_param_after[] = {
+  std::string_view{"inPName"},
+  std::string_view{"inPoint"},
+  std::string_view{"inMode"},
+};
+
 const std::string_view kStrictTypes_set_poly_pleq_input_0[] = {
   std::string_view{"polyline"},
   std::string_view{"array"},
@@ -8533,17 +9768,14 @@ const StrictTypeSlot kStrictSlots_set_poly_pleq_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_poly_pleq_input_0,
-    .paramName = std::string_view{"input polygon"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_poly_pleq_input_1,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_set_poly_pleq_input_2,
-    .paramName = std::string_view{"input direction vector"},
   },
 };
 const StrictMode kStrict_set_poly_pleq{
@@ -8561,6 +9793,17 @@ const TableValidator kTable_set_poly_pleq{
   .after = kAfter_set_poly_pleq,
 };
 
+const std::string_view kParamNames_set_poly_pleq_inside[] = {
+  std::string_view{"in_Poly"},
+  std::string_view{"input position vector"},
+  std::string_view{"input direction vector"},
+};
+
+const std::string_view kParamNames_set_poly_pleq_after[] = {
+  std::string_view{"in_PlaneP"},
+  std::string_view{"in_PlaneN"},
+};
+
 const std::string_view kStrictTypes_set_regenerable_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"sheet"},
@@ -8569,7 +9812,6 @@ const StrictTypeSlot kStrictSlots_set_regenerable_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_regenerable_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const std::string_view kStrictTypes_set_regenerable_after_0[] = {
@@ -8579,7 +9821,6 @@ const StrictTypeSlot kStrictSlots_set_regenerable_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_regenerable_after_0,
-    .paramName = std::string_view{"regenerable value"},
   },
 };
 const StrictMode kStrict_set_regenerable{
@@ -8601,6 +9842,14 @@ const TableValidator kTable_set_regenerable{
   .after = kAfter_set_regenerable,
 };
 
+const std::string_view kParamNames_set_regenerable_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_set_regenerable_after[] = {
+  std::string_view{"in_Mode"},
+};
+
 const std::string_view kStrictTypes_set_same_tlink_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"sheet"},
@@ -8613,7 +9862,6 @@ const StrictTypeSlot kStrictSlots_set_same_tlink_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_same_tlink_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const std::string_view kStrictTypes_set_same_tlink_after_0[] = {
@@ -8628,7 +9876,6 @@ const StrictTypeSlot kStrictSlots_set_same_tlink_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_same_tlink_after_0,
-    .paramName = std::string_view{"reference object"},
   },
 };
 const StrictMode kStrict_set_same_tlink{
@@ -8650,6 +9897,14 @@ const TableValidator kTable_set_same_tlink{
   .after = kAfter_set_same_tlink,
 };
 
+const std::string_view kParamNames_set_same_tlink_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_set_same_tlink_after[] = {
+  std::string_view{"in_RefObj"},
+};
+
 const std::string_view kStrictTypes_set_same_visib_input_0[] = {
   std::string_view{"profile"},
   std::string_view{"sheet"},
@@ -8662,7 +9917,6 @@ const StrictTypeSlot kStrictSlots_set_same_visib_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_same_visib_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const std::string_view kStrictTypes_set_same_visib_after_0[] = {
@@ -8677,7 +9931,6 @@ const StrictTypeSlot kStrictSlots_set_same_visib_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_same_visib_after_0,
-    .paramName = std::string_view{"reference object"},
   },
 };
 const StrictMode kStrict_set_same_visib{
@@ -8699,6 +9952,14 @@ const TableValidator kTable_set_same_visib{
   .after = kAfter_set_same_visib,
 };
 
+const std::string_view kParamNames_set_same_visib_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_set_same_visib_after[] = {
+  std::string_view{"in_RefObj"},
+};
+
 const std::string_view kStrictTypes_set_sheet_shape_input_0[] = {
   std::string_view{"sheet"},
 };
@@ -8715,22 +9976,18 @@ const StrictTypeSlot kStrictSlots_set_sheet_shape_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_sheet_shape_input_0,
-    .paramName = std::string_view{"input sheet"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_set_sheet_shape_input_1,
-    .paramName = std::string_view{"input position vector"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_set_sheet_shape_input_2,
-    .paramName = std::string_view{"input vector 2"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_set_sheet_shape_input_3,
-    .paramName = std::string_view{"input vector 3"},
   },
 };
 const StrictMode kStrict_set_sheet_shape{
@@ -8749,6 +10006,19 @@ const TableValidator kTable_set_sheet_shape{
   .afterTail = &kAfterTail_set_sheet_shape,
 };
 
+const std::string_view kParamNames_set_sheet_shape_inside[] = {
+  std::string_view{"inObj"},
+  std::string_view{"input position vector"},
+  std::string_view{"input vector 2"},
+  std::string_view{"input vector 3"},
+};
+
+const std::string_view kParamNames_set_sheet_shape_after[] = {
+  std::string_view{"inP1"},
+  std::string_view{"inP2"},
+  std::string_view{"inP3"},
+};
+
 const std::string_view kStrictTypes_set_visibility_input_0[] = {
   std::string_view{"macro"},
   std::string_view{"array"},
@@ -8761,7 +10031,6 @@ const StrictTypeSlot kStrictSlots_set_visibility_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_set_visibility_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_set_visibility{
@@ -8783,6 +10052,15 @@ const TableValidator kTable_set_visibility{
   .after = kAfter_set_visibility,
 };
 
+const std::string_view kParamNames_set_visibility_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
+const std::string_view kParamNames_set_visibility_after[] = {
+  std::string_view{"in_2D/3D"},
+  std::string_view{"in_1/0"},
+};
+
 const std::string_view kStrictTypes_show_error_after_0[] = {
   std::string_view{"string"},
 };
@@ -8796,17 +10074,14 @@ const StrictTypeSlot kStrictSlots_show_error_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_show_error_after_0,
-    .paramName = std::string_view{"error message"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_show_error_after_1,
-    .paramName = std::string_view{"header"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_show_error_after_2,
-    .paramName = std::string_view{"time"},
   },
 };
 const StrictMode kStrict_show_error{
@@ -8824,6 +10099,12 @@ const TableValidator kTable_show_error{
   .after = kAfter_show_error,
 };
 
+const std::string_view kParamNames_show_error_after[] = {
+  std::string_view{"error message"},
+  std::string_view{"header"},
+  std::string_view{"time"},
+};
+
 const std::string_view kStrictTypes_shrink_poly_input_0[] = {
   std::string_view{"polyline"},
 };
@@ -8831,7 +10112,6 @@ const StrictTypeSlot kStrictSlots_shrink_poly_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_shrink_poly_input_0,
-    .paramName = std::string_view{"input polyline"},
   },
 };
 const StrictMode kStrict_shrink_poly{
@@ -8845,6 +10125,14 @@ const Slot kInside_shrink_poly[] = {
 const TableValidator kTable_shrink_poly{
   .tooFewInside = "shrink_poly requires 1 parameter inside parentheses",
   .inside = kInside_shrink_poly,
+};
+
+const std::string_view kParamNames_shrink_poly_inside[] = {
+  std::string_view{"in_Poly"},
+};
+
+const std::string_view kParamNames_shrink_poly_after[] = {
+  std::string_view{"in_Offset"},
 };
 
 const AssignmentCheck kAssign_strfield{
@@ -8865,6 +10153,11 @@ const TableValidator kTable_strfield{
   .inside = kInside_strfield,
 };
 
+const std::string_view kParamNames_strfield_inside[] = {
+  std::string_view{"in_String"},
+  std::string_view{"in_Field"},
+};
+
 const AssignmentCheck kAssign_system{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -8881,6 +10174,10 @@ const TableValidator kTable_system{
   .assignment = &kAssign_system,
   .tooFewInside = "system requires at least 1 parameter inside parentheses",
   .inside = kInside_system,
+};
+
+const std::string_view kParamNames_system_inside[] = {
+  std::string_view{"in_command"},
 };
 
 const AssignmentCheck kAssign_tan{
@@ -8900,6 +10197,10 @@ const TableValidator kTable_tan{
   .inside = kInside_tan,
 };
 
+const std::string_view kParamNames_tan_inside[] = {
+  std::string_view{"angle"},
+};
+
 const Slot kAfter_text_type[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"Text type parameter must be a valid variable in text_type"}},
 };
@@ -8907,6 +10208,7 @@ const TableValidator kTable_text_type{
   .tooManyAfter = "text_type accepts 1 parameter",
   .after = kAfter_text_type,
 };
+
 
 const AssignmentCheck kAssign_trim{
   .presence = AssignmentPresence::Required,
@@ -8923,6 +10225,10 @@ const TableValidator kTable_trim{
   .assignment = &kAssign_trim,
   .tooFewInside = "trim requires 1 parameter inside parentheses",
   .inside = kInside_trim,
+};
+
+const std::string_view kParamNames_trim_inside[] = {
+  std::string_view{"in_Str$"},
 };
 
 const std::string_view kStrictTypes_trim_piece_input_0[] = {
@@ -8949,27 +10255,22 @@ const StrictTypeSlot kStrictSlots_trim_piece_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_trim_piece_input_0,
-    .paramName = std::string_view{"input profile end"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_trim_piece_input_1,
-    .paramName = std::string_view{"plane point"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_trim_piece_input_2,
-    .paramName = std::string_view{"plane normal"},
   },
   {
     .paramIndex = 3,
     .allowedTypes = kStrictTypes_trim_piece_input_3,
-    .paramName = std::string_view{"offset"},
   },
   {
     .paramIndex = 4,
     .allowedTypes = kStrictTypes_trim_piece_input_4,
-    .paramName = std::string_view{"mode"},
   },
 };
 const StrictMode kStrict_trim_piece{
@@ -8997,6 +10298,14 @@ const TableValidator kTable_trim_piece{
   .inside = kInside_trim_piece,
 };
 
+const std::string_view kParamNames_trim_piece_inside[] = {
+  std::string_view{"End"},
+  std::string_view{"Pnt"},
+  std::string_view{"Normal"},
+  std::string_view{"Offset"},
+  std::string_view{"Mode"},
+};
+
 const Slot kAfter_unset[] = {
   {.index = 0, .kind = SlotKind::StringOrVariable, .variableKind = VariableKind::AnyVariable, .required = true, .invalid = std::string_view{"Parameter must be a valid variable or string in unset"}},
 };
@@ -9004,6 +10313,7 @@ const TableValidator kTable_unset{
   .tooFewAfter = "unset requires 1 parameter",
   .after = kAfter_unset,
 };
+
 
 const std::string_view kStrictTypes_upd_object_geom_input_0[] = {
   std::string_view{"slope"},
@@ -9022,7 +10332,6 @@ const StrictTypeSlot kStrictSlots_upd_object_geom_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_upd_object_geom_input_0,
-    .paramName = std::string_view{"input object"},
   },
 };
 const StrictMode kStrict_upd_object_geom{
@@ -9038,6 +10347,10 @@ const TableValidator kTable_upd_object_geom{
   .inside = kInside_upd_object_geom,
 };
 
+const std::string_view kParamNames_upd_object_geom_inside[] = {
+  std::string_view{"in_Obj"},
+};
+
 const std::string_view kStrictTypes_vec_add_input_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9050,7 +10363,6 @@ const StrictTypeSlot kStrictSlots_vec_add_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_add_input_0,
-    .paramName = std::string_view{"output vector"},
   },
 };
 const std::string_view kStrictTypes_vec_add_after_0[] = {
@@ -9074,12 +10386,10 @@ const StrictTypeSlot kStrictSlots_vec_add_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_add_after_0,
-    .paramName = std::string_view{"input vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_add_after_1,
-    .paramName = std::string_view{"input vector 2"},
   },
 };
 const StrictMode kStrict_vec_add{
@@ -9102,6 +10412,15 @@ const TableValidator kTable_vec_add{
   .after = kAfter_vec_add,
 };
 
+const std::string_view kParamNames_vec_add_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_add_after[] = {
+  std::string_view{"in_P1"},
+  std::string_view{"in_P2"},
+};
+
 const std::string_view kStrictTypes_vec_copy_after_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9114,7 +10433,6 @@ const StrictTypeSlot kStrictSlots_vec_copy_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_copy_after_0,
-    .paramName = std::string_view{"input vector to copy"},
   },
 };
 const StrictMode kStrict_vec_copy{
@@ -9133,6 +10451,14 @@ const TableValidator kTable_vec_copy{
   .tooFewAfter = "vec_copy requires 1 parameter after parentheses",
   .inside = kInside_vec_copy,
   .after = kAfter_vec_copy,
+};
+
+const std::string_view kParamNames_vec_copy_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_copy_after[] = {
+  std::string_view{"in_P"},
 };
 
 const std::string_view kStrictTypes_vec_cross_prod_after_0[] = {
@@ -9155,12 +10481,10 @@ const StrictTypeSlot kStrictSlots_vec_cross_prod_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_cross_prod_after_0,
-    .paramName = std::string_view{"input vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_cross_prod_after_1,
-    .paramName = std::string_view{"input vector 2"},
   },
 };
 const StrictMode kStrict_vec_cross_prod{
@@ -9180,6 +10504,15 @@ const TableValidator kTable_vec_cross_prod{
   .tooFewAfter = "vec_cross_prod requires 2 parameters outside parentheses",
   .inside = kInside_vec_cross_prod,
   .after = kAfter_vec_cross_prod,
+};
+
+const std::string_view kParamNames_vec_cross_prod_inside[] = {
+  std::string_view{"out_Dir"},
+};
+
+const std::string_view kParamNames_vec_cross_prod_after[] = {
+  std::string_view{"in_Dir1"},
+  std::string_view{"in_Dir2"},
 };
 
 const std::string_view kStrictTypes_vec_dot_prod_input_0[] = {
@@ -9204,12 +10537,10 @@ const StrictTypeSlot kStrictSlots_vec_dot_prod_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_dot_prod_input_0,
-    .paramName = std::string_view{"input vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_dot_prod_input_1,
-    .paramName = std::string_view{"input vector 2"},
   },
 };
 const StrictMode kStrict_vec_dot_prod{
@@ -9234,6 +10565,11 @@ const TableValidator kTable_vec_dot_prod{
   .inside = kInside_vec_dot_prod,
 };
 
+const std::string_view kParamNames_vec_dot_prod_inside[] = {
+  std::string_view{"in_P"},
+  std::string_view{"in_Dir"},
+};
+
 const std::string_view kStrictTypes_vec_get_x_input_0[] = {
   std::string_view{"pvector"},
   std::string_view{"xvector"},
@@ -9246,7 +10582,6 @@ const StrictTypeSlot kStrictSlots_vec_get_x_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_get_x_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const StrictMode kStrict_vec_get_x{
@@ -9270,6 +10605,10 @@ const TableValidator kTable_vec_get_x{
   .inside = kInside_vec_get_x,
 };
 
+const std::string_view kParamNames_vec_get_x_inside[] = {
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_vec_get_y_input_0[] = {
   std::string_view{"pvector"},
   std::string_view{"xvector"},
@@ -9282,7 +10621,6 @@ const StrictTypeSlot kStrictSlots_vec_get_y_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_get_y_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const StrictMode kStrict_vec_get_y{
@@ -9306,6 +10644,10 @@ const TableValidator kTable_vec_get_y{
   .inside = kInside_vec_get_y,
 };
 
+const std::string_view kParamNames_vec_get_y_inside[] = {
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_vec_get_z_input_0[] = {
   std::string_view{"pvector"},
   std::string_view{"xvector"},
@@ -9318,7 +10660,6 @@ const StrictTypeSlot kStrictSlots_vec_get_z_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_get_z_input_0,
-    .paramName = std::string_view{"object"},
   },
 };
 const StrictMode kStrict_vec_get_z{
@@ -9342,6 +10683,10 @@ const TableValidator kTable_vec_get_z{
   .inside = kInside_vec_get_z,
 };
 
+const std::string_view kParamNames_vec_get_z_inside[] = {
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_vec_len_input_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9354,7 +10699,6 @@ const StrictTypeSlot kStrictSlots_vec_len_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_len_input_0,
-    .paramName = std::string_view{"input vector"},
   },
 };
 const StrictMode kStrict_vec_len{
@@ -9378,6 +10722,10 @@ const TableValidator kTable_vec_len{
   .inside = kInside_vec_len,
 };
 
+const std::string_view kParamNames_vec_len_inside[] = {
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_vec_rev_after_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9390,7 +10738,6 @@ const StrictTypeSlot kStrictSlots_vec_rev_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_rev_after_0,
-    .paramName = std::string_view{"input vector to reverse"},
   },
 };
 const StrictMode kStrict_vec_rev{
@@ -9409,6 +10756,14 @@ const TableValidator kTable_vec_rev{
   .tooFewAfter = "vec_rev requires 1 parameter after parentheses",
   .inside = kInside_vec_rev,
   .after = kAfter_vec_rev,
+};
+
+const std::string_view kParamNames_vec_rev_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_rev_after[] = {
+  std::string_view{"in_P"},
 };
 
 const std::string_view kStrictTypes_vec_same_input_0[] = {
@@ -9431,12 +10786,10 @@ const StrictTypeSlot kStrictSlots_vec_same_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_same_input_0,
-    .paramName = std::string_view{"input vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_same_input_1,
-    .paramName = std::string_view{"input vector 2"},
   },
 };
 const StrictMode kStrict_vec_same{
@@ -9462,6 +10815,12 @@ const TableValidator kTable_vec_same{
   .inside = kInside_vec_same,
 };
 
+const std::string_view kParamNames_vec_same_inside[] = {
+  std::string_view{"in_P1"},
+  std::string_view{"in_P2"},
+  std::string_view{"in_Tolerance"},
+};
+
 const std::string_view kStrictTypes_vec_sub_after_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9484,12 +10843,10 @@ const StrictTypeSlot kStrictSlots_vec_sub_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_sub_after_0,
-    .paramName = std::string_view{"input vector 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_sub_after_1,
-    .paramName = std::string_view{"input vector 2"},
   },
 };
 const StrictMode kStrict_vec_sub{
@@ -9511,6 +10868,15 @@ const TableValidator kTable_vec_sub{
   .after = kAfter_vec_sub,
 };
 
+const std::string_view kParamNames_vec_sub_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_sub_after[] = {
+  std::string_view{"in_P1"},
+  std::string_view{"in_P2"},
+};
+
 const std::string_view kStrictTypes_vec_times_scalar_input_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9523,7 +10889,6 @@ const StrictTypeSlot kStrictSlots_vec_times_scalar_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_times_scalar_input_0,
-    .paramName = std::string_view{"output vector"},
   },
 };
 const std::string_view kStrictTypes_vec_times_scalar_after_0[] = {
@@ -9543,12 +10908,10 @@ const StrictTypeSlot kStrictSlots_vec_times_scalar_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_times_scalar_after_0,
-    .paramName = std::string_view{"input vector"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_times_scalar_after_1,
-    .paramName = std::string_view{"input scalar value"},
   },
 };
 const StrictMode kStrict_vec_times_scalar{
@@ -9571,6 +10934,15 @@ const TableValidator kTable_vec_times_scalar{
   .after = kAfter_vec_times_scalar,
 };
 
+const std::string_view kParamNames_vec_times_scalar_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_times_scalar_after[] = {
+  std::string_view{"in_P"},
+  std::string_view{"in_ScaleFactor"},
+};
+
 const std::string_view kStrictTypes_vec_to_after_0[] = {
   std::string_view{"value"},
 };
@@ -9584,17 +10956,14 @@ const StrictTypeSlot kStrictSlots_vec_to_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_to_after_0,
-    .paramName = std::string_view{"input value 1"},
   },
   {
     .paramIndex = 1,
     .allowedTypes = kStrictTypes_vec_to_after_1,
-    .paramName = std::string_view{"input value 2"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_vec_to_after_2,
-    .paramName = std::string_view{"input value 3"},
   },
 };
 const StrictMode kStrict_vec_to{
@@ -9617,6 +10986,16 @@ const TableValidator kTable_vec_to{
   .after = kAfter_vec_to,
 };
 
+const std::string_view kParamNames_vec_to_inside[] = {
+  std::string_view{"out_P"},
+};
+
+const std::string_view kParamNames_vec_to_after[] = {
+  std::string_view{"in_X"},
+  std::string_view{"in_Y"},
+  std::string_view{"in_Z"},
+};
+
 const std::string_view kStrictTypes_vec_unit_after_0[] = {
   std::string_view{"dvector"},
   std::string_view{"xvector"},
@@ -9629,7 +11008,6 @@ const StrictTypeSlot kStrictSlots_vec_unit_after[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vec_unit_after_0,
-    .paramName = std::string_view{"input vector"},
   },
 };
 const StrictMode kStrict_vec_unit{
@@ -9650,6 +11028,14 @@ const TableValidator kTable_vec_unit{
   .after = kAfter_vec_unit,
 };
 
+const std::string_view kParamNames_vec_unit_inside[] = {
+  std::string_view{"out_Dir"},
+};
+
+const std::string_view kParamNames_vec_unit_after[] = {
+  std::string_view{"in_P"},
+};
+
 const std::string_view kStrictTypes_vxgeom_cross_pnts_input_0[] = {
   std::string_view{"vxgeom"},
 };
@@ -9660,12 +11046,10 @@ const StrictTypeSlot kStrictSlots_vxgeom_cross_pnts_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_vxgeom_cross_pnts_input_0,
-    .paramName = std::string_view{"first vxgeom"},
   },
   {
     .paramIndex = 2,
     .allowedTypes = kStrictTypes_vxgeom_cross_pnts_input_1,
-    .paramName = std::string_view{"second vxgeom"},
   },
 };
 const StrictMode kStrict_vxgeom_cross_pnts{
@@ -9692,6 +11076,13 @@ const TableValidator kTable_vxgeom_cross_pnts{
   .inside = kInside_vxgeom_cross_pnts,
 };
 
+const std::string_view kParamNames_vxgeom_cross_pnts_inside[] = {
+  std::string_view{"in_Geom1"},
+  std::string_view{"out_Pnt1"},
+  std::string_view{"in_Geom2"},
+  std::string_view{"out_Pnt2"},
+};
+
 const AssignmentCheck kAssign_vxsettings_key_value{
   .presence = AssignmentPresence::Required,
   .hasKind = true,
@@ -9709,6 +11100,10 @@ const TableValidator kTable_vxsettings_key_value{
   .inside = kInside_vxsettings_key_value,
 };
 
+const std::string_view kParamNames_vxsettings_key_value_inside[] = {
+  std::string_view{"in_Key"},
+};
+
 const std::string_view kStrictTypes_wall_end_points_input_0[] = {
   std::string_view{"wall"},
 };
@@ -9716,7 +11111,6 @@ const StrictTypeSlot kStrictSlots_wall_end_points_input[] = {
   {
     .paramIndex = 0,
     .allowedTypes = kStrictTypes_wall_end_points_input_0,
-    .paramName = std::string_view{"input wall"},
   },
 };
 const StrictMode kStrict_wall_end_points{
@@ -9742,6 +11136,12 @@ const TableValidator kTable_wall_end_points{
   .inside = kInside_wall_end_points,
 };
 
+const std::string_view kParamNames_wall_end_points_inside[] = {
+  std::string_view{"wall"},
+  std::string_view{"startpoint"},
+  std::string_view{"endpoint"},
+};
+
 const Slot kInside_write[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"File number parameter must be a valid variable in write"}},
 };
@@ -9755,6 +11155,14 @@ const TableValidator kTable_write{
   .after = kAfter_write,
 };
 
+const std::string_view kParamNames_write_inside[] = {
+  std::string_view{"in_FileNo"},
+};
+
+const std::string_view kParamNames_write_after[] = {
+  std::string_view{"in_Str$"},
+};
+
 } // namespace
 
 const CommandCatalogEntry kCommands[kCommandCount] = {
@@ -9763,179 +11171,216 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_abs,
   .customValidator = CustomValidatorId::Abs,
+  .insideParamNames = kParamNames_abs_inside,
 },
 {
   .name = std::string_view{"access"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_access,
   .tableValidator = &kTable_access,
+  .insideParamNames = kParamNames_access_inside,
 },
 {
   .name = std::string_view{"access_custom"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_access_custom,
   .tableValidator = &kTable_access_custom,
+  .insideParamNames = kParamNames_access_custom_inside,
 },
 {
   .name = std::string_view{"acos"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_acos,
   .tableValidator = &kTable_acos,
+  .insideParamNames = kParamNames_acos_inside,
 },
 {
   .name = std::string_view{"add_area_frmdata"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_add_area_frmdata,
   .tableValidator = &kTable_add_area_frmdata,
+  .insideParamNames = kParamNames_add_area_frmdata_inside,
+  .afterParamNames = kParamNames_add_area_frmdata_after,
 },
 {
   .name = std::string_view{"add_aux_task"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::unbounded(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_add_aux_task,
   .tableValidator = &kTable_add_aux_task,
+  .insideParamNames = kParamNames_add_aux_task_inside,
+  .afterParamNames = kParamNames_add_aux_task_after,
 },
 {
   .name = std::string_view{"add_comp_member"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_add_comp_member,
   .tableValidator = &kTable_add_comp_member,
+  .insideParamNames = kParamNames_add_comp_member_inside,
+  .afterParamNames = kParamNames_add_comp_member_after,
 },
 {
   .name = std::string_view{"add_edge"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_add_edge,
   .tableValidator = &kTable_add_edge,
+  .insideParamNames = kParamNames_add_edge_inside,
 },
 {
   .name = std::string_view{"add_sobj"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_add_sobj,
   .tableValidator = &kTable_add_sobj,
+  .insideParamNames = kParamNames_add_sobj_inside,
+  .afterParamNames = kParamNames_add_sobj_after,
 },
 {
   .name = std::string_view{"ascii"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_ascii,
+  .insideParamNames = kParamNames_ascii_inside,
 },
 {
   .name = std::string_view{"ask"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_ask,
+  .insideParamNames = kParamNames_ask_inside,
 },
 {
   .name = std::string_view{"askdim"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_askdim,
   .tableValidator = &kTable_askdim,
+  .insideParamNames = kParamNames_askdim_inside,
 },
 {
   .name = std::string_view{"atan"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_atan,
   .tableValidator = &kTable_atan,
+  .insideParamNames = kParamNames_atan_inside,
 },
 {
   .name = std::string_view{"atan2"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_atan2,
   .tableValidator = &kTable_atan2,
+  .insideParamNames = kParamNames_atan2_inside,
 },
 {
   .name = std::string_view{"base_to_dwg"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_base_to_dwg,
   .tableValidator = &kTable_base_to_dwg,
+  .insideParamNames = kParamNames_base_to_dwg_inside,
 },
 {
   .name = std::string_view{"bgsystem"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_bgsystem,
+  .insideParamNames = kParamNames_bgsystem_inside,
 },
 {
   .name = std::string_view{"build"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_build,
+  .insideParamNames = kParamNames_build_inside,
 },
 {
   .name = std::string_view{"change_sheet"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_change_sheet,
   .tableValidator = &kTable_change_sheet,
+  .insideParamNames = kParamNames_change_sheet_inside,
 },
 {
   .name = std::string_view{"check_walljnts"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_check_walljnts,
   .tableValidator = &kTable_check_walljnts,
+  .insideParamNames = kParamNames_check_walljnts_inside,
 },
 {
   .name = std::string_view{"close"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_close,
+  .insideParamNames = kParamNames_close_inside,
 },
 {
   .name = std::string_view{"cmp"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_cmp,
+  .insideParamNames = kParamNames_cmp_inside,
 },
 {
   .name = std::string_view{"cmpi"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_cmpi,
+  .insideParamNames = kParamNames_cmpi_inside,
 },
 {
   .name = std::string_view{"common_dbases"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_common_dbases,
   .tableValidator = &kTable_common_dbases,
+  .insideParamNames = kParamNames_common_dbases_inside,
 },
 {
   .name = std::string_view{"common_elements"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_common_elements,
   .tableValidator = &kTable_common_elements,
+  .insideParamNames = kParamNames_common_elements_inside,
 },
 {
   .name = std::string_view{"common_files"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_common_files,
   .tableValidator = &kTable_common_files,
+  .insideParamNames = kParamNames_common_files_inside,
 },
 {
   .name = std::string_view{"common_indexes"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_common_indexes,
   .tableValidator = &kTable_common_indexes,
+  .insideParamNames = kParamNames_common_indexes_inside,
 },
 {
   .name = std::string_view{"common_points"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_common_points,
   .tableValidator = &kTable_common_points,
+  .insideParamNames = kParamNames_common_points_inside,
 },
 {
   .name = std::string_view{"connect"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_connect,
   .tableValidator = &kTable_connect,
+  .insideParamNames = kParamNames_connect_inside,
+  .afterParamNames = kParamNames_connect_after,
 },
 {
   .name = std::string_view{"copy_object"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_copy_object,
   .tableValidator = &kTable_copy_object,
+  .insideParamNames = kParamNames_copy_object_inside,
 },
 {
   .name = std::string_view{"copy_piece_pres"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_copy_piece_pres,
   .tableValidator = &kTable_copy_piece_pres,
+  .insideParamNames = kParamNames_copy_piece_pres_inside,
+  .afterParamNames = kParamNames_copy_piece_pres_after,
 },
 {
   .name = std::string_view{"cube"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_cube,
   .tableValidator = &kTable_cube,
+  .afterParamNames = kParamNames_cube_after,
 },
 {
   .name = std::string_view{"current_user"},
@@ -9947,104 +11392,128 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbadd,
   .tableValidator = &kTable_dbadd,
+  .insideParamNames = kParamNames_dbadd_inside,
+  .afterParamNames = kParamNames_dbadd_after,
 },
 {
   .name = std::string_view{"dbaddrow"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbaddrow,
   .tableValidator = &kTable_dbaddrow,
+  .insideParamNames = kParamNames_dbaddrow_inside,
 },
 {
   .name = std::string_view{"dbalter"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(99), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbalter,
   .tableValidator = &kTable_dbalter,
+  .insideParamNames = kParamNames_dbalter_inside,
+  .afterParamNames = kParamNames_dbalter_after,
 },
 {
   .name = std::string_view{"dbbind"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbbind,
   .tableValidator = &kTable_dbbind,
+  .insideParamNames = kParamNames_dbbind_inside,
+  .afterParamNames = kParamNames_dbbind_after,
 },
 {
   .name = std::string_view{"dbbutton_disable"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dbbutton_disable,
+  .insideParamNames = kParamNames_dbbutton_disable_inside,
 },
 {
   .name = std::string_view{"dbchanged"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbchanged,
   .tableValidator = &kTable_dbchanged,
+  .insideParamNames = kParamNames_dbchanged_inside,
 },
 {
   .name = std::string_view{"dbclose"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbclose,
   .tableValidator = &kTable_dbclose,
+  .insideParamNames = kParamNames_dbclose_inside,
 },
 {
   .name = std::string_view{"dbclose_by_name"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dbclose_by_name,
+  .insideParamNames = kParamNames_dbclose_by_name_inside,
 },
 {
   .name = std::string_view{"dbcontrol_disable"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = false, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbcontrol_disable,
   .tableValidator = &kTable_dbcontrol_disable,
+  .insideParamNames = kParamNames_dbcontrol_disable_inside,
 },
 {
   .name = std::string_view{"dbcontrol_hide"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = false, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbcontrol_hide,
   .tableValidator = &kTable_dbcontrol_hide,
+  .insideParamNames = kParamNames_dbcontrol_hide_inside,
 },
 {
   .name = std::string_view{"dbcopyrow"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbcopyrow,
   .tableValidator = &kTable_dbcopyrow,
+  .insideParamNames = kParamNames_dbcopyrow_inside,
 },
 {
   .name = std::string_view{"dbcreate"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbcreate,
   .customValidator = CustomValidatorId::Dbcreate,
+  .insideParamNames = kParamNames_dbcreate_inside,
+  .afterParamNames = kParamNames_dbcreate_after,
 },
 {
   .name = std::string_view{"dbdebug"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbdebug,
   .tableValidator = &kTable_dbdebug,
+  .insideParamNames = kParamNames_dbdebug_inside,
 },
 {
   .name = std::string_view{"dbdefsellist"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbdefsellist,
   .tableValidator = &kTable_dbdefsellist,
+  .insideParamNames = kParamNames_dbdefsellist_inside,
 },
 {
   .name = std::string_view{"dbdelete"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dbdelete,
+  .afterParamNames = kParamNames_dbdelete_after,
 },
 {
   .name = std::string_view{"dbdelrow"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbdelrow,
   .tableValidator = &kTable_dbdelrow,
+  .insideParamNames = kParamNames_dbdelrow_inside,
+  .afterParamNames = kParamNames_dbdelrow_after,
 },
 {
   .name = std::string_view{"dbdelrowsl"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbdelrowsl,
   .tableValidator = &kTable_dbdelrowsl,
+  .insideParamNames = kParamNames_dbdelrowsl_inside,
+  .afterParamNames = kParamNames_dbdelrowsl_after,
 },
 {
   .name = std::string_view{"dbdialog"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dbdialog,
+  .insideParamNames = kParamNames_dbdialog_inside,
 },
 {
   .name = std::string_view{"dbdump_to_xml"},
@@ -10056,316 +11525,387 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbedit,
   .tableValidator = &kTable_dbedit,
+  .insideParamNames = kParamNames_dbedit_inside,
 },
 {
   .name = std::string_view{"dbeditfrm"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbeditfrm,
   .tableValidator = &kTable_dbeditfrm,
+  .insideParamNames = kParamNames_dbeditfrm_inside,
 },
 {
   .name = std::string_view{"dbemptyf"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbemptyf,
   .tableValidator = &kTable_dbemptyf,
+  .insideParamNames = kParamNames_dbemptyf_inside,
 },
 {
   .name = std::string_view{"dbequalrows"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = false, .minParamsInside = Arity::finite(5), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbequalrows,
   .tableValidator = &kTable_dbequalrows,
+  .insideParamNames = kParamNames_dbequalrows_inside,
 },
 {
   .name = std::string_view{"dbfenable"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbfenable,
   .tableValidator = &kTable_dbfenable,
+  .insideParamNames = kParamNames_dbfenable_inside,
 },
 {
   .name = std::string_view{"dbfield_bgcolor"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = false, .minParamsInside = Arity::finite(7), .maxParamsInside = Arity::finite(7), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbfield_bgcolor,
   .tableValidator = &kTable_dbfield_bgcolor,
+  .insideParamNames = kParamNames_dbfield_bgcolor_inside,
 },
 {
   .name = std::string_view{"dbfind"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbfind,
   .tableValidator = &kTable_dbfind,
+  .insideParamNames = kParamNames_dbfind_inside,
+  .afterParamNames = kParamNames_dbfind_after,
 },
 {
   .name = std::string_view{"dbgetactrow"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dbgetactrow,
+  .insideParamNames = kParamNames_dbgetactrow_inside,
 },
 {
   .name = std::string_view{"dbgetall"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbgetall,
   .tableValidator = &kTable_dbgetall,
+  .insideParamNames = kParamNames_dbgetall_inside,
+  .afterParamNames = kParamNames_dbgetall_after,
 },
 {
   .name = std::string_view{"dbgetf"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbgetf,
   .tableValidator = &kTable_dbgetf,
+  .insideParamNames = kParamNames_dbgetf_inside,
 },
 {
   .name = std::string_view{"dbgetrid"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbgetrid,
   .tableValidator = &kTable_dbgetrid,
+  .insideParamNames = kParamNames_dbgetrid_inside,
 },
 {
   .name = std::string_view{"dbladd"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbladd,
   .tableValidator = &kTable_dbladd,
+  .insideParamNames = kParamNames_dbladd_inside,
+  .afterParamNames = kParamNames_dbladd_after,
 },
 {
   .name = std::string_view{"dbladdl"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbladdl,
   .tableValidator = &kTable_dbladdl,
+  .insideParamNames = kParamNames_dbladdl_inside,
+  .afterParamNames = kParamNames_dbladdl_after,
 },
 {
   .name = std::string_view{"dblalreadyopen"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblalreadyopen,
   .tableValidator = &kTable_dblalreadyopen,
+  .insideParamNames = kParamNames_dblalreadyopen_inside,
+  .afterParamNames = kParamNames_dblalreadyopen_after,
 },
 {
   .name = std::string_view{"dblclear"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblclear,
   .tableValidator = &kTable_dblclear,
+  .insideParamNames = kParamNames_dblclear_inside,
 },
 {
   .name = std::string_view{"dblclose"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblclose,
   .tableValidator = &kTable_dblclose,
+  .insideParamNames = kParamNames_dblclose_inside,
 },
 {
   .name = std::string_view{"dbldebug"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbldebug,
   .tableValidator = &kTable_dbldebug,
+  .insideParamNames = kParamNames_dbldebug_inside,
 },
 {
   .name = std::string_view{"dbldell"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbldell,
   .tableValidator = &kTable_dbldell,
+  .insideParamNames = kParamNames_dbldell_inside,
 },
 {
   .name = std::string_view{"dbldelrid"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbldelrid,
   .tableValidator = &kTable_dbldelrid,
+  .insideParamNames = kParamNames_dbldelrid_inside,
+  .afterParamNames = kParamNames_dbldelrid_after,
 },
 {
   .name = std::string_view{"dbledit"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbledit,
   .tableValidator = &kTable_dbledit,
+  .insideParamNames = kParamNames_dbledit_inside,
 },
 {
   .name = std::string_view{"dbledit2"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(6), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbledit2,
   .tableValidator = &kTable_dbledit2,
+  .insideParamNames = kParamNames_dbledit2_inside,
 },
 {
   .name = std::string_view{"dbledit2_unrelated"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbledit2_unrelated,
   .tableValidator = &kTable_dbledit2_unrelated,
+  .insideParamNames = kParamNames_dbledit2_unrelated_inside,
 },
 {
   .name = std::string_view{"dblfind"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblfind,
   .tableValidator = &kTable_dblfind,
+  .insideParamNames = kParamNames_dblfind_inside,
+  .afterParamNames = kParamNames_dblfind_after,
 },
 {
   .name = std::string_view{"dblgetval"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblgetval,
   .tableValidator = &kTable_dblgetval,
+  .insideParamNames = kParamNames_dblgetval_inside,
 },
 {
   .name = std::string_view{"dblist"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblist,
   .tableValidator = &kTable_dblist,
+  .insideParamNames = kParamNames_dblist_inside,
 },
 {
   .name = std::string_view{"dblistnum"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblistnum,
   .tableValidator = &kTable_dblistnum,
+  .insideParamNames = kParamNames_dblistnum_inside,
 },
 {
   .name = std::string_view{"dblopen"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblopen,
   .tableValidator = &kTable_dblopen,
+  .insideParamNames = kParamNames_dblopen_inside,
+  .afterParamNames = kParamNames_dblopen_after,
 },
 {
   .name = std::string_view{"dblopenadd"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblopenadd,
   .tableValidator = &kTable_dblopenadd,
+  .afterParamNames = kParamNames_dblopenadd_after,
 },
 {
   .name = std::string_view{"dblopendel"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblopendel,
   .tableValidator = &kTable_dblopendel,
+  .afterParamNames = kParamNames_dblopendel_after,
 },
 {
   .name = std::string_view{"dblopensort"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblopensort,
   .tableValidator = &kTable_dblopensort,
+  .insideParamNames = kParamNames_dblopensort_inside,
+  .afterParamNames = kParamNames_dblopensort_after,
 },
 {
   .name = std::string_view{"dblprint"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblprint,
   .tableValidator = &kTable_dblprint,
+  .insideParamNames = kParamNames_dblprint_inside,
+  .afterParamNames = kParamNames_dblprint_after,
 },
 {
   .name = std::string_view{"dblselect"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblselect,
   .tableValidator = &kTable_dblselect,
+  .insideParamNames = kParamNames_dblselect_inside,
 },
 {
   .name = std::string_view{"dblselectn"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(7), .maxParamsInside = Arity::finite(7), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dblselectn,
+  .insideParamNames = kParamNames_dblselectn_inside,
 },
 {
   .name = std::string_view{"dblsort"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblsort,
   .tableValidator = &kTable_dblsort,
+  .insideParamNames = kParamNames_dblsort_inside,
+  .afterParamNames = kParamNames_dblsort_after,
 },
 {
   .name = std::string_view{"dblstore"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblstore,
   .tableValidator = &kTable_dblstore,
+  .insideParamNames = kParamNames_dblstore_inside,
 },
 {
   .name = std::string_view{"dblvalid"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dblvalid,
   .tableValidator = &kTable_dblvalid,
+  .insideParamNames = kParamNames_dblvalid_inside,
 },
 {
   .name = std::string_view{"dbname"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbname,
   .tableValidator = &kTable_dbname,
+  .insideParamNames = kParamNames_dbname_inside,
 },
 {
   .name = std::string_view{"dbopen"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbopen,
   .tableValidator = &kTable_dbopen,
+  .insideParamNames = kParamNames_dbopen_inside,
+  .afterParamNames = kParamNames_dbopen_after,
 },
 {
   .name = std::string_view{"dbpage"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbpage,
   .tableValidator = &kTable_dbpage,
+  .insideParamNames = kParamNames_dbpage_inside,
 },
 {
   .name = std::string_view{"dbpage2"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbpage2,
   .tableValidator = &kTable_dbpage2,
+  .insideParamNames = kParamNames_dbpage2_inside,
 },
 {
   .name = std::string_view{"dbpicformlist"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(6), .maxParamsOutside = Arity::finite(6), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbpicformlist,
   .tableValidator = &kTable_dbpicformlist,
+  .insideParamNames = kParamNames_dbpicformlist_inside,
 },
 {
   .name = std::string_view{"dbprint"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbprint,
   .tableValidator = &kTable_dbprint,
+  .insideParamNames = kParamNames_dbprint_inside,
+  .afterParamNames = kParamNames_dbprint_after,
 },
 {
   .name = std::string_view{"dbputall"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbputall,
   .tableValidator = &kTable_dbputall,
+  .insideParamNames = kParamNames_dbputall_inside,
+  .afterParamNames = kParamNames_dbputall_after,
 },
 {
   .name = std::string_view{"dbputf"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbputf,
   .tableValidator = &kTable_dbputf,
+  .insideParamNames = kParamNames_dbputf_inside,
+  .afterParamNames = kParamNames_dbputf_after,
 },
 {
   .name = std::string_view{"dbrollout"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbrollout,
   .tableValidator = &kTable_dbrollout,
+  .insideParamNames = kParamNames_dbrollout_inside,
+  .afterParamNames = kParamNames_dbrollout_after,
 },
 {
   .name = std::string_view{"dbrowstatus"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbrowstatus,
   .tableValidator = &kTable_dbrowstatus,
+  .insideParamNames = kParamNames_dbrowstatus_inside,
 },
 {
   .name = std::string_view{"dbsave"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbsave,
   .tableValidator = &kTable_dbsave,
+  .insideParamNames = kParamNames_dbsave_inside,
 },
 {
   .name = std::string_view{"dbselect"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(6), .maxParamsOutside = Arity::finite(6), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbselect,
   .tableValidator = &kTable_dbselect,
+  .insideParamNames = kParamNames_dbselect_inside,
+  .afterParamNames = kParamNames_dbselect_after,
 },
 {
   .name = std::string_view{"dbselector_inp"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbselector_inp,
   .tableValidator = &kTable_dbselector_inp,
+  .insideParamNames = kParamNames_dbselector_inp_inside,
 },
 {
   .name = std::string_view{"dbsetactrow"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbsetactrow,
   .tableValidator = &kTable_dbsetactrow,
+  .insideParamNames = kParamNames_dbsetactrow_inside,
 },
 {
   .name = std::string_view{"dbtranslate"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbtranslate,
   .tableValidator = &kTable_dbtranslate,
+  .insideParamNames = kParamNames_dbtranslate_inside,
+  .afterParamNames = kParamNames_dbtranslate_after,
 },
 {
   .name = std::string_view{"dbunset"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbunset,
   .tableValidator = &kTable_dbunset,
+  .insideParamNames = kParamNames_dbunset_inside,
 },
 {
   .name = std::string_view{"dbvalid"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbvalid,
   .tableValidator = &kTable_dbvalid,
+  .insideParamNames = kParamNames_dbvalid_inside,
 },
 {
   .name = std::string_view{"debug"},
@@ -10377,47 +11917,55 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_del_joint_det,
   .tableValidator = &kTable_del_joint_det,
+  .insideParamNames = kParamNames_del_joint_det_inside,
 },
 {
   .name = std::string_view{"del_object"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_del_object,
   .tableValidator = &kTable_del_object,
+  .insideParamNames = kParamNames_del_object_inside,
 },
 {
   .name = std::string_view{"dircreate"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = true},
   .strictMode = &kStrict_dircreate,
   .tableValidator = &kTable_dircreate,
+  .insideParamNames = kParamNames_dircreate_inside,
 },
 {
   .name = std::string_view{"disconnect"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_disconnect,
   .tableValidator = &kTable_disconnect,
+  .insideParamNames = kParamNames_disconnect_inside,
 },
 {
   .name = std::string_view{"drop_poly"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_drop_poly,
   .tableValidator = &kTable_drop_poly,
+  .insideParamNames = kParamNames_drop_poly_inside,
 },
 {
   .name = std::string_view{"dwg_to_base"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dwg_to_base,
   .tableValidator = &kTable_dwg_to_base,
+  .insideParamNames = kParamNames_dwg_to_base_inside,
 },
 {
   .name = std::string_view{"dwg_to_mm"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dwg_to_mm,
   .tableValidator = &kTable_dwg_to_mm,
+  .insideParamNames = kParamNames_dwg_to_mm_inside,
 },
 {
   .name = std::string_view{"dwgactivate"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = true},
   .tableValidator = &kTable_dwgactivate,
+  .insideParamNames = kParamNames_dwgactivate_inside,
 },
 {
   .name = std::string_view{"dwgclose"},
@@ -10433,6 +11981,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"dwgopen_bg"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(6), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgopen_bg,
+  .insideParamNames = kParamNames_dwgopen_bg_inside,
 },
 {
   .name = std::string_view{"dwgredraw"},
@@ -10458,6 +12007,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"dwgstore"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgstore,
+  .insideParamNames = kParamNames_dwgstore_inside,
 },
 {
   .name = std::string_view{"dwgupdatetext"},
@@ -10469,11 +12019,13 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_edit_obj_data,
   .tableValidator = &kTable_edit_obj_data,
+  .insideParamNames = kParamNames_edit_obj_data_inside,
 },
 {
   .name = std::string_view{"eof"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_eof,
+  .insideParamNames = kParamNames_eof_inside,
 },
 {
   .name = std::string_view{"exit"},
@@ -10485,17 +12037,20 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_file_exists,
   .tableValidator = &kTable_file_exists,
+  .insideParamNames = kParamNames_file_exists_inside,
 },
 {
   .name = std::string_view{"filecopy"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_filecopy,
   .tableValidator = &kTable_filecopy,
+  .afterParamNames = kParamNames_filecopy_after,
 },
 {
   .name = std::string_view{"filepath_custom"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_filepath_custom,
+  .insideParamNames = kParamNames_filepath_custom_inside,
 },
 {
   .name = std::string_view{"fileremove"},
@@ -10506,28 +12061,33 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"findstr"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = true, .parenthesesOptional = false},
   .tableValidator = &kTable_findstr,
+  .insideParamNames = kParamNames_findstr_inside,
 },
 {
   .name = std::string_view{"findstri"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = true, .parenthesesOptional = false},
   .tableValidator = &kTable_findstri,
+  .insideParamNames = kParamNames_findstri_inside,
 },
 {
   .name = std::string_view{"findstrr"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = true, .parenthesesOptional = false},
   .strictMode = &kStrict_findstrr,
   .tableValidator = &kTable_findstrr,
+  .insideParamNames = kParamNames_findstrr_inside,
 },
 {
   .name = std::string_view{"findstrri"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = true, .parenthesesOptional = false},
   .strictMode = &kStrict_findstrri,
   .tableValidator = &kTable_findstrri,
+  .insideParamNames = kParamNames_findstrri_inside,
 },
 {
   .name = std::string_view{"folder_files"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_folder_files,
+  .insideParamNames = kParamNames_folder_files_inside,
 },
 {
   .name = std::string_view{"function"},
@@ -10544,262 +12104,320 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_actual_area,
   .tableValidator = &kTable_get_actual_area,
+  .insideParamNames = kParamNames_get_actual_area_inside,
 },
 {
   .name = std::string_view{"get_actual_pcend"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_actual_pcend,
   .tableValidator = &kTable_get_actual_pcend,
+  .insideParamNames = kParamNames_get_actual_pcend_inside,
 },
 {
   .name = std::string_view{"get_actual_piece"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_actual_piece,
   .tableValidator = &kTable_get_actual_piece,
+  .insideParamNames = kParamNames_get_actual_piece_inside,
 },
 {
   .name = std::string_view{"get_area_clips_with_edges"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_area_clips_with_edges,
   .tableValidator = &kTable_get_area_clips_with_edges,
+  .insideParamNames = kParamNames_get_area_clips_with_edges_inside,
 },
 {
   .name = std::string_view{"get_area_param"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_area_param,
   .customValidator = CustomValidatorId::GetAreaParam,
+  .insideParamNames = kParamNames_get_area_param_inside,
 },
 {
   .name = std::string_view{"get_area_plane"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_area_plane,
   .tableValidator = &kTable_get_area_plane,
+  .insideParamNames = kParamNames_get_area_plane_inside,
+  .afterParamNames = kParamNames_get_area_plane_after,
 },
 {
   .name = std::string_view{"get_ctr_edge"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_ctr_edge,
   .tableValidator = &kTable_get_ctr_edge,
+  .insideParamNames = kParamNames_get_ctr_edge_inside,
 },
 {
   .name = std::string_view{"get_edge_dir"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_edge_dir,
   .tableValidator = &kTable_get_edge_dir,
+  .insideParamNames = kParamNames_get_edge_dir_inside,
+  .afterParamNames = kParamNames_get_edge_dir_after,
 },
 {
   .name = std::string_view{"get_floor_level_name"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_floor_level_name,
   .tableValidator = &kTable_get_floor_level_name,
+  .insideParamNames = kParamNames_get_floor_level_name_inside,
 },
 {
   .name = std::string_view{"get_joint_param"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_joint_param,
   .tableValidator = &kTable_get_joint_param,
+  .insideParamNames = kParamNames_get_joint_param_inside,
 },
 {
   .name = std::string_view{"get_log_wall_param"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_log_wall_param,
   .tableValidator = &kTable_get_log_wall_param,
+  .insideParamNames = kParamNames_get_log_wall_param_inside,
 },
 {
   .name = std::string_view{"get_macro_param"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_macro_param,
   .tableValidator = &kTable_get_macro_param,
+  .insideParamNames = kParamNames_get_macro_param_inside,
 },
 {
   .name = std::string_view{"get_material_param"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_material_param,
   .tableValidator = &kTable_get_material_param,
+  .insideParamNames = kParamNames_get_material_param_inside,
 },
 {
   .name = std::string_view{"get_obj_param"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_get_obj_param,
+  .insideParamNames = kParamNames_get_obj_param_inside,
 },
 {
   .name = std::string_view{"get_obj_size"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(7), .maxParamsInside = Arity::finite(7), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_obj_size,
   .tableValidator = &kTable_get_obj_size,
+  .insideParamNames = kParamNames_get_obj_size_inside,
 },
 {
   .name = std::string_view{"get_object_type"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_get_object_type,
+  .insideParamNames = kParamNames_get_object_type_inside,
 },
 {
   .name = std::string_view{"get_origin"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_origin,
   .tableValidator = &kTable_get_origin,
+  .insideParamNames = kParamNames_get_origin_inside,
 },
 {
   .name = std::string_view{"get_origin_pnt"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_origin_pnt,
   .tableValidator = &kTable_get_origin_pnt,
+  .insideParamNames = kParamNames_get_origin_pnt_inside,
+  .afterParamNames = kParamNames_get_origin_pnt_after,
 },
 {
   .name = std::string_view{"get_origin_pos"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_origin_pos,
   .tableValidator = &kTable_get_origin_pos,
+  .insideParamNames = kParamNames_get_origin_pos_inside,
+  .afterParamNames = kParamNames_get_origin_pos_after,
 },
 {
   .name = std::string_view{"get_panel"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_panel,
   .tableValidator = &kTable_get_panel,
+  .insideParamNames = kParamNames_get_panel_inside,
 },
 {
   .name = std::string_view{"get_panel_core"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_panel_core,
   .tableValidator = &kTable_get_panel_core,
+  .insideParamNames = kParamNames_get_panel_core_inside,
 },
 {
   .name = std::string_view{"get_parent"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_parent,
   .tableValidator = &kTable_get_parent,
+  .insideParamNames = kParamNames_get_parent_inside,
 },
 {
   .name = std::string_view{"get_piece_dir"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_piece_dir,
   .tableValidator = &kTable_get_piece_dir,
+  .insideParamNames = kParamNames_get_piece_dir_inside,
+  .afterParamNames = kParamNames_get_piece_dir_after,
 },
 {
   .name = std::string_view{"get_piece_end_trims"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_piece_end_trims,
   .tableValidator = &kTable_get_piece_end_trims,
+  .insideParamNames = kParamNames_get_piece_end_trims_inside,
 },
 {
   .name = std::string_view{"get_piece_localp"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_piece_localp,
   .tableValidator = &kTable_get_piece_localp,
+  .insideParamNames = kParamNames_get_piece_localp_inside,
+  .afterParamNames = kParamNames_get_piece_localp_after,
 },
 {
   .name = std::string_view{"get_piece_point"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_piece_point,
   .tableValidator = &kTable_get_piece_point,
+  .insideParamNames = kParamNames_get_piece_point_inside,
+  .afterParamNames = kParamNames_get_piece_point_after,
 },
 {
   .name = std::string_view{"get_piece_tan"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_piece_tan,
   .tableValidator = &kTable_get_piece_tan,
+  .insideParamNames = kParamNames_get_piece_tan_inside,
+  .afterParamNames = kParamNames_get_piece_tan_after,
 },
 {
   .name = std::string_view{"get_pnt_param"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_pnt_param,
   .tableValidator = &kTable_get_pnt_param,
+  .insideParamNames = kParamNames_get_pnt_param_inside,
+  .afterParamNames = kParamNames_get_pnt_param_after,
 },
 {
   .name = std::string_view{"get_poly_ctr"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_poly_ctr,
   .tableValidator = &kTable_get_poly_ctr,
+  .insideParamNames = kParamNames_get_poly_ctr_inside,
 },
 {
   .name = std::string_view{"get_poly_lim"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_poly_lim,
   .tableValidator = &kTable_get_poly_lim,
+  .insideParamNames = kParamNames_get_poly_lim_inside,
 },
 {
   .name = std::string_view{"get_reactor_pos"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(6), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_reactor_pos,
   .tableValidator = &kTable_get_reactor_pos,
+  .insideParamNames = kParamNames_get_reactor_pos_inside,
 },
 {
   .name = std::string_view{"get_section_param"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_section_param,
   .tableValidator = &kTable_get_section_param,
+  .insideParamNames = kParamNames_get_section_param_inside,
 },
 {
   .name = std::string_view{"get_sheet_ctr"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_sheet_ctr,
   .tableValidator = &kTable_get_sheet_ctr,
+  .insideParamNames = kParamNames_get_sheet_ctr_inside,
 },
 {
   .name = std::string_view{"get_sheet_type"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_sheet_type,
   .tableValidator = &kTable_get_sheet_type,
+  .insideParamNames = kParamNames_get_sheet_type_inside,
 },
 {
   .name = std::string_view{"get_struct_core"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_struct_core,
   .tableValidator = &kTable_get_struct_core,
+  .insideParamNames = kParamNames_get_struct_core_inside,
 },
 {
   .name = std::string_view{"get_ultimate_pnt"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_ultimate_pnt,
   .tableValidator = &kTable_get_ultimate_pnt,
+  .insideParamNames = kParamNames_get_ultimate_pnt_inside,
+  .afterParamNames = kParamNames_get_ultimate_pnt_after,
 },
 {
   .name = std::string_view{"get_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_vxgeom,
   .tableValidator = &kTable_get_vxgeom,
+  .insideParamNames = kParamNames_get_vxgeom_inside,
+  .afterParamNames = kParamNames_get_vxgeom_after,
 },
 {
   .name = std::string_view{"get_vxgeom_len"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_vxgeom_len,
   .tableValidator = &kTable_get_vxgeom_len,
+  .insideParamNames = kParamNames_get_vxgeom_len_inside,
 },
 {
   .name = std::string_view{"get_vxgeom_point"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_vxgeom_point,
   .tableValidator = &kTable_get_vxgeom_point,
+  .insideParamNames = kParamNames_get_vxgeom_point_inside,
+  .afterParamNames = kParamNames_get_vxgeom_point_after,
 },
 {
   .name = std::string_view{"get_vxgeom_tan"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_vxgeom_tan,
   .tableValidator = &kTable_get_vxgeom_tan,
+  .insideParamNames = kParamNames_get_vxgeom_tan_inside,
+  .afterParamNames = kParamNames_get_vxgeom_tan_after,
 },
 {
   .name = std::string_view{"get_vxtype_main"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_vxtype_main,
   .tableValidator = &kTable_get_vxtype_main,
+  .insideParamNames = kParamNames_get_vxtype_main_inside,
 },
 {
   .name = std::string_view{"get_wall_from_wpnl"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_wall_from_wpnl,
   .tableValidator = &kTable_get_wall_from_wpnl,
+  .insideParamNames = kParamNames_get_wall_from_wpnl_inside,
 },
 {
   .name = std::string_view{"get_wall_localp"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_wall_localp,
   .tableValidator = &kTable_get_wall_localp,
+  .insideParamNames = kParamNames_get_wall_localp_inside,
+  .afterParamNames = kParamNames_get_wall_localp_after,
 },
 {
   .name = std::string_view{"get_wall_type"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_get_wall_type,
   .tableValidator = &kTable_get_wall_type,
+  .insideParamNames = kParamNames_get_wall_type_inside,
 },
 {
   .name = std::string_view{"group_updating"},
@@ -10810,57 +12428,70 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"groupf"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_groupf,
+  .insideParamNames = kParamNames_groupf_inside,
+  .afterParamNames = kParamNames_groupf_after,
 },
 {
   .name = std::string_view{"groupv"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(99), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_groupv,
+  .insideParamNames = kParamNames_groupv_inside,
+  .afterParamNames = kParamNames_groupv_after,
 },
 {
   .name = std::string_view{"inch_to_dwg"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_inch_to_dwg,
   .tableValidator = &kTable_inch_to_dwg,
+  .insideParamNames = kParamNames_inch_to_dwg_inside,
 },
 {
   .name = std::string_view{"init_iterator"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_init_iterator,
   .tableValidator = &kTable_init_iterator,
+  .insideParamNames = kParamNames_init_iterator_inside,
+  .afterParamNames = kParamNames_init_iterator_after,
 },
 {
   .name = std::string_view{"int"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_int,
+  .insideParamNames = kParamNames_int_inside,
 },
 {
   .name = std::string_view{"int_part"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_int_part,
+  .insideParamNames = kParamNames_int_part_inside,
 },
 {
   .name = std::string_view{"is_adapt_act_pos"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_is_adapt_act_pos,
   .tableValidator = &kTable_is_adapt_act_pos,
+  .insideParamNames = kParamNames_is_adapt_act_pos_inside,
 },
 {
   .name = std::string_view{"is_crossing_pce"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_is_crossing_pce,
   .tableValidator = &kTable_is_crossing_pce,
+  .insideParamNames = kParamNames_is_crossing_pce_inside,
 },
 {
   .name = std::string_view{"is_in_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_is_in_vxgeom,
   .tableValidator = &kTable_is_in_vxgeom,
+  .insideParamNames = kParamNames_is_in_vxgeom_inside,
 },
 {
   .name = std::string_view{"is_point_inside"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_is_point_inside,
   .tableValidator = &kTable_is_point_inside,
+  .insideParamNames = kParamNames_is_point_inside_inside,
 },
 {
   .name = std::string_view{"is_struct_in_pdm"},
@@ -10871,11 +12502,13 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"len"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_len,
+  .insideParamNames = kParamNames_len_inside,
 },
 {
   .name = std::string_view{"linewidth"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_linewidth,
+  .afterParamNames = kParamNames_linewidth_after,
 },
 {
   .name = std::string_view{"map_add_map"},
@@ -10886,6 +12519,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"map_clear"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_clear,
+  .insideParamNames = kParamNames_map_clear_inside,
 },
 {
   .name = std::string_view{"map_cmp"},
@@ -10906,6 +12540,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"map_edit"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_edit,
+  .insideParamNames = kParamNames_map_edit_inside,
 },
 {
   .name = std::string_view{"map_find_key"},
@@ -10922,71 +12557,84 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_from_dblist,
   .tableValidator = &kTable_map_from_dblist,
+  .insideParamNames = kParamNames_map_from_dblist_inside,
 },
 {
   .name = std::string_view{"map_from_dbrow"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_from_dbrow,
   .tableValidator = &kTable_map_from_dbrow,
+  .insideParamNames = kParamNames_map_from_dbrow_inside,
 },
 {
   .name = std::string_view{"map_get"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_get,
+  .insideParamNames = kParamNames_map_get_inside,
 },
 {
   .name = std::string_view{"map_get_first"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_get_first,
+  .insideParamNames = kParamNames_map_get_first_inside,
 },
 {
   .name = std::string_view{"map_get_next"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_get_next,
+  .insideParamNames = kParamNames_map_get_next_inside,
 },
 {
   .name = std::string_view{"map_key_at"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_key_at,
+  .insideParamNames = kParamNames_map_key_at_inside,
 },
 {
   .name = std::string_view{"map_read"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_read,
+  .insideParamNames = kParamNames_map_read_inside,
 },
 {
   .name = std::string_view{"map_save"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_save,
   .tableValidator = &kTable_map_save,
+  .insideParamNames = kParamNames_map_save_inside,
 },
 {
   .name = std::string_view{"map_set"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_set,
+  .insideParamNames = kParamNames_map_set_inside,
 },
 {
   .name = std::string_view{"map_size"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(0), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_size,
   .tableValidator = &kTable_map_size,
+  .insideParamNames = kParamNames_map_size_inside,
 },
 {
   .name = std::string_view{"map_store"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_store,
   .tableValidator = &kTable_map_store,
+  .insideParamNames = kParamNames_map_store_inside,
 },
 {
   .name = std::string_view{"map_to_dbrow"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_to_dbrow,
   .tableValidator = &kTable_map_to_dbrow,
+  .insideParamNames = kParamNames_map_to_dbrow_inside,
 },
 {
   .name = std::string_view{"messagebox"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_messagebox,
+  .afterParamNames = kParamNames_messagebox_after,
 },
 {
   .name = std::string_view{"milliseconds_since_1970"},
@@ -10997,6 +12645,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"mm_to_dwg"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_mm_to_dwg,
+  .insideParamNames = kParamNames_mm_to_dwg_inside,
 },
 {
   .name = std::string_view{"modelopen"},
@@ -11007,186 +12656,232 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"modelstore"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_modelstore,
+  .insideParamNames = kParamNames_modelstore_inside,
 },
 {
   .name = std::string_view{"new_djoint"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(8), .maxParamsInside = Arity::finite(8), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_djoint,
   .tableValidator = &kTable_new_djoint,
+  .insideParamNames = kParamNames_new_djoint_inside,
 },
 {
   .name = std::string_view{"new_feature"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::unbounded(), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_new_feature,
+  .insideParamNames = kParamNames_new_feature_inside,
 },
 {
   .name = std::string_view{"new_iterator"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .customValidator = CustomValidatorId::NewIterator,
+  .insideParamNames = kParamNames_new_iterator_inside,
 },
 {
   .name = std::string_view{"new_macro"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(8), .maxParamsInside = Arity::finite(10), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_macro,
   .tableValidator = &kTable_new_macro,
+  .insideParamNames = kParamNames_new_macro_inside,
 },
 {
   .name = std::string_view{"new_ncaccessory"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(9), .maxParamsInside = Arity::unbounded(), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_ncaccessory,
   .tableValidator = &kTable_new_ncaccessory,
+  .insideParamNames = kParamNames_new_ncaccessory_inside,
 },
 {
   .name = std::string_view{"new_piece"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(8), .maxParamsInside = Arity::finite(10), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_piece,
   .tableValidator = &kTable_new_piece,
+  .insideParamNames = kParamNames_new_piece_inside,
 },
 {
   .name = std::string_view{"new_piece2"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_piece2,
   .tableValidator = &kTable_new_piece2,
+  .insideParamNames = kParamNames_new_piece2_inside,
 },
 {
   .name = std::string_view{"new_sheet"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_sheet,
   .tableValidator = &kTable_new_sheet,
+  .insideParamNames = kParamNames_new_sheet_inside,
 },
 {
   .name = std::string_view{"new_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_new_vxgeom,
   .tableValidator = &kTable_new_vxgeom,
+  .insideParamNames = kParamNames_new_vxgeom_inside,
+  .afterParamNames = kParamNames_new_vxgeom_after,
 },
 {
   .name = std::string_view{"next_item"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_next_item,
+  .insideParamNames = kParamNames_next_item_inside,
 },
 {
   .name = std::string_view{"note"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_note,
+  .insideParamNames = kParamNames_note_inside,
+  .afterParamNames = kParamNames_note_after,
 },
 {
   .name = std::string_view{"notewinclose"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_notewinclose,
+  .insideParamNames = kParamNames_notewinclose_inside,
 },
 {
   .name = std::string_view{"notewinopen"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_notewinopen,
+  .insideParamNames = kParamNames_notewinopen_inside,
+  .afterParamNames = kParamNames_notewinopen_after,
 },
 {
   .name = std::string_view{"numeric_string"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_numeric_string,
+  .insideParamNames = kParamNames_numeric_string_inside,
 },
 {
   .name = std::string_view{"offset_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_offset_vxgeom,
   .tableValidator = &kTable_offset_vxgeom,
+  .insideParamNames = kParamNames_offset_vxgeom_inside,
+  .afterParamNames = kParamNames_offset_vxgeom_after,
 },
 {
   .name = std::string_view{"open"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_open,
+  .insideParamNames = kParamNames_open_inside,
+  .afterParamNames = kParamNames_open_after,
 },
 {
   .name = std::string_view{"pnt_inside_poly"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_pnt_inside_poly,
   .tableValidator = &kTable_pnt_inside_poly,
+  .insideParamNames = kParamNames_pnt_inside_poly_inside,
 },
 {
   .name = std::string_view{"pnt_to_plane"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(5), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_pnt_to_plane,
   .customValidator = CustomValidatorId::PntToPlane,
+  .insideParamNames = kParamNames_pnt_to_plane_inside,
 },
 {
   .name = std::string_view{"point_to_piece"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_point_to_piece,
   .tableValidator = &kTable_point_to_piece,
+  .insideParamNames = kParamNames_point_to_piece_inside,
+  .afterParamNames = kParamNames_point_to_piece_after,
 },
 {
   .name = std::string_view{"point_to_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_point_to_vxgeom,
   .tableValidator = &kTable_point_to_vxgeom,
+  .insideParamNames = kParamNames_point_to_vxgeom_inside,
+  .afterParamNames = kParamNames_point_to_vxgeom_after,
 },
 {
   .name = std::string_view{"points_to_poly"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_points_to_poly,
   .tableValidator = &kTable_points_to_poly,
+  .insideParamNames = kParamNames_points_to_poly_inside,
+  .afterParamNames = kParamNames_points_to_poly_after,
 },
 {
   .name = std::string_view{"proj_to_piece"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(7), .maxParamsInside = Arity::finite(7), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_proj_to_piece,
   .tableValidator = &kTable_proj_to_piece,
+  .insideParamNames = kParamNames_proj_to_piece_inside,
 },
 {
   .name = std::string_view{"proj_vxgeom"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(5), .maxParamsOutside = Arity::finite(5), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_proj_vxgeom,
   .tableValidator = &kTable_proj_vxgeom,
+  .insideParamNames = kParamNames_proj_vxgeom_inside,
+  .afterParamNames = kParamNames_proj_vxgeom_after,
 },
 {
   .name = std::string_view{"proj_vxgeom_dir"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_proj_vxgeom_dir,
   .tableValidator = &kTable_proj_vxgeom_dir,
+  .insideParamNames = kParamNames_proj_vxgeom_dir_inside,
+  .afterParamNames = kParamNames_proj_vxgeom_dir_after,
 },
 {
   .name = std::string_view{"randomnumber"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_randomnumber,
   .tableValidator = &kTable_randomnumber,
+  .insideParamNames = kParamNames_randomnumber_inside,
 },
 {
   .name = std::string_view{"read"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_read,
+  .insideParamNames = kParamNames_read_inside,
 },
 {
   .name = std::string_view{"replace"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_replace,
+  .insideParamNames = kParamNames_replace_inside,
 },
 {
   .name = std::string_view{"run_open"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_run_open,
+  .insideParamNames = kParamNames_run_open_inside,
 },
 {
   .name = std::string_view{"section_to_poly"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(5), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_section_to_poly,
   .tableValidator = &kTable_section_to_poly,
+  .insideParamNames = kParamNames_section_to_poly_inside,
+  .afterParamNames = kParamNames_section_to_poly_after,
 },
 {
   .name = std::string_view{"set"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_set,
+  .afterParamNames = kParamNames_set_after,
 },
 {
   .name = std::string_view{"set_base_label"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_base_label,
   .tableValidator = &kTable_set_base_label,
+  .insideParamNames = kParamNames_set_base_label_inside,
+  .afterParamNames = kParamNames_set_base_label_after,
 },
 {
   .name = std::string_view{"set_djmember"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_djmember,
   .tableValidator = &kTable_set_djmember,
+  .insideParamNames = kParamNames_set_djmember_inside,
+  .afterParamNames = kParamNames_set_djmember_after,
 },
 {
   .name = std::string_view{"set_djparam"},
@@ -11194,12 +12889,15 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_set_djparam,
   .cleanupRules = &kCleanup_set_djparam,
   .tableValidator = &kTable_set_djparam,
+  .insideParamNames = kParamNames_set_djparam_inside,
+  .afterParamNames = kParamNames_set_djparam_after,
 },
 {
   .name = std::string_view{"set_edge_shape"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_edge_shape,
   .tableValidator = &kTable_set_edge_shape,
+  .insideParamNames = kParamNames_set_edge_shape_inside,
 },
 {
   .name = std::string_view{"set_joint_param"},
@@ -11207,129 +12905,167 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_set_joint_param,
   .cleanupRules = &kCleanup_set_joint_param,
   .tableValidator = &kTable_set_joint_param,
+  .insideParamNames = kParamNames_set_joint_param_inside,
+  .afterParamNames = kParamNames_set_joint_param_after,
 },
 {
   .name = std::string_view{"set_joint_punch"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_joint_punch,
   .tableValidator = &kTable_set_joint_punch,
+  .insideParamNames = kParamNames_set_joint_punch_inside,
+  .afterParamNames = kParamNames_set_joint_punch_after,
 },
 {
   .name = std::string_view{"set_macro_form"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_macro_form,
   .tableValidator = &kTable_set_macro_form,
+  .insideParamNames = kParamNames_set_macro_form_inside,
+  .afterParamNames = kParamNames_set_macro_form_after,
 },
 {
   .name = std::string_view{"set_macro_param"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_macro_param,
   .tableValidator = &kTable_set_macro_param,
+  .insideParamNames = kParamNames_set_macro_param_inside,
+  .afterParamNames = kParamNames_set_macro_param_after,
 },
 {
   .name = std::string_view{"set_obj_param"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .cleanupRules = &kCleanup_set_obj_param,
   .tableValidator = &kTable_set_obj_param,
+  .insideParamNames = kParamNames_set_obj_param_inside,
+  .afterParamNames = kParamNames_set_obj_param_after,
 },
 {
   .name = std::string_view{"set_origin_pos"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(4), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_origin_pos,
   .tableValidator = &kTable_set_origin_pos,
+  .insideParamNames = kParamNames_set_origin_pos_inside,
+  .afterParamNames = kParamNames_set_origin_pos_after,
 },
 {
   .name = std::string_view{"set_piece_inst"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_piece_inst,
   .tableValidator = &kTable_set_piece_inst,
+  .insideParamNames = kParamNames_set_piece_inst_inside,
+  .afterParamNames = kParamNames_set_piece_inst_after,
 },
 {
   .name = std::string_view{"set_piece_pos"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(6), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_piece_pos,
   .tableValidator = &kTable_set_piece_pos,
+  .insideParamNames = kParamNames_set_piece_pos_inside,
 },
 {
   .name = std::string_view{"set_piece_sect"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(6), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_piece_sect,
   .tableValidator = &kTable_set_piece_sect,
+  .insideParamNames = kParamNames_set_piece_sect_inside,
 },
 {
   .name = std::string_view{"set_piece_set"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_piece_set,
   .tableValidator = &kTable_set_piece_set,
+  .insideParamNames = kParamNames_set_piece_set_inside,
+  .afterParamNames = kParamNames_set_piece_set_after,
 },
 {
   .name = std::string_view{"set_pnt_param"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_pnt_param,
   .tableValidator = &kTable_set_pnt_param,
+  .insideParamNames = kParamNames_set_pnt_param_inside,
+  .afterParamNames = kParamNames_set_pnt_param_after,
 },
 {
   .name = std::string_view{"set_poly_pleq"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_poly_pleq,
   .tableValidator = &kTable_set_poly_pleq,
+  .insideParamNames = kParamNames_set_poly_pleq_inside,
+  .afterParamNames = kParamNames_set_poly_pleq_after,
 },
 {
   .name = std::string_view{"set_regenerable"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_regenerable,
   .tableValidator = &kTable_set_regenerable,
+  .insideParamNames = kParamNames_set_regenerable_inside,
+  .afterParamNames = kParamNames_set_regenerable_after,
 },
 {
   .name = std::string_view{"set_same_tlink"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_same_tlink,
   .tableValidator = &kTable_set_same_tlink,
+  .insideParamNames = kParamNames_set_same_tlink_inside,
+  .afterParamNames = kParamNames_set_same_tlink_after,
 },
 {
   .name = std::string_view{"set_same_visib"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_same_visib,
   .tableValidator = &kTable_set_same_visib,
+  .insideParamNames = kParamNames_set_same_visib_inside,
+  .afterParamNames = kParamNames_set_same_visib_after,
 },
 {
   .name = std::string_view{"set_sheet_shape"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::unbounded(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_sheet_shape,
   .tableValidator = &kTable_set_sheet_shape,
+  .insideParamNames = kParamNames_set_sheet_shape_inside,
+  .afterParamNames = kParamNames_set_sheet_shape_after,
 },
 {
   .name = std::string_view{"set_visibility"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_set_visibility,
   .tableValidator = &kTable_set_visibility,
+  .insideParamNames = kParamNames_set_visibility_inside,
+  .afterParamNames = kParamNames_set_visibility_after,
 },
 {
   .name = std::string_view{"show_error"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_show_error,
   .tableValidator = &kTable_show_error,
+  .afterParamNames = kParamNames_show_error_after,
 },
 {
   .name = std::string_view{"shrink_poly"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_shrink_poly,
   .tableValidator = &kTable_shrink_poly,
+  .insideParamNames = kParamNames_shrink_poly_inside,
+  .afterParamNames = kParamNames_shrink_poly_after,
 },
 {
   .name = std::string_view{"strfield"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_strfield,
+  .insideParamNames = kParamNames_strfield_inside,
 },
 {
   .name = std::string_view{"system"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_system,
+  .insideParamNames = kParamNames_system_inside,
 },
 {
   .name = std::string_view{"tan"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_tan,
+  .insideParamNames = kParamNames_tan_inside,
 },
 {
   .name = std::string_view{"text_type"},
@@ -11340,12 +13076,14 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"trim"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_trim,
+  .insideParamNames = kParamNames_trim_inside,
 },
 {
   .name = std::string_view{"trim_piece"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(5), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_trim_piece,
   .tableValidator = &kTable_trim_piece,
+  .insideParamNames = kParamNames_trim_piece_inside,
 },
 {
   .name = std::string_view{"unset"},
@@ -11357,112 +13095,140 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_upd_object_geom,
   .tableValidator = &kTable_upd_object_geom,
+  .insideParamNames = kParamNames_upd_object_geom_inside,
 },
 {
   .name = std::string_view{"vec_add"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_add,
   .tableValidator = &kTable_vec_add,
+  .insideParamNames = kParamNames_vec_add_inside,
+  .afterParamNames = kParamNames_vec_add_after,
 },
 {
   .name = std::string_view{"vec_copy"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_copy,
   .tableValidator = &kTable_vec_copy,
+  .insideParamNames = kParamNames_vec_copy_inside,
+  .afterParamNames = kParamNames_vec_copy_after,
 },
 {
   .name = std::string_view{"vec_cross_prod"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_cross_prod,
   .tableValidator = &kTable_vec_cross_prod,
+  .insideParamNames = kParamNames_vec_cross_prod_inside,
+  .afterParamNames = kParamNames_vec_cross_prod_after,
 },
 {
   .name = std::string_view{"vec_dot_prod"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_dot_prod,
   .tableValidator = &kTable_vec_dot_prod,
+  .insideParamNames = kParamNames_vec_dot_prod_inside,
 },
 {
   .name = std::string_view{"vec_get_x"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_get_x,
   .tableValidator = &kTable_vec_get_x,
+  .insideParamNames = kParamNames_vec_get_x_inside,
 },
 {
   .name = std::string_view{"vec_get_y"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_get_y,
   .tableValidator = &kTable_vec_get_y,
+  .insideParamNames = kParamNames_vec_get_y_inside,
 },
 {
   .name = std::string_view{"vec_get_z"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_get_z,
   .tableValidator = &kTable_vec_get_z,
+  .insideParamNames = kParamNames_vec_get_z_inside,
 },
 {
   .name = std::string_view{"vec_len"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_len,
   .tableValidator = &kTable_vec_len,
+  .insideParamNames = kParamNames_vec_len_inside,
 },
 {
   .name = std::string_view{"vec_rev"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_rev,
   .tableValidator = &kTable_vec_rev,
+  .insideParamNames = kParamNames_vec_rev_inside,
+  .afterParamNames = kParamNames_vec_rev_after,
 },
 {
   .name = std::string_view{"vec_same"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_same,
   .tableValidator = &kTable_vec_same,
+  .insideParamNames = kParamNames_vec_same_inside,
 },
 {
   .name = std::string_view{"vec_sub"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_sub,
   .tableValidator = &kTable_vec_sub,
+  .insideParamNames = kParamNames_vec_sub_inside,
+  .afterParamNames = kParamNames_vec_sub_after,
 },
 {
   .name = std::string_view{"vec_times_scalar"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_times_scalar,
   .tableValidator = &kTable_vec_times_scalar,
+  .insideParamNames = kParamNames_vec_times_scalar_inside,
+  .afterParamNames = kParamNames_vec_times_scalar_after,
 },
 {
   .name = std::string_view{"vec_to"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(3), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_to,
   .tableValidator = &kTable_vec_to,
+  .insideParamNames = kParamNames_vec_to_inside,
+  .afterParamNames = kParamNames_vec_to_after,
 },
 {
   .name = std::string_view{"vec_unit"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vec_unit,
   .tableValidator = &kTable_vec_unit,
+  .insideParamNames = kParamNames_vec_unit_inside,
+  .afterParamNames = kParamNames_vec_unit_after,
 },
 {
   .name = std::string_view{"vxgeom_cross_pnts"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(4), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_vxgeom_cross_pnts,
   .tableValidator = &kTable_vxgeom_cross_pnts,
+  .insideParamNames = kParamNames_vxgeom_cross_pnts_inside,
 },
 {
   .name = std::string_view{"vxsettings_key_value"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_vxsettings_key_value,
+  .insideParamNames = kParamNames_vxsettings_key_value_inside,
 },
 {
   .name = std::string_view{"wall_end_points"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_wall_end_points,
   .tableValidator = &kTable_wall_end_points,
+  .insideParamNames = kParamNames_wall_end_points_inside,
 },
 {
   .name = std::string_view{"write"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_write,
+  .insideParamNames = kParamNames_write_inside,
+  .afterParamNames = kParamNames_write_after,
 },
 };
 

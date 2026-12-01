@@ -72,11 +72,11 @@ async function runFile(session) {
     assertEqual(strict, [
         [
             lineOf('num = get_panel_core(num)'),
-            "get_panel_core: input object 'num' should be of type [selemobj, area, wall, slope] but is 'value'",
+            "get_panel_core: in_ParentObj 'num' should be of type [selemobj, area, wall, slope] but is 'value'",
         ],
         [
             lineOf('use = get_panel_core(other)'),
-            "get_panel_core: input object 'other' should be of type [selemobj, area, wall, slope] but is 'value'",
+            "get_panel_core: in_ParentObj 'other' should be of type [selemobj, area, wall, slope] but is 'value'",
         ],
     ], 'strict errors read the type before the line');
 

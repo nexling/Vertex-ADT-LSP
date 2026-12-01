@@ -152,7 +152,6 @@ struct StrictTypeSlot
 {
   std::uint8_t paramIndex = 0;
   std::span<const std::string_view> allowedTypes{};
-  std::string_view paramName{};
 };
 
 struct StrictMode
@@ -180,6 +179,16 @@ struct CommandCatalogEntry
   const CleanupRules* cleanupRules = nullptr;
   const TableValidator* tableValidator = nullptr;
   CustomValidatorId customValidator = CustomValidatorId::None;
+  // Per-position parameter names: the keywords.json insertText placeholder,
+  // else the commands.json strict-slot paramName, else "" (ADR 0034).
+  std::span<const std::string_view> insideParamNames{};
+  std::span<const std::string_view> afterParamNames{};
+};
+
+enum class ParamSide : std::uint8_t
+{
+  Inside,
+  After,
 };
 
 struct KeywordCatalogEntry

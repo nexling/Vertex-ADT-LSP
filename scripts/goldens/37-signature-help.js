@@ -8,12 +8,14 @@
  * assembler) with the spec deltas from
  * scratch/cpp-language-server-spec/issues/54-specify-signature-help.md:
  * lowercase command-catalog lookup, labels from catalog structure (min prefix
- * when a max is unbounded, never keyword-catalog insertText), and
+ * when a max is unbounded), and
  * parenthesized `call(` labelled `path` plus the callee's buffer-wins
  * remaining-param extract.
  *
  * Rows marked NEW differ from the oracle on purpose
  * (docs/adr/0022-signature-box-follows-the-cursor.md); see also golden 64.
+ * Parameter names now come from keywords.json insertText placeholders first
+ * (docs/adr/0034-parameter-names-from-keyword-snippets.md).
  *
  * The Node helper results are replayed from
  * scripts/goldens/oracle-tapes/37-*.json (scripts/oracle-tape.js); the Node
@@ -27,6 +29,8 @@ const { LspSession } = require('../lsp-golden-harness');
 const { replayModule } = require('../oracle-tape');
 const targetSectionSupport = replayModule('targetSectionSupport', '37');
 const COMMANDS = require('../../server/catalog/commands.json');
+const KEYWORDS = require('../../server/catalog/keywords.json');
+const { snippetParamNames } = require('../snippet-param-names');
 
 const ROOT = path.resolve(__dirname, '../..');
 const FIXTURE = path.join(ROOT, 'test-fixtures', 'signature-help');
@@ -128,20 +132,33 @@ function finite(value) {
     return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-// Structure labels: finite max, else min / paramsOutside (unbounded is the finite prefix).
+function keywordSnippet(name) {
+    const hit = KEYWORDS.find((k) => k.label.toLowerCase() === name && k.insertText);
+    const names = hit ? snippetParamNames(hit.insertText) : null;
+    return names && names.hasPlaceholder ? names : { inside: [], after: [] };
+}
+
+// Structure counts: finite max, else min / paramsOutside (unbounded is the
+// finite prefix). Names: keyword placeholder, else strict paramName, else
+// param<N> (docs/adr/0034-parameter-names-from-keyword-snippets.md).
 function catalogLabels(name) {
-    const entry = COMMANDS[name.toLowerCase()];
+    const key = name.toLowerCase();
+    const entry = COMMANDS[key];
     const structure = entry.structure || {};
     const strict = entry.strictMode || {};
+    const snippet = keywordSnippet(key);
     const inside = finite(structure.maxParamsInside) ?? finite(structure.minParamsInside) ?? 0;
     const after = finite(structure.maxParamsOutside) ?? finite(structure.paramsOutside) ?? 0;
-    const label = (slots, i) => {
+    const label = (snippetNames, slots, i) => {
+        if (snippetNames[i]) {
+            return snippetNames[i];
+        }
         const hit = (slots || []).find((slot) => slot.paramIndex === i);
         return hit && hit.paramName ? hit.paramName : `param${i + 1}`;
     };
     return {
-        insideParams: Array.from({ length: inside }, (_, i) => label(strict.inputTypes, i)),
-        afterParams: Array.from({ length: after }, (_, i) => label(strict.afterParamTypes, i)),
+        insideParams: Array.from({ length: inside }, (_, i) => label(snippet.inside, strict.inputTypes, i)),
+        afterParams: Array.from({ length: after }, (_, i) => label(snippet.after, strict.afterParamTypes, i)),
     };
 }
 
@@ -269,8 +286,8 @@ async function check(probe, buffers, text, name, expected, context, isNew) {
     return result;
 }
 
-const SR_OPEN = 'set_regenerable(input object) regenerable value';
-const SR_AFTER = 'set_regenerable regenerable value';
+const SR_OPEN = 'set_regenerable(in_Obj) in_Mode';
+const SR_AFTER = 'set_regenerable in_Mode';
 const THREE = 'callee_three_params.prg';
 const THREE_LABEL = (name = 'call') => `${name}(path, obj, Panel, iswall)`;
 
@@ -283,34 +300,34 @@ const ROWS = [
     ['    set_regenerable(', [SR_OPEN, 0]],
     ['x = 1; set_regenerable(', [SR_OPEN, 0]],
     ['!set_regenerable(', null, NEW],
-    ['SET_REGENERABLE(', ['SET_REGENERABLE(input object) regenerable value', 0]],
+    ['SET_REGENERABLE(', ['SET_REGENERABLE(in_Obj) in_Mode', 0]],
     ['set_regenerable(Sheet,', null],
     ['set_regenerable("a,b"', [SR_OPEN, 0]],
     ["set_regenerable('a,b'", [SR_OPEN, 0], NEW],
     ['set_regenerable(Sheet)', [SR_AFTER, 0]],
     ['set_regenerable(Sheet) 0,', null],
-    ['set_regenerable(map_size(', ['map_size(map name)', 0]],
+    ['set_regenerable(map_size(', ['map_size(in_Map$)', 0]],
     ['set_regenerable(foo(', [SR_OPEN, 0], NEW],
-    ['map_size("n"', ['map_size(map name)', 0]],
+    ['map_size("n"', ['map_size(in_Map$)', 0]],
     ['map_size("n")', null],
     ['map_size("n", extra', null],
-    ['ask("q",', ['ask(param1, param2)', 1]],
+    ['ask("q",', ['ask(question, suggestion)', 1]],
     ['recall(', null],
     ['call_virtual("x.prg",', null],
     // No-paren form and inside-only parens.
-    ['cube 1, 2', ['cube length x, length y, length z', 1]],
+    ['cube 1, 2', ['cube inLx, inLy, inLz', 1]],
     ['cube 1, 2, 3,', null],
     ['x = cube 1, 2', null],
     ['set a cube 1', undefined],
     ['cube(', null],
-    ['cube() a, b', ['cube length x, length y, length z', 1]],
+    ['cube() a, b', ['cube inLx, inLy, inLz', 1]],
     // Unbounded maxima emit the finite prefix.
-    ['add_aux_task(', ['add_aux_task(input object) param1', 0]],
-    ['add_aux_task(o) a', ['add_aux_task param1', 0]],
+    ['add_aux_task(', ['add_aux_task(in_Obj) TASK', 0]],
+    ['add_aux_task(o) a', ['add_aux_task TASK', 0]],
     ['add_aux_task(o) a,', null],
-    ['set_sheet_shape(s) a, b,', ['set_sheet_shape param1, param2, param3', 2]],
+    ['set_sheet_shape(s) a, b,', ['set_sheet_shape inP1, inP2, inP3', 2]],
     ['set_sheet_shape(s) a, b, c,', null],
-    ['f = new_feature(a, b,', ['new_feature(param1, param2, param3)', 2]],
+    ['f = new_feature(a, b,', ['new_feature(TYPE, 0, 0)', 2]],
     ['f = new_feature(a, b, c,', null],
     // Parenthesized `call(`.
     ['call(', null, NEW],
@@ -339,7 +356,7 @@ const ROWS = [
     [`call ${THREE},`, null],
     [`my_call("${THREE}",`, null],
     [`set_regenerable(call("${THREE}",`, [THREE_LABEL(), 1]],
-    [`call("${THREE}", map_size(`, ['map_size(map name)', 0]],
+    [`call("${THREE}", map_size(`, ['map_size(in_Map$)', 0]],
 ];
 
 async function run(session) {
@@ -363,13 +380,13 @@ async function run(session) {
     assertEqual(help, {
         signatures: [{
             label: SR_OPEN,
-            parameters: [{ label: 'input object' }, { label: 'regenerable value' }],
+            parameters: [{ label: 'in_Obj' }, { label: 'in_Mode' }],
         }],
         activeSignature: 0,
         activeParameter: 0,
     }, 'payload in parens');
     help = await check(probe, buffers, 'set_regenerable(Sheet)', 'payload after paren');
-    assertEqual(help.signatures[0].parameters, [{ label: 'regenerable value' }], 'after-paren parameters only');
+    assertEqual(help.signatures[0].parameters, [{ label: 'in_Mode' }], 'after-paren parameters only');
 
     // Every catalog command, in several shapes, against the structure oracle.
     for (const name of Object.keys(COMMANDS)) {
@@ -379,7 +396,7 @@ async function run(session) {
     }
 
     // Current line only; mid-line cursor; CRLF caller; context is ignored.
-    await check(probe, buffers, 'set_regenerable(\nmap_size(', 'previous line ignored', ['map_size(map name)', 0]);
+    await check(probe, buffers, 'set_regenerable(\nmap_size(', 'previous line ignored', ['map_size(in_Map$)', 0]);
     await check(probe, buffers, `call("${THREE}", |Area, b)`, 'mid-line cursor', [THREE_LABEL(), 1]);
     await check(probe, buffers, `x = 1\r\ncall("${THREE}",|\r\ny = 2`, 'CRLF caller', [THREE_LABEL(), 1]);
     await check(probe, buffers, `call("${THREE}",`, 'retrigger context', [THREE_LABEL(), 1], {

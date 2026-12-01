@@ -425,11 +425,12 @@ struct ParamColumns
 std::optional<SyntaxIssue> validateStrictMode(
   const ValidateContext& ctx,
   const catalog::ParsedCommand& parsed,
-  const catalog::StrictMode& strictConfig,
+  const catalog::CommandCatalogEntry& entry,
   std::string_view commandName,
   int lineIndex,
   const ParamColumns& columns)
 {
+  const auto& strictConfig = *entry.strictMode;
   if (auto types = strictConfig.inputTypes; !types.empty())
   {
     for (const auto& typeCheck : types)
@@ -472,7 +473,8 @@ std::optional<SyntaxIssue> validateStrictMode(
           joined += typeCheck.allowedTypes[i];
         }
         return SyntaxIssue{
-          .error = std::string(commandName) + ": " + std::string(typeCheck.paramName) + " '" + param
+          .error = std::string(commandName) + ": "
+            + catalog::paramLabel(entry, catalog::ParamSide::Inside, typeCheck.paramIndex) + " '" + param
             + "' should be of type [" + joined + "] but is '" + paramType + "'",
         };
       }
@@ -519,7 +521,8 @@ std::optional<SyntaxIssue> validateStrictMode(
         joined += typeCheck.allowedTypes[i];
       }
       return SyntaxIssue{
-        .error = std::string(commandName) + ": " + std::string(typeCheck.paramName) + " '" + param
+        .error = std::string(commandName) + ": "
+          + catalog::paramLabel(entry, catalog::ParamSide::After, typeCheck.paramIndex) + " '" + param
           + "' should be of type [" + joined + "] but is '" + paramType + "'",
       };
     }
@@ -1037,7 +1040,7 @@ auto validateCommandSyntax(
               trimmedLine, funcCall.startIndex, validatedTextBase(ctx, lineIndex, trimmedLine), *parsed)
           : ParamColumns{};
         if (auto strictError = validateStrictMode(
-              ctx, *parsed, *config->strictMode, commandName, lineIndex, columns))
+              ctx, *parsed, *config, commandName, lineIndex, columns))
         {
           warnings.insert(warnings.begin(), std::move(*strictError));
           return warnings;
