@@ -259,7 +259,7 @@ async function run(session) {
     );
     assertEqual(
         strictOn.items.map((item) => item.message),
-        ["abs: input value 'P' should be of type [value] but is 'pvector'"],
+        ["abs: In_Value 'P' should be of type [value] but is 'pvector'"],
         'strict mode type slot mismatch uses the exact template'
     );
     assertEqual(strictOn.items[0] && strictOn.items[0].severity, ERROR, 'strict mismatch is Error');

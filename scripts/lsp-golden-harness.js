@@ -711,7 +711,7 @@ async function runCheapHoverCompletionGoldens(session) {
     assertEqual(expanded[askdimIndex + 1] && expanded[askdimIndex + 1].kind, 15, 'snippet kind');
     assertEqual(
         expanded[askdimIndex + 1] && expanded[askdimIndex + 1].insertText,
-        'askdim(${1:question},${2:suggestion})',
+        'askdim(${1:"In_Question"},${2:"In_Suggestion"})',
         'askdim snippet insertText'
     );
     const ifStructure = findItem(expanded, 'if-structure');

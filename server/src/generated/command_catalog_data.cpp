@@ -21,7 +21,7 @@ const StrictMode kStrict_abs{
 };
 
 const std::string_view kParamNames_abs_inside[] = {
-  std::string_view{"inValue"},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_access_input_0[] = {
@@ -56,8 +56,8 @@ const TableValidator kTable_access{
 };
 
 const std::string_view kParamNames_access_inside[] = {
-  std::string_view{"in_Path$"},
-  std::string_view{"in_Mode"},
+  std::string_view{"\"In_Path\""},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_access_custom_input_0[] = {
@@ -92,8 +92,8 @@ const TableValidator kTable_access_custom{
 };
 
 const std::string_view kParamNames_access_custom_inside[] = {
-  std::string_view{""},
-  std::string_view{"input mode"},
+  std::string_view{"\"In_FileName\""},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_acos_input_0[] = {
@@ -129,7 +129,7 @@ const TableValidator kTable_acos{
 };
 
 const std::string_view kParamNames_acos_inside[] = {
-  std::string_view{"value"},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_add_area_frmdata_input_0[] = {
@@ -163,12 +163,12 @@ const TableValidator kTable_add_area_frmdata{
 };
 
 const std::string_view kParamNames_add_area_frmdata_inside[] = {
-  std::string_view{"inAreaobj"},
+  std::string_view{"In_Area"},
 };
 
 const std::string_view kParamNames_add_area_frmdata_after[] = {
-  std::string_view{"inParam"},
-  std::string_view{"inValue"},
+  std::string_view{"\"In_Param\""},
+  std::string_view{"\"In_Value\""},
 };
 
 const std::string_view kStrictTypes_add_aux_task_input_0[] = {
@@ -204,11 +204,11 @@ const TableValidator kTable_add_aux_task{
 };
 
 const std::string_view kParamNames_add_aux_task_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kParamNames_add_aux_task_after[] = {
-  std::string_view{"TASK"},
+  std::string_view{"\"In_Task\""},
 };
 
 const std::string_view kStrictTypes_add_comp_member_input_0[] = {
@@ -242,11 +242,11 @@ const TableValidator kTable_add_comp_member{
 };
 
 const std::string_view kParamNames_add_comp_member_inside[] = {
-  std::string_view{"inParent"},
+  std::string_view{"In_Parent"},
 };
 
 const std::string_view kParamNames_add_comp_member_after[] = {
-  std::string_view{"inObj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_add_edge_input_0[] = {
@@ -316,10 +316,10 @@ const TableValidator kTable_add_edge{
 };
 
 const std::string_view kParamNames_add_edge_inside[] = {
-  std::string_view{"inAreaobj"},
-  std::string_view{"inStartP"},
-  std::string_view{"inEndP"},
-  std::string_view{"inGroupNum"},
+  std::string_view{"In_Area"},
+  std::string_view{"In_StartPoint"},
+  std::string_view{"In_EndPoint"},
+  std::string_view{"In_GroupNumber"},
 };
 
 const std::string_view kStrictTypes_add_sobj_input_0[] = {
@@ -386,7 +386,7 @@ const TableValidator kTable_ascii{
 };
 
 const std::string_view kParamNames_ascii_inside[] = {
-  std::string_view{"in_No"},
+  std::string_view{"In_Value"},
 };
 
 const AssignmentCheck kAssign_ask{
@@ -480,7 +480,7 @@ const TableValidator kTable_atan{
 };
 
 const std::string_view kParamNames_atan_inside[] = {
-  std::string_view{"value"},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_atan2_input_0[] = {
@@ -524,8 +524,8 @@ const TableValidator kTable_atan2{
 };
 
 const std::string_view kParamNames_atan2_inside[] = {
-  std::string_view{"y"},
-  std::string_view{"x"},
+  std::string_view{"In_YValue"},
+  std::string_view{"In_XValue"},
 };
 
 const std::string_view kStrictTypes_base_to_dwg_input_0[] = {
@@ -560,7 +560,7 @@ const TableValidator kTable_base_to_dwg{
 };
 
 const std::string_view kParamNames_base_to_dwg_inside[] = {
-  std::string_view{"in_Value"},
+  std::string_view{"In_Value"},
 };
 
 const AssignmentCheck kAssign_bgsystem{
@@ -601,7 +601,7 @@ const TableValidator kTable_build{
 };
 
 const std::string_view kParamNames_build_inside[] = {
-  std::string_view{"in_Expr$"},
+  std::string_view{"\"In_Expression\""},
 };
 
 const std::string_view kStrictTypes_change_sheet_input_0[] = {
@@ -648,8 +648,8 @@ const TableValidator kTable_change_sheet{
 
 const std::string_view kParamNames_change_sheet_inside[] = {
   std::string_view{"In_Sheet"},
-  std::string_view{"In_Library"},
-  std::string_view{"In_Code"},
+  std::string_view{"\"In_Library\""},
+  std::string_view{"\"In_Code\""},
   std::string_view{"[In_Thickness]"},
 };
 
@@ -684,7 +684,7 @@ const TableValidator kTable_check_walljnts{
 };
 
 const std::string_view kParamNames_check_walljnts_inside[] = {
-  std::string_view{"in_Wallobj"},
+  std::string_view{"In_Wall"},
 };
 
 const Slot kInside_close[] = {
@@ -696,7 +696,7 @@ const TableValidator kTable_close{
 };
 
 const std::string_view kParamNames_close_inside[] = {
-  std::string_view{"in_FileNo"},
+  std::string_view{"In_FileNo"},
 };
 
 const AssignmentCheck kAssign_cmp{
@@ -717,8 +717,8 @@ const TableValidator kTable_cmp{
 };
 
 const std::string_view kParamNames_cmp_inside[] = {
-  std::string_view{"in_Str1$"},
-  std::string_view{"in_Str2$"},
+  std::string_view{"\"In_String1\""},
+  std::string_view{"\"In_String2\""},
 };
 
 const AssignmentCheck kAssign_cmpi{
@@ -739,8 +739,8 @@ const TableValidator kTable_cmpi{
 };
 
 const std::string_view kParamNames_cmpi_inside[] = {
-  std::string_view{"in_Str1$"},
-  std::string_view{"in_Str2$"},
+  std::string_view{"\"In_String1\""},
+  std::string_view{"\"In_String2\""},
 };
 
 const std::string_view kStrictTypes_common_dbases_input_0[] = {
@@ -769,6 +769,10 @@ const std::string_view kParamNames_common_dbases_inside[] = {
   std::string_view{"input value"},
 };
 
+const std::string_view kParamNames_common_dbases_after[] = {
+  std::string_view{"In_OnOff"},
+};
+
 const std::string_view kStrictTypes_common_elements_input_0[] = {
   std::string_view{"value"},
 };
@@ -793,6 +797,10 @@ const TableValidator kTable_common_elements{
 
 const std::string_view kParamNames_common_elements_inside[] = {
   std::string_view{"input value"},
+};
+
+const std::string_view kParamNames_common_elements_after[] = {
+  std::string_view{"In_OnOff"},
 };
 
 const std::string_view kStrictTypes_common_files_input_0[] = {
@@ -821,6 +829,10 @@ const std::string_view kParamNames_common_files_inside[] = {
   std::string_view{"input value"},
 };
 
+const std::string_view kParamNames_common_files_after[] = {
+  std::string_view{"In_OnOff"},
+};
+
 const std::string_view kStrictTypes_common_indexes_input_0[] = {
   std::string_view{"value"},
 };
@@ -847,6 +859,10 @@ const std::string_view kParamNames_common_indexes_inside[] = {
   std::string_view{"input value"},
 };
 
+const std::string_view kParamNames_common_indexes_after[] = {
+  std::string_view{"In_OnOff"},
+};
+
 const std::string_view kStrictTypes_common_points_input_0[] = {
   std::string_view{"value"},
 };
@@ -871,6 +887,10 @@ const TableValidator kTable_common_points{
 
 const std::string_view kParamNames_common_points_inside[] = {
   std::string_view{"input value"},
+};
+
+const std::string_view kParamNames_common_points_after[] = {
+  std::string_view{"In_OnOff"},
 };
 
 const std::string_view kStrictTypes_connect_input_0[] = {
@@ -930,13 +950,13 @@ const TableValidator kTable_connect{
 };
 
 const std::string_view kParamNames_connect_inside[] = {
-  std::string_view{"InJoint"},
+  std::string_view{"In_Joint"},
 };
 
 const std::string_view kParamNames_connect_after[] = {
-  std::string_view{"InObject"},
-  std::string_view{"\"ROLE\""},
-  std::string_view{"[inMode]"},
+  std::string_view{"In_Object"},
+  std::string_view{"\"In_Role\""},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_copy_object_input_0[] = {
@@ -971,7 +991,7 @@ const TableValidator kTable_copy_object{
 };
 
 const std::string_view kParamNames_copy_object_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_copy_piece_pres_input_0[] = {
@@ -1012,11 +1032,11 @@ const TableValidator kTable_copy_piece_pres{
 };
 
 const std::string_view kParamNames_copy_piece_pres_inside[] = {
-  std::string_view{"in_Target"},
+  std::string_view{"In_TargetPiece"},
 };
 
 const std::string_view kParamNames_copy_piece_pres_after[] = {
-  std::string_view{"in_Source"},
+  std::string_view{"In_SourcePiece"},
 };
 
 const std::string_view kStrictTypes_cube_after_0[] = {
@@ -1058,9 +1078,9 @@ const TableValidator kTable_cube{
 };
 
 const std::string_view kParamNames_cube_after[] = {
-  std::string_view{"inLx"},
-  std::string_view{"inLy"},
-  std::string_view{"inLz"},
+  std::string_view{"In_LengthX"},
+  std::string_view{"In_LengthY"},
+  std::string_view{"In_LengthZ"},
 };
 
 const AssignmentCheck kAssign_current_user{
@@ -4023,6 +4043,9 @@ const TableValidator kTable_debug{
   .after = kAfter_debug,
 };
 
+const std::string_view kParamNames_debug_after[] = {
+  std::string_view{"In_FilePath"},
+};
 
 const std::string_view kStrictTypes_del_joint_det_input_0[] = {
   std::string_view{"joint"},
@@ -4056,7 +4079,7 @@ const TableValidator kTable_del_joint_det{
 };
 
 const std::string_view kParamNames_del_joint_det_inside[] = {
-  std::string_view{"in_Joint"},
+  std::string_view{"In_Joint"},
 };
 
 const std::string_view kStrictTypes_del_object_input_0[] = {
@@ -4089,7 +4112,7 @@ const TableValidator kTable_del_object{
 };
 
 const std::string_view kParamNames_del_object_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_dircreate_input_0[] = {
@@ -4115,7 +4138,7 @@ const TableValidator kTable_dircreate{
 };
 
 const std::string_view kParamNames_dircreate_inside[] = {
-  std::string_view{"directory path"},
+  std::string_view{"\"In_Path\""},
 };
 
 const std::string_view kStrictTypes_disconnect_input_0[] = {
@@ -4149,7 +4172,7 @@ const TableValidator kTable_disconnect{
 };
 
 const std::string_view kParamNames_disconnect_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_drop_poly_input_0[] = {
@@ -4185,9 +4208,9 @@ const TableValidator kTable_drop_poly{
 };
 
 const std::string_view kParamNames_drop_poly_inside[] = {
-  std::string_view{"out_Poly"},
-  std::string_view{"in_PolyMain"},
-  std::string_view{"in_Mode"},
+  std::string_view{"Out_Polyline"},
+  std::string_view{"In_Polyline"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_dwg_to_base_input_0[] = {
@@ -4222,7 +4245,7 @@ const TableValidator kTable_dwg_to_base{
 };
 
 const std::string_view kParamNames_dwg_to_base_inside[] = {
-  std::string_view{"in_DwgValue"},
+  std::string_view{"In_DwgValue"},
 };
 
 const std::string_view kStrictTypes_dwg_to_mm_input_0[] = {
@@ -4257,7 +4280,7 @@ const TableValidator kTable_dwg_to_mm{
 };
 
 const std::string_view kParamNames_dwg_to_mm_inside[] = {
-  std::string_view{"in_DwgValue"},
+  std::string_view{"In_DwgValue"},
 };
 
 const AssignmentCheck kAssign_dwgactivate{
@@ -4277,7 +4300,7 @@ const TableValidator kTable_dwgactivate{
 };
 
 const std::string_view kParamNames_dwgactivate_inside[] = {
-  std::string_view{"in_Port"},
+  std::string_view{"\"In_Port\""},
 };
 
 const Slot kAfter_dwgclose[] = {
@@ -4289,6 +4312,9 @@ const TableValidator kTable_dwgclose{
   .after = kAfter_dwgclose,
 };
 
+const std::string_view kParamNames_dwgclose_after[] = {
+  std::string_view{"\"In_Port\""},
+};
 
 const TableValidator kTable_dwgempty{
   .tooManyAfter = "dwgempty takes no parameters",
@@ -4317,12 +4343,12 @@ const TableValidator kTable_dwgopen_bg{
 };
 
 const std::string_view kParamNames_dwgopen_bg_inside[] = {
-  std::string_view{"in_Port"},
-  std::string_view{"in_File$"},
-  std::string_view{"in_Srow"},
-  std::string_view{"in_Scol"},
-  std::string_view{"in_Nrow"},
-  std::string_view{"in_Ncol"},
+  std::string_view{"\"In_Port\""},
+  std::string_view{"\"In_File\""},
+  std::string_view{"In_StartRow"},
+  std::string_view{"In_StartCol"},
+  std::string_view{"In_Rows"},
+  std::string_view{"In_Cols"},
 };
 
 const TableValidator kTable_dwgredraw{
@@ -4338,6 +4364,9 @@ const TableValidator kTable_dwgsetlevels{
   .after = kAfter_dwgsetlevels,
 };
 
+const std::string_view kParamNames_dwgsetlevels_after[] = {
+  std::string_view{"\"In_Levels\""},
+};
 
 const Slot kAfter_dwgsetlimits[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = false, .invalid = std::string_view{"First parameter must be a valid variable in dwgsetlimits"}},
@@ -4350,6 +4379,12 @@ const TableValidator kTable_dwgsetlimits{
   .after = kAfter_dwgsetlimits,
 };
 
+const std::string_view kParamNames_dwgsetlimits_after[] = {
+  std::string_view{"[In_XMin]"},
+  std::string_view{"[In_XMax]"},
+  std::string_view{"[In_YMin]"},
+  std::string_view{"[In_YMax]"},
+};
 
 const Slot kAfter_dwgsetscale[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Scale parameter must be a valid variable in dwgsetscale"}},
@@ -4360,6 +4395,9 @@ const TableValidator kTable_dwgsetscale{
   .after = kAfter_dwgsetscale,
 };
 
+const std::string_view kParamNames_dwgsetscale_after[] = {
+  std::string_view{"In_Scale"},
+};
 
 const AssignmentCheck kAssign_dwgstore{
   .presence = AssignmentPresence::Optional,
@@ -4380,7 +4418,9 @@ const TableValidator kTable_dwgstore{
 };
 
 const std::string_view kParamNames_dwgstore_inside[] = {
-  std::string_view{"in_File$"},
+  std::string_view{"\"In_File\""},
+  std::string_view{"[In_Mode]"},
+  std::string_view{"[\"In_Setup\"]"},
 };
 
 const TableValidator kTable_dwgupdatetext{
@@ -4428,9 +4468,9 @@ const TableValidator kTable_edit_obj_data{
 };
 
 const std::string_view kParamNames_edit_obj_data_inside[] = {
-  std::string_view{"Object"},
-  std::string_view{"Form"},
-  std::string_view{"Mode"},
+  std::string_view{"In_Object"},
+  std::string_view{"\"In_Form\""},
+  std::string_view{"In_Mode"},
 };
 
 const Slot kInside_eof[] = {
@@ -4442,7 +4482,7 @@ const TableValidator kTable_eof{
 };
 
 const std::string_view kParamNames_eof_inside[] = {
-  std::string_view{"in_FileNo"},
+  std::string_view{"In_FileNo"},
 };
 
 const Slot kAfter_exit[] = {
@@ -4485,7 +4525,7 @@ const TableValidator kTable_file_exists{
 };
 
 const std::string_view kParamNames_file_exists_inside[] = {
-  std::string_view{"in_Path$"},
+  std::string_view{"\"In_Path\""},
 };
 
 const std::string_view kStrictTypes_filecopy_after_0[] = {
@@ -4519,8 +4559,8 @@ const TableValidator kTable_filecopy{
 };
 
 const std::string_view kParamNames_filecopy_after[] = {
-  std::string_view{"source path"},
-  std::string_view{"destination path"},
+  std::string_view{"\"In_SourcePath\""},
+  std::string_view{"\"In_TargetPath\""},
 };
 
 const AssignmentCheck kAssign_filepath_custom{
@@ -4541,7 +4581,7 @@ const TableValidator kTable_filepath_custom{
 };
 
 const std::string_view kParamNames_filepath_custom_inside[] = {
-  std::string_view{"in_Path$"},
+  std::string_view{"\"In_Path\""},
 };
 
 const Slot kInside_fileremove[] = {
@@ -4571,8 +4611,8 @@ const TableValidator kTable_findstr{
 };
 
 const std::string_view kParamNames_findstr_inside[] = {
-  std::string_view{"In_Str"},
-  std::string_view{"In_SubStr"},
+  std::string_view{"\"In_String\""},
+  std::string_view{"\"In_SubString\""},
 };
 
 const AssignmentCheck kAssign_findstri{
@@ -4593,8 +4633,8 @@ const TableValidator kTable_findstri{
 };
 
 const std::string_view kParamNames_findstri_inside[] = {
-  std::string_view{"In_Str"},
-  std::string_view{"In_SubStr"},
+  std::string_view{"\"In_String\""},
+  std::string_view{"\"In_SubString\""},
 };
 
 const std::string_view kStrictTypes_findstrr_input_0[] = {
@@ -4636,8 +4676,8 @@ const TableValidator kTable_findstrr{
 };
 
 const std::string_view kParamNames_findstrr_inside[] = {
-  std::string_view{"In_Str"},
-  std::string_view{"In_SubStr"},
+  std::string_view{"\"In_String\""},
+  std::string_view{"\"In_SubString\""},
 };
 
 const std::string_view kStrictTypes_findstrri_input_0[] = {
@@ -4679,8 +4719,8 @@ const TableValidator kTable_findstrri{
 };
 
 const std::string_view kParamNames_findstrri_inside[] = {
-  std::string_view{"In_Str"},
-  std::string_view{"In_SubStr"},
+  std::string_view{"\"In_String\""},
+  std::string_view{"\"In_SubString\""},
 };
 
 const AssignmentCheck kAssign_folder_files{
@@ -4704,7 +4744,10 @@ const TableValidator kTable_folder_files{
 };
 
 const std::string_view kParamNames_folder_files_inside[] = {
-  std::string_view{"in_Path$"},
+  std::string_view{"\"In_Path\""},
+  std::string_view{"[\"In_Filter\"]"},
+  std::string_view{"[\"In_Map\"]"},
+  std::string_view{"[In_Mode]"},
 };
 
 const Slot kAfter_function[] = {
@@ -4770,7 +4813,7 @@ const TableValidator kTable_get_actual_area{
 };
 
 const std::string_view kParamNames_get_actual_area_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_get_actual_pcend_input_0[] = {
@@ -4807,8 +4850,8 @@ const TableValidator kTable_get_actual_pcend{
 };
 
 const std::string_view kParamNames_get_actual_pcend_inside[] = {
-  std::string_view{"in_Pce"},
-  std::string_view{"in_EndNum"},
+  std::string_view{"In_Piece"},
+  std::string_view{"In_EndNumber"},
 };
 
 const std::string_view kStrictTypes_get_actual_piece_input_0[] = {
@@ -4843,7 +4886,7 @@ const TableValidator kTable_get_actual_piece{
 };
 
 const std::string_view kParamNames_get_actual_piece_inside[] = {
-  std::string_view{"End"},
+  std::string_view{"In_PieceEnd"},
 };
 
 const std::string_view kStrictTypes_get_area_clips_with_edges_input_0[] = {
@@ -4899,10 +4942,10 @@ const TableValidator kTable_get_area_clips_with_edges{
 };
 
 const std::string_view kParamNames_get_area_clips_with_edges_inside[] = {
-  std::string_view{"inArea"},
-  std::string_view{"inP"},
-  std::string_view{"inDir"},
-  std::string_view{"outFirstP"},
+  std::string_view{"In_Area"},
+  std::string_view{"In_Point"},
+  std::string_view{"In_Dir"},
+  std::string_view{"Out_FirstPoint"},
 };
 
 const std::string_view kStrictTypes_get_area_param_input_0[] = {
@@ -4922,8 +4965,10 @@ const StrictMode kStrict_get_area_param{
 };
 
 const std::string_view kParamNames_get_area_param_inside[] = {
-  std::string_view{"in_Areaobj"},
-  std::string_view{"PARAM"},
+  std::string_view{"In_Area"},
+  std::string_view{"\"In_Param1\""},
+  std::string_view{"[\"In_Param2\"]"},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_get_area_plane_input_0[] = {
@@ -4966,13 +5011,13 @@ const TableValidator kTable_get_area_plane{
 };
 
 const std::string_view kParamNames_get_area_plane_inside[] = {
-  std::string_view{"in_Areaobj"},
+  std::string_view{"In_Area"},
 };
 
 const std::string_view kParamNames_get_area_plane_after[] = {
-  std::string_view{"out_P"},
-  std::string_view{"out_N"},
-  std::string_view{"TOP"},
+  std::string_view{"Out_Point"},
+  std::string_view{"Out_Normal"},
+  std::string_view{"\"TOP/BOT\""},
 };
 
 const std::string_view kStrictTypes_get_ctr_edge_input_0[] = {
@@ -5009,8 +5054,8 @@ const TableValidator kTable_get_ctr_edge{
 };
 
 const std::string_view kParamNames_get_ctr_edge_inside[] = {
-  std::string_view{"in_Obj"},
-  std::string_view{"in_Mode"},
+  std::string_view{"In_Object"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_get_edge_dir_input_0[] = {
@@ -5042,12 +5087,12 @@ const TableValidator kTable_get_edge_dir{
 };
 
 const std::string_view kParamNames_get_edge_dir_inside[] = {
-  std::string_view{"in_Edge"},
+  std::string_view{"In_Edge"},
 };
 
 const std::string_view kParamNames_get_edge_dir_after[] = {
-  std::string_view{"out_P"},
-  std::string_view{"out_Dir"},
+  std::string_view{"In_Point"},
+  std::string_view{"Out_Dir"},
 };
 
 const std::string_view kStrictTypes_get_floor_level_name_input_0[] = {
@@ -5089,7 +5134,7 @@ const TableValidator kTable_get_floor_level_name{
 };
 
 const std::string_view kParamNames_get_floor_level_name_inside[] = {
-  std::string_view{"inObj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_get_joint_param_input_0[] = {
@@ -5125,8 +5170,8 @@ const TableValidator kTable_get_joint_param{
 };
 
 const std::string_view kParamNames_get_joint_param_inside[] = {
-  std::string_view{"Joint"},
-  std::string_view{"PARAM"},
+  std::string_view{"In_Joint"},
+  std::string_view{"\"In_Param\""},
 };
 
 const std::string_view kStrictTypes_get_log_wall_param_input_0[] = {
@@ -5169,8 +5214,8 @@ const TableValidator kTable_get_log_wall_param{
 };
 
 const std::string_view kParamNames_get_log_wall_param_inside[] = {
-  std::string_view{"in_Wallobj"},
-  std::string_view{"PARAM"},
+  std::string_view{"In_Wall"},
+  std::string_view{"\"In_Param\""},
 };
 
 const std::string_view kStrictTypes_get_macro_param_input_0[] = {
@@ -5206,8 +5251,8 @@ const TableValidator kTable_get_macro_param{
 };
 
 const std::string_view kParamNames_get_macro_param_inside[] = {
-  std::string_view{"in_Mac"},
-  std::string_view{"PARAM"},
+  std::string_view{"In_Macro"},
+  std::string_view{"\"In_Param\""},
 };
 
 const std::string_view kStrictTypes_get_material_param_input_0[] = {
@@ -5244,8 +5289,8 @@ const TableValidator kTable_get_material_param{
 };
 
 const std::string_view kParamNames_get_material_param_inside[] = {
-  std::string_view{"in_Pce"},
-  std::string_view{"PARAM"},
+  std::string_view{"In_Piece"},
+  std::string_view{"\"In_Param\""},
 };
 
 const AssignmentCheck kAssign_get_obj_param{
@@ -5269,8 +5314,10 @@ const TableValidator kTable_get_obj_param{
 };
 
 const std::string_view kParamNames_get_obj_param_inside[] = {
-  std::string_view{"in_Obj"},
-  std::string_view{"FIELD"},
+  std::string_view{"In_Object"},
+  std::string_view{"\"In_Param\""},
+  std::string_view{"[In_Mode]"},
+  std::string_view{"[In_Object2]"},
 };
 
 const std::string_view kStrictTypes_get_obj_size_input_0[] = {
@@ -5358,13 +5405,13 @@ const TableValidator kTable_get_obj_size{
 };
 
 const std::string_view kParamNames_get_obj_size_inside[] = {
-  std::string_view{"in_Obj"},
-  std::string_view{"out_MinP"},
-  std::string_view{"out_MaxP"},
-  std::string_view{"in_P"},
-  std::string_view{"in_X"},
-  std::string_view{"in_Y"},
-  std::string_view{"in_Z"},
+  std::string_view{"In_Object"},
+  std::string_view{"Out_MinPoint"},
+  std::string_view{"Out_MaxPoint"},
+  std::string_view{"In_Point"},
+  std::string_view{"In_X"},
+  std::string_view{"In_Y"},
+  std::string_view{"In_Z"},
 };
 
 const AssignmentCheck kAssign_get_object_type{
@@ -5384,7 +5431,7 @@ const TableValidator kTable_get_object_type{
 };
 
 const std::string_view kParamNames_get_object_type_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_get_origin_input_0[] = {
@@ -5436,9 +5483,9 @@ const TableValidator kTable_get_origin{
 };
 
 const std::string_view kParamNames_get_origin_inside[] = {
-  std::string_view{"in_Areaobj"},
-  std::string_view{"AREAORIG"},
-  std::string_view{"in_Index"},
+  std::string_view{"In_Area"},
+  std::string_view{"\"In_OriginType\""},
+  std::string_view{"In_Index"},
 };
 
 const std::string_view kStrictTypes_get_origin_pnt_input_0[] = {
@@ -5478,11 +5525,11 @@ const TableValidator kTable_get_origin_pnt{
 };
 
 const std::string_view kParamNames_get_origin_pnt_inside[] = {
-  std::string_view{"in_OBJ"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kParamNames_get_origin_pnt_after[] = {
-  std::string_view{"out_P"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kStrictTypes_get_origin_pos_input_0[] = {
@@ -5525,14 +5572,14 @@ const TableValidator kTable_get_origin_pos{
 };
 
 const std::string_view kParamNames_get_origin_pos_inside[] = {
-  std::string_view{"in_OBJ"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kParamNames_get_origin_pos_after[] = {
-  std::string_view{"out_P"},
-  std::string_view{"out_X"},
-  std::string_view{"out_Y"},
-  std::string_view{"out_Z"},
+  std::string_view{"Out_Point"},
+  std::string_view{"Out_X"},
+  std::string_view{"Out_Y"},
+  std::string_view{"Out_Z"},
 };
 
 const std::string_view kStrictTypes_get_panel_input_0[] = {
@@ -5607,7 +5654,7 @@ const TableValidator kTable_get_panel_core{
 };
 
 const std::string_view kParamNames_get_panel_core_inside[] = {
-  std::string_view{"in_ParentObj"},
+  std::string_view{"In_Parent"},
 };
 
 const std::string_view kStrictTypes_get_parent_input_0[] = {
@@ -5651,7 +5698,7 @@ const TableValidator kTable_get_parent{
 };
 
 const std::string_view kParamNames_get_parent_inside[] = {
-  std::string_view{"in_Child"},
+  std::string_view{"In_Child"},
 };
 
 const std::string_view kStrictTypes_get_piece_dir_after_0[] = {
@@ -5683,11 +5730,11 @@ const TableValidator kTable_get_piece_dir{
 };
 
 const std::string_view kParamNames_get_piece_dir_inside[] = {
-  std::string_view{"out_PYDir"},
+  std::string_view{"Out_PieceHeightDir"},
 };
 
 const std::string_view kParamNames_get_piece_dir_after[] = {
-  std::string_view{"in_Pce"},
+  std::string_view{"In_Piece"},
 };
 
 const std::string_view kStrictTypes_get_piece_end_trims_input_0[] = {
@@ -5731,8 +5778,8 @@ const TableValidator kTable_get_piece_end_trims{
 };
 
 const std::string_view kParamNames_get_piece_end_trims_inside[] = {
-  std::string_view{"in_PceEnd"},
-  std::string_view{"out_PN"},
+  std::string_view{"In_PieceEnd"},
+  std::string_view{"Out_PointNumber"},
 };
 
 const std::string_view kStrictTypes_get_piece_localp_after_0[] = {
@@ -5780,13 +5827,13 @@ const TableValidator kTable_get_piece_localp{
 };
 
 const std::string_view kParamNames_get_piece_localp_inside[] = {
-  std::string_view{"outPoint"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kParamNames_get_piece_localp_after[] = {
-  std::string_view{"Piece"},
-  std::string_view{"inPoint"},
-  std::string_view{"Mode"},
+  std::string_view{"In_Piece"},
+  std::string_view{"\"In_PointType\""},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_get_piece_point_after_0[] = {
@@ -5834,13 +5881,13 @@ const TableValidator kTable_get_piece_point{
 };
 
 const std::string_view kParamNames_get_piece_point_inside[] = {
-  std::string_view{"out_P"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kParamNames_get_piece_point_after[] = {
-  std::string_view{"in_Pce"},
-  std::string_view{"in_P"},
-  std::string_view{"in_LocalP"},
+  std::string_view{"In_Piece"},
+  std::string_view{"In_PointNumber"},
+  std::string_view{"In_LocalPoint"},
 };
 
 const std::string_view kStrictTypes_get_piece_tan_after_0[] = {
@@ -5885,12 +5932,12 @@ const TableValidator kTable_get_piece_tan{
 };
 
 const std::string_view kParamNames_get_piece_tan_inside[] = {
-  std::string_view{"out_ZTan"},
+  std::string_view{"Out_Tangent"},
 };
 
 const std::string_view kParamNames_get_piece_tan_after[] = {
-  std::string_view{"in_Pce"},
-  std::string_view{"in_Pnt"},
+  std::string_view{"In_Piece"},
+  std::string_view{"In_Point"},
 };
 
 const std::string_view kStrictTypes_get_pnt_param_after_0[] = {
@@ -5932,13 +5979,13 @@ const TableValidator kTable_get_pnt_param{
 };
 
 const std::string_view kParamNames_get_pnt_param_inside[] = {
-  std::string_view{"outP"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kParamNames_get_pnt_param_after[] = {
-  std::string_view{"inPName"},
-  std::string_view{"inObj"},
-  std::string_view{"inMode"},
+  std::string_view{"\"In_PointName\""},
+  std::string_view{"In_Object"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_get_poly_ctr_input_0[] = {
@@ -6030,10 +6077,10 @@ const TableValidator kTable_get_poly_lim{
 };
 
 const std::string_view kParamNames_get_poly_lim_inside[] = {
-  std::string_view{"input polygon"},
-  std::string_view{""},
-  std::string_view{""},
-  std::string_view{"input direction vector"},
+  std::string_view{"In_Polyline"},
+  std::string_view{"Out_Point1"},
+  std::string_view{"Out_Point2"},
+  std::string_view{"In_Dir"},
 };
 
 const std::string_view kStrictTypes_get_reactor_pos_input_0[] = {
@@ -6080,12 +6127,12 @@ const TableValidator kTable_get_reactor_pos{
 };
 
 const std::string_view kParamNames_get_reactor_pos_inside[] = {
-  std::string_view{"in_Joint"},
-  std::string_view{"in_Obj"},
-  std::string_view{"out_P"},
-  std::string_view{"out_X"},
-  std::string_view{"out_Y"},
-  std::string_view{"out_Z"},
+  std::string_view{"In_Joint"},
+  std::string_view{"In_Object"},
+  std::string_view{"Out_Point"},
+  std::string_view{"Out_X"},
+  std::string_view{"Out_Y"},
+  std::string_view{"Out_Z"},
 };
 
 const std::string_view kStrictTypes_get_section_param_input_0[] = {
@@ -6122,8 +6169,9 @@ const TableValidator kTable_get_section_param{
 };
 
 const std::string_view kParamNames_get_section_param_inside[] = {
-  std::string_view{"in_Piece"},
-  std::string_view{"in_Param"},
+  std::string_view{"In_Piece"},
+  std::string_view{"\"In_Param\""},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_get_sheet_ctr_input_0[] = {
@@ -6167,9 +6215,9 @@ const TableValidator kTable_get_sheet_ctr{
 };
 
 const std::string_view kParamNames_get_sheet_ctr_inside[] = {
-  std::string_view{"in_Sheet"},
-  std::string_view{"out_P"},
-  std::string_view{"in_Ctr"},
+  std::string_view{"In_Sheet"},
+  std::string_view{"Out_Point"},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_get_sheet_type_input_0[] = {
@@ -6204,7 +6252,7 @@ const TableValidator kTable_get_sheet_type{
 };
 
 const std::string_view kParamNames_get_sheet_type_inside[] = {
-  std::string_view{"in_Sheet"},
+  std::string_view{"In_Sheet"},
 };
 
 const std::string_view kStrictTypes_get_struct_core_input_0[] = {
@@ -6274,11 +6322,11 @@ const TableValidator kTable_get_ultimate_pnt{
 };
 
 const std::string_view kParamNames_get_ultimate_pnt_inside[] = {
-  std::string_view{"in_PceEnd"},
+  std::string_view{"In_PieceEnd"},
 };
 
 const std::string_view kParamNames_get_ultimate_pnt_after[] = {
-  std::string_view{"out_P"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kStrictTypes_get_vxgeom_after_0[] = {
@@ -6312,11 +6360,11 @@ const TableValidator kTable_get_vxgeom{
 };
 
 const std::string_view kParamNames_get_vxgeom_inside[] = {
-  std::string_view{"out_Vxgeom"},
+  std::string_view{"Out_Geom"},
 };
 
 const std::string_view kParamNames_get_vxgeom_after[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_get_vxgeom_len_input_0[] = {
@@ -6350,7 +6398,7 @@ const TableValidator kTable_get_vxgeom_len{
 };
 
 const std::string_view kParamNames_get_vxgeom_len_inside[] = {
-  std::string_view{"in_Geom"},
+  std::string_view{"In_Geom"},
 };
 
 const std::string_view kStrictTypes_get_vxgeom_point_after_0[] = {
@@ -6389,12 +6437,12 @@ const TableValidator kTable_get_vxgeom_point{
 };
 
 const std::string_view kParamNames_get_vxgeom_point_inside[] = {
-  std::string_view{"out_PP"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kParamNames_get_vxgeom_point_after[] = {
-  std::string_view{"in_GeomEdge"},
-  std::string_view{"in_PntName"},
+  std::string_view{"In_Geom"},
+  std::string_view{"\"In_PointName\""},
 };
 
 const std::string_view kStrictTypes_get_vxgeom_tan_after_0[] = {
@@ -6434,12 +6482,12 @@ const TableValidator kTable_get_vxgeom_tan{
 };
 
 const std::string_view kParamNames_get_vxgeom_tan_inside[] = {
-  std::string_view{"out_Tan"},
+  std::string_view{"Out_Tangent"},
 };
 
 const std::string_view kParamNames_get_vxgeom_tan_after[] = {
-  std::string_view{"in_GeomP"},
-  std::string_view{"in_P"},
+  std::string_view{"In_Geom"},
+  std::string_view{"In_Point"},
 };
 
 const std::string_view kStrictTypes_get_vxtype_main_input_0[] = {
@@ -6483,7 +6531,7 @@ const TableValidator kTable_get_vxtype_main{
 };
 
 const std::string_view kParamNames_get_vxtype_main_inside[] = {
-  std::string_view{"in_Obj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kStrictTypes_get_wall_from_wpnl_input_0[] = {
@@ -6518,7 +6566,7 @@ const TableValidator kTable_get_wall_from_wpnl{
 };
 
 const std::string_view kParamNames_get_wall_from_wpnl_inside[] = {
-  std::string_view{"in_Wpnl"},
+  std::string_view{"In_Panel"},
 };
 
 const std::string_view kStrictTypes_get_wall_localp_after_0[] = {
@@ -6565,13 +6613,13 @@ const TableValidator kTable_get_wall_localp{
 };
 
 const std::string_view kParamNames_get_wall_localp_inside[] = {
-  std::string_view{"Pnt"},
+  std::string_view{"Out_Point"},
 };
 
 const std::string_view kParamNames_get_wall_localp_after[] = {
-  std::string_view{"Obj"},
-  std::string_view{"LINE_NAME"},
-  std::string_view{"HEIGHT"},
+  std::string_view{"In_Wall"},
+  std::string_view{"\"In_LineName\""},
+  std::string_view{"\"In_Height\""},
 };
 
 const std::string_view kStrictTypes_get_wall_type_input_0[] = {
@@ -6606,7 +6654,7 @@ const TableValidator kTable_get_wall_type{
 };
 
 const std::string_view kParamNames_get_wall_type_inside[] = {
-  std::string_view{"inWallObj"},
+  std::string_view{"In_Wall"},
 };
 
 const Slot kAfter_group_updating[] = {
@@ -6618,6 +6666,9 @@ const TableValidator kTable_group_updating{
   .after = kAfter_group_updating,
 };
 
+const std::string_view kParamNames_group_updating_after[] = {
+  std::string_view{"In_OnOff"},
+};
 
 const Slot kInside_groupf[] = {
   {.index = 0, .kind = SlotKind::NormalVariable, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"Group index parameter must be a valid variable in groupf"}},
@@ -6633,11 +6684,11 @@ const TableValidator kTable_groupf{
 };
 
 const std::string_view kParamNames_groupf_inside[] = {
-  std::string_view{"out_Index"},
+  std::string_view{"Out_Index"},
 };
 
 const std::string_view kParamNames_groupf_after[] = {
-  std::string_view{"in_File$"},
+  std::string_view{"\"In_File\""},
 };
 
 const Slot kInside_groupv[] = {
@@ -6656,11 +6707,14 @@ const TableValidator kTable_groupv{
 };
 
 const std::string_view kParamNames_groupv_inside[] = {
-  std::string_view{"index"},
+  std::string_view{"Out_Index"},
 };
 
 const std::string_view kParamNames_groupv_after[] = {
-  std::string_view{"File$"},
+  std::string_view{"\"In_File\""},
+  std::string_view{"[\"In_Variable\"]"},
+  std::string_view{"[\"In_Value\"]"},
+  std::string_view{"[In_Variable*]"},
 };
 
 const std::string_view kStrictTypes_inch_to_dwg_input_0[] = {
@@ -6695,7 +6749,7 @@ const TableValidator kTable_inch_to_dwg{
 };
 
 const std::string_view kParamNames_inch_to_dwg_inside[] = {
-  std::string_view{"in_InchValue"},
+  std::string_view{"In_InchValue"},
 };
 
 const std::string_view kStrictTypes_init_iterator_after_0[] = {
@@ -6735,14 +6789,14 @@ const TableValidator kTable_init_iterator{
 };
 
 const std::string_view kParamNames_init_iterator_inside[] = {
-  std::string_view{"in_Iterator"},
+  std::string_view{"In_Iterator"},
 };
 
 const std::string_view kParamNames_init_iterator_after[] = {
-  std::string_view{"TYPE"},
-  std::string_view{"in_Obj"},
-  std::string_view{"TASK"},
-  std::string_view{"PARAM"},
+  std::string_view{"\"In_Type\""},
+  std::string_view{"In_Object"},
+  std::string_view{"\"In_Task\""},
+  std::string_view{"\"In_Param\""},
 };
 
 const AssignmentCheck kAssign_int{
@@ -6758,7 +6812,7 @@ const TableValidator kTable_int{
 };
 
 const std::string_view kParamNames_int_inside[] = {
-  std::string_view{"value"},
+  std::string_view{"In_Value"},
 };
 
 const AssignmentCheck kAssign_int_part{
@@ -6778,7 +6832,7 @@ const TableValidator kTable_int_part{
 };
 
 const std::string_view kParamNames_int_part_inside[] = {
-  std::string_view{"value"},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_is_adapt_act_pos_input_0[] = {
@@ -6823,8 +6877,9 @@ const TableValidator kTable_is_adapt_act_pos{
 };
 
 const std::string_view kParamNames_is_adapt_act_pos_inside[] = {
-  std::string_view{"input profile 1"},
-  std::string_view{"input profile 2"},
+  std::string_view{"In_Object1"},
+  std::string_view{"In_Object2"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_is_crossing_pce_input_0[] = {
@@ -6868,8 +6923,8 @@ const TableValidator kTable_is_crossing_pce{
 };
 
 const std::string_view kParamNames_is_crossing_pce_inside[] = {
-  std::string_view{"in_Pce1"},
-  std::string_view{"in_Pce2"},
+  std::string_view{"In_Piece1"},
+  std::string_view{"In_Piece2"},
 };
 
 const std::string_view kStrictTypes_is_in_vxgeom_input_0[] = {
@@ -6932,10 +6987,10 @@ const TableValidator kTable_is_in_vxgeom{
 };
 
 const std::string_view kParamNames_is_in_vxgeom_inside[] = {
-  std::string_view{"in_Geom"},
-  std::string_view{"in_P"},
-  std::string_view{"in_Mode"},
-  std::string_view{"in_Tole"},
+  std::string_view{"In_Geom"},
+  std::string_view{"In_Point"},
+  std::string_view{"In_Mode"},
+  std::string_view{"In_Tolerance"},
 };
 
 const std::string_view kStrictTypes_is_point_inside_input_0[] = {
@@ -6978,8 +7033,9 @@ const TableValidator kTable_is_point_inside{
 };
 
 const std::string_view kParamNames_is_point_inside_inside[] = {
-  std::string_view{"in_Obj"},
-  std::string_view{"in_P"},
+  std::string_view{"In_Object"},
+  std::string_view{"In_Point"},
+  std::string_view{"In_Mode"},
 };
 
 const AssignmentCheck kAssign_is_struct_in_pdm{
@@ -7012,7 +7068,7 @@ const TableValidator kTable_len{
 };
 
 const std::string_view kParamNames_len_inside[] = {
-  std::string_view{"in_String"},
+  std::string_view{"\"In_String\""},
 };
 
 const Slot kAfter_linewidth[] = {
@@ -7025,7 +7081,7 @@ const TableValidator kTable_linewidth{
 };
 
 const std::string_view kParamNames_linewidth_after[] = {
-  std::string_view{"in_Width"},
+  std::string_view{"In_LineWidth"},
 };
 
 const AssignmentCheck kAssign_map_add_map{
@@ -7557,8 +7613,8 @@ const TableValidator kTable_messagebox{
 };
 
 const std::string_view kParamNames_messagebox_after[] = {
-  std::string_view{"in_Message"},
-  std::string_view{"in_Header"},
+  std::string_view{"\"In_Message\""},
+  std::string_view{"\"In_Header\""},
 };
 
 const AssignmentCheck kAssign_milliseconds_since_1970{
@@ -7591,7 +7647,7 @@ const TableValidator kTable_mm_to_dwg{
 };
 
 const std::string_view kParamNames_mm_to_dwg_inside[] = {
-  std::string_view{"in_MmValue"},
+  std::string_view{"In_MmValue"},
 };
 
 const Slot kAfter_modelopen[] = {
@@ -7624,7 +7680,8 @@ const TableValidator kTable_modelstore{
 };
 
 const std::string_view kParamNames_modelstore_inside[] = {
-  std::string_view{"in_Path$"},
+  std::string_view{"\"In_File\""},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_new_djoint_input_0[] = {
@@ -7699,14 +7756,14 @@ const TableValidator kTable_new_djoint{
 };
 
 const std::string_view kParamNames_new_djoint_inside[] = {
-  std::string_view{"in_Library"},
-  std::string_view{"in_Code"},
-  std::string_view{"in_P"},
-  std::string_view{"in_X"},
-  std::string_view{"in_Y"},
-  std::string_view{"in_Z"},
-  std::string_view{"in_Type"},
-  std::string_view{"in_Mode"},
+  std::string_view{"\"In_Library\""},
+  std::string_view{"\"In_Code\""},
+  std::string_view{"In_Point"},
+  std::string_view{"In_X"},
+  std::string_view{"In_Y"},
+  std::string_view{"In_Z"},
+  std::string_view{"In_Type"},
+  std::string_view{"[In_Mode]"},
 };
 
 const AssignmentCheck kAssign_new_feature{
@@ -7730,17 +7787,17 @@ const TableValidator kTable_new_feature{
 };
 
 const std::string_view kParamNames_new_feature_inside[] = {
-  std::string_view{"\"TYPE\""},
-  std::string_view{"\"0\""},
-  std::string_view{"\"0\""},
+  std::string_view{"\"In_Type\""},
+  std::string_view{"\"In_Param1\""},
+  std::string_view{"\"In_Param2\""},
 };
 
 
 const std::string_view kParamNames_new_iterator_inside[] = {
-  std::string_view{"TYPE"},
-  std::string_view{"in_Obj"},
-  std::string_view{"TASK"},
-  std::string_view{"PARAM"},
+  std::string_view{"\"In_Type\""},
+  std::string_view{"In_Object"},
+  std::string_view{"\"In_Task\""},
+  std::string_view{"\"In_Param\""},
 };
 
 const std::string_view kStrictTypes_new_macro_input_0[] = {
@@ -7816,16 +7873,16 @@ const TableValidator kTable_new_macro{
 };
 
 const std::string_view kParamNames_new_macro_inside[] = {
-  std::string_view{"in_Library"},
-  std::string_view{"in_Code"},
-  std::string_view{"in_P"},
-  std::string_view{"in_X"},
-  std::string_view{"in_Y"},
-  std::string_view{"in_Z"},
-  std::string_view{"in_Pres2d"},
-  std::string_view{"in_Pres3d"},
-  std::string_view{"in_Acc"},
-  std::string_view{"in_LeftRightCheck"},
+  std::string_view{"\"In_Library\""},
+  std::string_view{"\"In_Code\""},
+  std::string_view{"In_Point"},
+  std::string_view{"In_X"},
+  std::string_view{"In_Y"},
+  std::string_view{"In_Z"},
+  std::string_view{"[In_Pres2d]"},
+  std::string_view{"[In_Pres3d]"},
+  std::string_view{"[In_Accurate]"},
+  std::string_view{"[In_LeftRightCheck]"},
 };
 
 const std::string_view kStrictTypes_new_ncaccessory_input_0[] = {
@@ -8023,14 +8080,16 @@ const TableValidator kTable_new_piece{
 };
 
 const std::string_view kParamNames_new_piece_inside[] = {
-  std::string_view{"in_StartP"},
-  std::string_view{"in_IP1"},
-  std::string_view{"in_EndP"},
-  std::string_view{"in_IP2"},
-  std::string_view{"in_PceYDir"},
-  std::string_view{"in_Set"},
-  std::string_view{"in_Library"},
-  std::string_view{"in_Code"},
+  std::string_view{"In_PointSP"},
+  std::string_view{"In_InputPoint1"},
+  std::string_view{"In_PointEP"},
+  std::string_view{"In_InputPoint2"},
+  std::string_view{"In_PieceHeightDir"},
+  std::string_view{"\"In_Setup\""},
+  std::string_view{"\"In_Library\""},
+  std::string_view{"\"In_Code\""},
+  std::string_view{"[\"In_Material\"]"},
+  std::string_view{"[\"In_Prop2\"]"},
 };
 
 const std::string_view kStrictTypes_new_piece2_input_0[] = {
@@ -8081,9 +8140,9 @@ const TableValidator kTable_new_piece2{
 };
 
 const std::string_view kParamNames_new_piece2_inside[] = {
-  std::string_view{"in_StartP1"},
-  std::string_view{"in_EndP2"},
-  std::string_view{"in_Pce"},
+  std::string_view{"In_PointSP"},
+  std::string_view{"In_PointEP"},
+  std::string_view{"In_Piece"},
 };
 
 const std::string_view kStrictTypes_new_sheet_input_0[] = {
@@ -9063,11 +9122,11 @@ const TableValidator kTable_set_base_label{
 };
 
 const std::string_view kParamNames_set_base_label_inside[] = {
-  std::string_view{"inObj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kParamNames_set_base_label_after[] = {
-  std::string_view{"inPrefixString"},
+  std::string_view{"\"In_PrefixString\""},
 };
 
 const std::string_view kStrictTypes_set_djmember_input_0[] = {
@@ -9306,13 +9365,13 @@ const TableValidator kTable_set_joint_punch{
 };
 
 const std::string_view kParamNames_set_joint_punch_inside[] = {
-  std::string_view{"in_Joint"},
+  std::string_view{"In_Joint"},
 };
 
 const std::string_view kParamNames_set_joint_punch_after[] = {
-  std::string_view{"in_Dx"},
-  std::string_view{"in_Dy"},
-  std::string_view{"in_SearchZ"},
+  std::string_view{"In_Dx"},
+  std::string_view{"In_Dy"},
+  std::string_view{"In_SearchZ"},
 };
 
 const std::string_view kStrictTypes_set_macro_form_input_0[] = {
@@ -9689,12 +9748,12 @@ const TableValidator kTable_set_piece_set{
 };
 
 const std::string_view kParamNames_set_piece_set_inside[] = {
-  std::string_view{"inObj"},
+  std::string_view{"In_Piece"},
 };
 
 const std::string_view kParamNames_set_piece_set_after[] = {
-  std::string_view{"inSetName"},
-  std::string_view{"inMode"},
+  std::string_view{"In_SetName"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_set_pnt_param_input_0[] = {
@@ -9751,13 +9810,13 @@ const TableValidator kTable_set_pnt_param{
 };
 
 const std::string_view kParamNames_set_pnt_param_inside[] = {
-  std::string_view{"inObj"},
+  std::string_view{"In_Object"},
 };
 
 const std::string_view kParamNames_set_pnt_param_after[] = {
-  std::string_view{"inPName"},
-  std::string_view{"inPoint"},
-  std::string_view{"inMode"},
+  std::string_view{"\"In_PointName\""},
+  std::string_view{"In_Point"},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_set_poly_pleq_input_0[] = {
@@ -11333,6 +11392,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_common_dbases,
   .tableValidator = &kTable_common_dbases,
   .insideParamNames = kParamNames_common_dbases_inside,
+  .afterParamNames = kParamNames_common_dbases_after,
 },
 {
   .name = std::string_view{"common_elements"},
@@ -11340,6 +11400,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_common_elements,
   .tableValidator = &kTable_common_elements,
   .insideParamNames = kParamNames_common_elements_inside,
+  .afterParamNames = kParamNames_common_elements_after,
 },
 {
   .name = std::string_view{"common_files"},
@@ -11347,6 +11408,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_common_files,
   .tableValidator = &kTable_common_files,
   .insideParamNames = kParamNames_common_files_inside,
+  .afterParamNames = kParamNames_common_files_after,
 },
 {
   .name = std::string_view{"common_indexes"},
@@ -11354,6 +11416,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_common_indexes,
   .tableValidator = &kTable_common_indexes,
   .insideParamNames = kParamNames_common_indexes_inside,
+  .afterParamNames = kParamNames_common_indexes_after,
 },
 {
   .name = std::string_view{"common_points"},
@@ -11361,6 +11424,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .strictMode = &kStrict_common_points,
   .tableValidator = &kTable_common_points,
   .insideParamNames = kParamNames_common_points_inside,
+  .afterParamNames = kParamNames_common_points_after,
 },
 {
   .name = std::string_view{"connect"},
@@ -11921,6 +11985,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"debug"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_debug,
+  .afterParamNames = kParamNames_debug_after,
 },
 {
   .name = std::string_view{"del_joint_det"},
@@ -11981,6 +12046,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"dwgclose"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgclose,
+  .afterParamNames = kParamNames_dwgclose_after,
 },
 {
   .name = std::string_view{"dwgempty"},
@@ -12002,16 +12068,19 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"dwgsetlevels"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgsetlevels,
+  .afterParamNames = kParamNames_dwgsetlevels_after,
 },
 {
   .name = std::string_view{"dwgsetlimits"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgsetlimits,
+  .afterParamNames = kParamNames_dwgsetlimits_after,
 },
 {
   .name = std::string_view{"dwgsetscale"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_dwgsetscale,
+  .afterParamNames = kParamNames_dwgsetscale_after,
 },
 {
   .name = std::string_view{"dwgstore"},
@@ -12434,6 +12503,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"group_updating"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_group_updating,
+  .afterParamNames = kParamNames_group_updating_after,
 },
 {
   .name = std::string_view{"groupf"},
