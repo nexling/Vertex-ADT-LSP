@@ -286,8 +286,8 @@ async function check(probe, buffers, text, name, expected, context, isNew) {
     return result;
 }
 
-const SR_OPEN = 'set_regenerable(in_Obj) in_Mode';
-const SR_AFTER = 'set_regenerable in_Mode';
+const SR_OPEN = 'set_regenerable(In_Object) In_Mode';
+const SR_AFTER = 'set_regenerable In_Mode';
 const THREE = 'callee_three_params.prg';
 const THREE_LABEL = (name = 'call') => `${name}(path, obj, Panel, iswall)`;
 
@@ -300,7 +300,7 @@ const ROWS = [
     ['    set_regenerable(', [SR_OPEN, 0]],
     ['x = 1; set_regenerable(', [SR_OPEN, 0]],
     ['!set_regenerable(', null, NEW],
-    ['SET_REGENERABLE(', ['SET_REGENERABLE(in_Obj) in_Mode', 0]],
+    ['SET_REGENERABLE(', ['SET_REGENERABLE(In_Object) In_Mode', 0]],
     ['set_regenerable(Sheet,', null],
     ['set_regenerable("a,b"', [SR_OPEN, 0]],
     ["set_regenerable('a,b'", [SR_OPEN, 0], NEW],
@@ -380,13 +380,13 @@ async function run(session) {
     assertEqual(help, {
         signatures: [{
             label: SR_OPEN,
-            parameters: [{ label: 'in_Obj' }, { label: 'in_Mode' }],
+            parameters: [{ label: 'In_Object' }, { label: 'In_Mode' }],
         }],
         activeSignature: 0,
         activeParameter: 0,
     }, 'payload in parens');
     help = await check(probe, buffers, 'set_regenerable(Sheet)', 'payload after paren');
-    assertEqual(help.signatures[0].parameters, [{ label: 'in_Mode' }], 'after-paren parameters only');
+    assertEqual(help.signatures[0].parameters, [{ label: 'In_Mode' }], 'after-paren parameters only');
 
     // Every catalog command, in several shapes, against the structure oracle.
     for (const name of Object.keys(COMMANDS)) {

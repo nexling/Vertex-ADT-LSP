@@ -268,7 +268,7 @@ async function run(session) {
     assertEqual(strictOn.items[0].line, 1, 'strict mismatch paints the abs line');
 
     // docs/adr/0034-parameter-names-from-keyword-snippets.md: the slot is
-    // named by the keywords.json placeholder (`in_Obj`), not commands.json.
+    // named by the keywords.json placeholder (`In_Object`), not commands.json.
     const keywordNamed = await pull(
         session,
         '.golden-15-strict-keyword-name.prg',
@@ -276,7 +276,7 @@ async function run(session) {
     );
     assertEqual(
         keywordNamed.items.map((item) => item.message),
-        ["set_regenerable: in_Obj 'P' should be of type [profile, sheet] but is 'pvector'"],
+        ["set_regenerable: In_Object 'P' should be of type [profile, sheet] but is 'pvector'"],
         'strict mismatch names the slot from the keyword snippet'
     );
 

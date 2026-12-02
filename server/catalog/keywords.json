@@ -4227,7 +4227,7 @@
     "label": "piece_move_end",
     "detail": "Moves piece end to new position. Return value is 1 if move is valid, otherwise 0. End is reference to piece end (PROF_END).\nPnt is new piece end point\nTrimMode 1 -> returns piece end to normal shape (removes trim planes)\n0 -> do not touch end to shapes",
     "documentation": "Example:\n\n```vertexadt\nok = piece_move_end(End,Pnt,TrimMode)\nok = piece_move_end(loStart,loStartP,1)\n```",
-    "insertText": "piece_move_end(${1:end},${2:point},${3:trimmode})"
+    "insertText": "piece_move_end(${1:In_PieceEnd},${2:In_Point},${3:In_TrimMode})"
   },
   {
     "label": "pipe_angles",
@@ -4243,7 +4243,7 @@
     "label": "plane",
     "detail": "Creates a plane from the given line(s). See ADT documentation for more information",
     "documentation": "Example:\n\n```vertexadt\nplane(1) L1\n```",
-    "insertText": "plane(${1:index}) ${2:lines}"
+    "insertText": "plane(${1:Out_Index}) ${2:In_Line1},${3:In_Line*}"
   },
   {
     "label": "plane_autodir",
@@ -4284,13 +4284,13 @@
     "label": "pnt_to_plane",
     "detail": "Sets point Pnt to plane defined by point PeP and normal PeN in direction of DIR, returns 1 if successful, 0 if not. Returns new point in PntP.         * 1.point out, Point's position after being moved to plane.\n        * 2.point in, Point to be moved.\n        * 3.parameter in, Point that is on plane.\n        * 4.parameter in, normal of plane\n        * 5.parameter in, move/projection direction of point",
     "documentation": "Example:\n\n```vertexadt\nOk= pnt_to_plane(PntP,Pnt,PeP,PeN,Dir)\n```",
-    "insertText": "pnt_to_plane(${1:outP},${2:inP},${3:inPlaneP},${4:inPlaneN},${5:in_Dir})"
+    "insertText": "pnt_to_plane(${1:Out_Point},${2:In_Point},${3:In_PlanePoint},${4:In_PlaneNormal},${5:In_Dir})"
   },
   {
     "label": "point",
     "detail": "Creates a 2d or 3d point, See ADT documentation for more information",
     "documentation": "Example:\n\n```vertexadt\npoint(3) X,Y\n```\nExample2:\n\n```vertexadt\npoint(3) X,Y,Z\n```",
-    "insertText": "point(${1:out_Index}) ${2:in_X},${3:in_Y}"
+    "insertText": "point(${1:Out_Index}) ${2:In_XValue},${3:In_YValue},${4:[In_ZValue]}"
   },
   {
     "label": "pointadbget",
@@ -4306,24 +4306,25 @@
     "label": "points_to_poly",
     "detail": "adds contour based on incoming points to polygon.\n\nMode 1 forces clockwise adding.\n\nPolyP is first point. other points must be in order after that.\n \nnumofpnts is how many points there are.\n\nReturns pointer to polyline in Poly.\n\nPoints can be added to a polyline that already exists and it will then merge the new points with the existing polyline to create a new larger combined shape.",
     "documentation": "Example:\n\n```vertexadt\npoints_to_poly(Poly) PolyP,numofpnts,1\n```",
-    "insertText": "points_to_poly(${1:out_Poly}) ${2:in_P1},${3:in_NumOfPnts},${4:in_Mode}"
+    "insertText": "points_to_poly(${1:Out_Polyline}) ${2:In_Point},${3:In_NumberOfPoints},${4:In_Mode}"
   },
   {
     "label": "point_found",
     "detail": "See ADT documentation for more information",
-    "documentation": "Example:\n\n```vertexadt\nPoint_id=point_found(Ind)\n```"
+    "documentation": "Example:\n\n```vertexadt\nPoint_id=point_found(Ind)\n```",
+    "insertText": "point_found(${1:In_Index})"
   },
   {
     "label": "point_to_piece",
     "detail": "Takes Point A and projects it to given piece centerline and returns new vector point in B. See point_to_vxgeom for non-pieces. See proj_to_piece for moving to piece plane's and more options.",
     "documentation": "Example:\n\n```vertexadt\npoint_to_piece(B) Piece,A\n```",
-    "insertText": "point_to_piece(${1:out_P}) ${2:in_Piece}, ${3:in_P}"
+    "insertText": "point_to_piece(${1:Out_Point}) ${2:In_Piece},${3:In_Point}"
   },
   {
     "label": "point_to_vxgeom",
     "detail": "Creates projection of point Pnt2 to shape line Geom or shape line's extension. Sets value to address Pnt",
     "documentation": "Example:\n\n```vertexadt\npoint_to_vxgeom(Pnt) Geom,Pnt2\n```",
-    "insertText": "point_to_vxgeom(${1:out_P}) ${2:in_Geom}, ${3:in_Pnt2}"
+    "insertText": "point_to_vxgeom(${1:Out_Point}) ${2:In_Geom},${3:In_Point}"
   },
   {
     "label": "polyline_pts",
@@ -4344,7 +4345,7 @@
     "label": "pow",
     "detail": "pow(A,B) raise A to the power of B",
     "documentation": "Example:\n\n```vertexadt\npow(A,B)\n```",
-    "insertText": "pow(${1:base},${2:exponent})"
+    "insertText": "pow(${1:In_Base},${2:In_Exponent})"
   },
   {
     "label": "presolve_settings",
@@ -4359,51 +4360,56 @@
   {
     "label": "profiler",
     "detail": " On: 1 = add execution time of each command line at the beginning of the debug line. not that useful as each command typically takes less than 0.001seconds and thus wont be recorded.",
-    "documentation": "Example:\n\n```vertexadt\nprofiler 1\n```"
+    "documentation": "Example:\n\n```vertexadt\nprofiler 1\n```",
+    "insertText": "profiler ${1:In_OnOff}"
   },
   {
     "label": "program_version",
     "detail": "Lets proram run like it was made with older ADT interpreters. Some parts of the ADT's program interpreter have been modified or corrected since previous versions of VERTEX. With the program_version feature you can make programs work with any given version of the ADT.",
-    "documentation": "Example:\n\n```vertexadt\nprogram_version 700\n```"
+    "documentation": "Example:\n\n```vertexadt\nprogram_version 700\n```",
+    "insertText": "program_version ${1:In_Version}"
   },
   {
     "label": "progressbarpos",
     "detail": " Set progress bar position. Pos: 0=step by default step size, &gt;0 new position. See 'setprogressbar(On) Range,Step' for starting progress bar.",
-    "documentation": "Example:\n\n```vertexadt\nprogressbarpos(0)\n```"
+    "documentation": "Example:\n\n```vertexadt\nprogressbarpos(0)\n```",
+    "insertText": "progressbarpos(${1:In_Pos})"
   },
   {
     "label": "projectms",
     "detail": " Volume$=... R: volume name in 'usersetup'. ProjId$: project name.",
-    "documentation": "Example:\n\n```vertexadt\nMSvolume$ = projectms(\"PROJECTNAME\")\n```"
+    "documentation": "Example:\n\n```vertexadt\nMSvolume$ = projectms(\"PROJECTNAME\")\n```",
+    "insertText": "projectms(${1:\"In_ProjId\"})"
   },
   {
     "label": "projectpath",
     "detail": " Path$=... R: full path of project folder. ProjId$: project name.",
     "documentation": "Example:\n\n```vertexadt\nProjectPath$= projectpath(Proj_id$)\n```",
-    "insertText": "projectpath(${1:in_ProjId$})"
+    "insertText": "projectpath(${1:\"In_ProjId\"})"
   },
   {
     "label": "proj_to_piece",
     "detail": "Moves point P to piece Piece in direction D. \n\ncan/will project to piece plane even if point is on projection of piece, \n\ncan't/won't project to piece plane if point is outside piece width/height planes in given direction for modes 0,1 and 3. \n\n* PP is point on piece and PN normal in point PP\n* Offset is distance between point PP and piece (Optional) positive value moves point into piece-plane, negative value away from piece-plane.\n* Modes:\n* 0 -> point is based on shape (Default)\n* 1 -> point is based on shape covering rectangle\n* 2 -> point is farthest point in given direction\n* 3 -> point is point on nearest plane in direction for D",
     "documentation": "Example:\n\n```vertexadt\nOk= proj_to_piece(PP,PN,P,D,Piece,Offset,Mode)\n```",
-    "insertText": "proj_to_piece(${1:out_PP},${2:out_PN},${3:in_P},${4:in_Dir},${5:in_Piece},${6:in_Offset},${7:in_Mode})"
+    "insertText": "proj_to_piece(${1:Out_Point},${2:Out_Normal},${3:In_Point},${4:In_Dir},${5:In_Piece},${6:[In_Offset]},${7:[In_Mode]})"
   },
   {
     "label": "proj_vxgeom",
     "detail": "creates projection of shape line GeomA to plane A,B,C,D and sets result to address GeomB",
     "documentation": "Example:\n\n```vertexadt\nproj_vxgeom(GeomB) GeomA,A,B,C,D\n```",
-    "insertText": "proj_vxgeom(${1:outgeom}) ${2:ingeom},${3:a},${4:b},${5:c},${6:d}"
+    "insertText": "proj_vxgeom(${1:Out_Geom}) ${2:In_Geom},${3:In_A},${4:In_B},${5:In_C},${6:In_D}"
   },
   {
     "label": "proj_vxgeom_dir",
     "detail": "creates projection of shape line GeomA to plane PeP,PeN in direction on Dir",
     "documentation": "Example:\n\n```vertexadt\nproj_vxgeom_dir(GeomB) GeomA,PeP,PeN,Dir\n```",
-    "insertText": "proj_vxgeom_dir(${1:out_Geom}) ${2:in_Geom},${3:in_PlaneP},${4:in_PlaneN},${5:in_Dir}"
+    "insertText": "proj_vxgeom_dir(${1:Out_Geom}) ${2:In_Geom},${3:In_PlanePoint},${4:In_PlaneNormal},${5:In_Dir}"
   },
   {
     "label": "ptol",
     "detail": "The drawing tolerance parameter of a line created after this command. See ADT documentation for more information",
-    "documentation": "LINE PARAMETER:\n\nExample:\n\n```vertexadt\nptol 72\n```"
+    "documentation": "LINE PARAMETER:\n\nExample:\n\n```vertexadt\nptol 72\n```",
+    "insertText": "ptol ${1:In_Tolerance}"
   },
   {
     "label": "pview",
@@ -4443,25 +4449,26 @@
   {
     "label": "randomnumber",
     "detail": "returns a random number between given lowest and highest values. (integer format)",
-    "documentation": "Example:\n\n```vertexadt\nwaitperiod = randomnumber(100,500)\nwaitperiod = randomnumber(lowest,highest)\n```"
+    "documentation": "Example:\n\n```vertexadt\nwaitperiod = randomnumber(100,500)\nwaitperiod = randomnumber(lowest,highest)\n```",
+    "insertText": "randomnumber(${1:In_Lowest},${2:In_Highest})"
   },
   {
     "label": "read",
     "detail": "reads the next line of given list/open file with given index.",
     "documentation": "Example:\n\n```vertexadt\nRow$ = read(1)\n```",
-    "insertText": "read(${1:in_FileNo})"
+    "insertText": "read(${1:In_FileNumber})"
   },
   {
     "label": "really",
     "detail": " Yes=... R: 1=Yes, 0=No. Question: question string. YesLabel: User label for 'Yes'  button. NoLabel: User label for 'No' button. DefaultButton: 1=Yes is default, 0=No is default.",
     "documentation": "Example:\n\n```vertexadt\nOk = really(Prompt3$,0)\n```",
-    "insertText": "really(${1:in_Question$},${2:in_DefaultButton})"
+    "insertText": "really(${1:\"In_Question\"},${2:In_DefaultButton})"
   },
   {
     "label": "reallycancel",
     "detail": " Ret=... R: 1=Yes, 0=No, 256=Cancel. Header$: header text. Question: question string. YesLabel: User label for 'Yes'  button. NoLabel: User label for 'No' button. CancelLabel: User label for 'Cancel' button. DefaultButton: 1=Yes is default, 0=No is default.",
     "documentation": "Example:\n\n```vertexadt\nRet = reallycancel(Prompt$,Quest$,1)\n```",
-    "insertText": "reallycancel(${1:in_Prompt$},${2:in_Question$},${3:in_Mode})"
+    "insertText": "reallycancel(${1:\"In_Header\"},${2:\"In_Question\"},${3:In_Mode})"
   },
   {
     "label": "refdwgadd",
@@ -4507,7 +4514,7 @@
     "label": "replace",
     "detail": " StrOut$=... R: string where all instances of substring 'Seek$' is replaced with 'Repl$' (case sensitive).",
     "documentation": "Example:\n\n```vertexadt\nPdfFile$ = replace(PdfFile$,\"?\",\" \")\n```",
-    "insertText": "replace(${1:in_string}, ${2:in_Seek}, ${3:in_Repl})"
+    "insertText": "replace(${1:\"In_String\"},${2:\"In_Seek\"},${3:\"In_Repl\"})"
   },
   {
     "label": "replacem",
@@ -4517,7 +4524,8 @@
   {
     "label": "replname_valid",
     "detail": " Ok=... R: 1='ReplName$' is defined in replarray, 0=not defined, -1=Invalid Stack number. ReplName$: name of replarray variable. Stack: trigger stack index 0,1,2,.. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nif replname_valid(\"$CHILD_DB_ACTIVE\")>0 then\n```"
+    "documentation": "Example:\n\n```vertexadt\nif replname_valid(\"$CHILD_DB_ACTIVE\")>0 then\n```",
+    "insertText": "replname_valid(${1:\"In_ReplName\"},${2:[In_Stack]})"
   },
   {
     "label": "resize_xz",
@@ -4542,7 +4550,8 @@
   {
     "label": "rotate",
     "detail": "",
-    "documentation": "Example:\n\n```vertexadt\nrotate Alfa,Beta,Gamma\n```"
+    "documentation": "Example:\n\n```vertexadt\nrotate Alfa,Beta,Gamma\n```",
+    "insertText": "rotate ${1:In_Alfa},${2:In_Beta},${3:In_Gamma}"
   },
   {
     "label": "round",
@@ -4562,7 +4571,8 @@
   {
     "label": "route_append",
     "detail": "Adds segment Geom to end of route Route",
-    "documentation": "Example:\n\n```vertexadt\nroute_append(Route) Geom\n```"
+    "documentation": "Example:\n\n```vertexadt\nroute_append(Route) Geom\n```",
+    "insertText": "route_append(${1:In_Route}) ${2:In_Geom}"
   },
   {
     "label": "ruled",
@@ -4572,12 +4582,14 @@
   {
     "label": "runtask",
     "detail": "runs tasks given in text file. doesn't seem to do that much. See system examples (requires internal vertex license)",
-    "documentation": "Example:\n\n```vertexadt\nruntask \"./tmptask\"\n```"
+    "documentation": "Example:\n\n```vertexadt\nruntask \"./tmptask\"\n```",
+    "insertText": "runtask ${1:\"In_TaskFile\"}"
   },
   {
     "label": "rwidth",
     "detail": "sets the relative width of line to be added after this command. See ADT documentation for more information",
-    "documentation": "LINE PARAMETER:\n\nExample:\n\n```vertexadt\nrwidth -100\n```"
+    "documentation": "LINE PARAMETER:\n\nExample:\n\n```vertexadt\nrwidth -100\n```",
+    "insertText": "rwidth ${1:In_Width}"
   },
   {
     "label": "savebitpics",
@@ -4613,7 +4625,7 @@
     "label": "section_to_poly",
     "detail": "add piece Pce cross section shape to polygon Poly from point Pnt in direction Dir. See ADT documentation for more information",
     "documentation": "Example1:\n\n```vertexadt\nsection_to_poly(Poly) Pce,Pnt,Dir,Mode,Vec\n```\n\nExample2:\n\n```vertexadt\nsection_to_poly(Poly) Pce,PP,PZ,2+4+8,D\n```",
-    "insertText": "section_to_poly(${1:out_Poly}) ${2:in_Pce},${3:in_P},${4:in_Dir},${5:in_Mode}"
+    "insertText": "section_to_poly(${1:Out_Polyline}) ${2:In_Piece},${3:In_Point},${4:In_Dir},${5:In_Mode}"
   },
   {
     "label": "select",
@@ -4665,17 +4677,19 @@
     "label": "savebrowserpict",
     "detail": "PDMfilegen command to save browser preview picture.",
     "documentation": "Example:\n\n```vertexadt\nRet = savebrowserpict(PdfFile$)\n```",
-    "insertText": "savebrowserpict(${1:in_Path$})"
+    "insertText": "savebrowserpict(${1:\"In_Path\"})"
   },
   {
     "label": "select_winposx",
     "detail": " X: horizontal position of upper left corner of dialog on Vertex client area. Used by some input dialogs (also 'dbedit' and 'dbledit'). -1=use left side of trigger executed control.",
-    "documentation": "Example:\n\n```vertexadt\nselect_winposx -1\n```"
+    "documentation": "Example:\n\n```vertexadt\nselect_winposx -1\n```",
+    "insertText": "select_winposx ${1:In_XPos}"
   },
   {
     "label": "select_winposy",
     "detail": " Y: vertical position of upper left corner of dialog on Vertex client area. Used by some input dialogs (also 'dbedit' and 'dbledit'). -1=use bottom edge of trigger executed control.",
-    "documentation": "Example:\n\n```vertexadt\nselect_winposy -1\n```"
+    "documentation": "Example:\n\n```vertexadt\nselect_winposy -1\n```",
+    "insertText": "select_winposy ${1:In_YPos}"
   },
   {
     "label": "separategroups",
@@ -4686,7 +4700,7 @@
     "label": "set",
     "detail": "Sets the value of a global variable to the given value/variable",
     "documentation": "Example:\n\n```vertexadt\nset \"Globalvariable\",valuevariable\n```\nExample2:\n\n```vertexadt\nset MATERIAL, \"STEEL\"",
-    "insertText": "set ${1:in_paramname}, ${2:in_value}"
+    "insertText": "set ${1:\"In_ParamName\"},${2:In_Value}"
   },
   {
     "label": "setgeomsnap",
@@ -4697,7 +4711,7 @@
     "label": "setgetval",
     "detail": " Val$=... R: value of './SETUP' keyword 'set.xxx.yyy=' or empty if not found.",
     "documentation": "Example:\n\n```vertexadt\nVal$ = setgetval(\"dwg\",\"convert\")\n```",
-    "insertText": "setgetval(\"${1:in_Section}\",\"${2:in_Key}\")"
+    "insertText": "setgetval(${1:\"In_Section\"},${2:\"In_Key\"})"
   },
   {
     "label": "setglabel",
@@ -4712,7 +4726,8 @@
   {
     "label": "setprogressbar",
     "detail": " Starts or stop free running progress bar. On: 1=start, 0=stop. See also 'vxui_progress'.",
-    "documentation": "Example:\n\n```vertexadt\nsetprogressbar(1)  Lid0,1\n```"
+    "documentation": "Example:\n\n```vertexadt\nsetprogressbar(1)  Lid0,1\n```",
+    "insertText": "setprogressbar(${1:In_OnOff}) ${2:In_Range},${3:In_Step}"
   },
   {
     "label": "setprompt",
@@ -4733,7 +4748,7 @@
     "label": "setwaitcursor",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nsetwaitcursor(1)\n```",
-    "insertText": "setwaitcursor(${1:in_Mode})"
+    "insertText": "setwaitcursor(${1:In_Mode})"
   },
   {
     "label": "set_area_mater",
@@ -4744,7 +4759,7 @@
     "label": "set_frm_tool",
     "detail": "Sets framing tool(s) for given AreaObj. Removes any previous framing tool of the area/layer.\nYou can string together multiple framing tools to add multiple ones. \nlike this: {[2]WA|EXT-45x120-PY|WALL_FRAMING_CUS}{[28]CL|CEIL_MF_PP|FRMTOOL_PREPROCESSOR_SYS}\nThis would add mainframe wall framing tool and preprocessor tool.\n\nToolNumbers + Shortnames:\n* 1. Wall Sheathing: {[13]CL\n* 2. Common Sheathing: {[4]CL\n* 3. Wall Framing: {[2]WA\n* 4. Horizontal/subframe Framing: {[3]CL\n* 5. Battens: {[11]CL\n* 6. Profile Extender: {[23]CL\n* 7. Siding/Cladding: {[5]CL\n* 8. Preprocessor: {[28]CL\n* 9. Framing post-processor: {[24000]CL\n* 10. batten post-processor: {[25000]CL\n* 11. sheathing post-processor: {[26000]CL\n* 12. insulation post-processor: {[27000]CL\n\n--- There could be more, these are the ones found so far.\n\nCommand does not care which layer you add framing tools to, nor does it care what type that layer is. there is no safeguards here.\nExample, you can add cladding framing tool to mainframe layer of wall. You can add wall framing tool to horizontal mainframe etc. These odd combinations may not generate/work as you want however.\n",
     "documentation": "Example:\n\n```vertexadt\nset_frm_tool(Area) \"{[2]WA|EXT-45x120-PY|WALL_FRAMING_CUS}{[28]CL|CEIL_MF_PP|FRMTOOL_PREPROCESSOR_SYS}{[23]CL|ProfExt|FRMTOOL_PROF_EXT_CUS}{[24000]CL|PROF_HOR|FRMTOOL_PROFCOLORING_FRAME}\"\nset_frm_tool(Area) \"{[2]WA|EXT-45x120-PY|WALL_FRAMING_CUS}\"\nset_frm_tool(Area) \"{FrmToolNumber]FrmToolShortWord|Code/NameOfFramingTool|FolderNameOfFramingToolLibrary}\"\n```",
-    "insertText": "set_frm_tool(${1:in_Areaobj}) \"${2:in_FrmTool}\""
+    "insertText": "set_frm_tool(${1:In_Area}) ${2:\"In_FrmTool\"}"
   },
   {
     "label": "set_attr_text2",
@@ -4760,7 +4775,7 @@
     "label": "set_djmaster",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nset_djmaster(Jnt) Parent\n```",
-    "insertText": "set_djmaster(${1:in_Joint}) ${2:in_Parent}"
+    "insertText": "set_djmaster(${1:In_Joint}) ${2:In_Parent}"
   },
   {
     "label": "set_djdependent",
@@ -4776,25 +4791,25 @@
     "label": "set_djmember",
     "detail": "used when connecting objects to joint outside of active joint's program (Only during creating of new_djoint).\n\n*Mode  0 -> connecting member\n* +1 -> detailing member\n* +2 -> optional member\n* +4 -> active member\n* +8 -> punching member\n* +16 -> weak member (active only it there are no other joints to modify)\n* +32 -> primarily bearing member\n* +64 -> public member (can be connected to other joints also)\n* InstRef is reference instance of detailing member (only with Mode+1)",
     "documentation": "Example:\n\n```vertexadt\nset_djmember(Jnt) Wall,\"WALL\",1+2+64\n```\nExample2:\n\n```vertexadt\nset_djmember(Joint) object,\"ROLENAME\",MODE(OPTIONAL)\n```",
-    "insertText": "set_djmember(${1:In_Joint}) ${2:In_Object},\"${3:\"ROLE\"}\",${4:[In_Mode]}"
+    "insertText": "set_djmember(${1:In_Joint}) ${2:In_Object},${3:\"In_Role\"},${4:[In_Mode]}"
   },
   {
     "label": "set_djparam",
     "detail": "* adds parameter PARAM to joint and sets its value VALUE\n* Obj is extra param (optional), when this connected element is given, parameter is element specific,\n- in case of common joint only detailing parts",
     "documentation": "Example:\n\n```vertexadt\nset_djparam(Jnt) \"PUNCHTYPE\",Punchtype$\n```\nExample2:\n\n```vertexadt\nset_djparam(Jnt) \"PARAM\",\"VALUE\",Obj\n```",
-    "insertText": "set_djparam(${1:In_Joint}) ${2:\"In_Param\"}, ${3:In_Value},${4:[In_Object]}"
+    "insertText": "set_djparam(${1:In_Joint}) ${2:\"In_Param\"},${3:In_Value},${4:[In_Object]}"
   },
   {
     "label": "set_edge_shape",
     "detail": "sets edge shape for area and new position of edge as well.\n\n\"PERP\",0 sets Edge at 90 degree to Area normal.(so typical edge)\n\nReturns 1 if ok, 0 if not ok.\n\n* Edge is edgeobj to be modified.\n* Geom is shape line to be used as edge shape+position.\n\n* Mode can be PERP or DIR.",
     "documentation": "Example:\n\n```vertexadt\nOk= set_edge_shape(Edge,Geom,\"PERP\",Ang)\n```\nExample2:\n\n```vertexadt\nOk= set_edge_shape(Edge,Geom,\"DIR\",Alfa)\n```",
-    "insertText": "set_edge_shape(${1:in_Edge},${2:in_Geom},${3:in_Mode},${4:in_Ang})"
+    "insertText": "set_edge_shape(${1:In_Edge},${2:In_Geom},${3:\"In_Mode\"},${4:In_Angle})"
   },
   {
     "label": "set_feat_param",
     "detail": "sets to feature's parameter PARAM value VALUE",
     "documentation": "Example:\n\n```vertexadt\nset_feat_param(Feature) \"PARAM\",\"VALUE\"\n```",
-    "insertText": "set_feat_param(${1:Feature}) \"${2:PARAM}\",${3:VALUE}"
+    "insertText": "set_feat_param(${1:In_Feature}) ${2:\"In_Param\"},${3:In_Value}"
   },
   {
     "label": "set_find_param",
@@ -4815,7 +4830,7 @@
     "label": "set_joint_param",
     "detail": "adds parameter PARAM to joint and sets its value VALUE",
     "documentation": "Example:\n\n```vertexadt\nset_joint_param(Joint) \"PARAM\",\"VALUE\"\n```",
-    "insertText": "set_joint_param(${1:Joint}) \"${2:PARAM}\",${3:VALUE}"
+    "insertText": "set_joint_param(${1:In_Joint}) ${2:\"In_Param\"},${3:In_Value}"
   },
   {
     "label": "set_joint_pos",
@@ -4826,7 +4841,7 @@
     "label": "set_lbl_param",
     "detail": "sets parameters for object label\n\n*LBLTYPE is type of label      MACLBL -> macro label\n*PARAM is parameter to set     POS    -> position (POINT)\nSYM    -> visible symbol, \"A\" is reference to macros XX parameter\nMSYM   -> visible symbol, \"A\" is reference to macro parameter which value symbol is\nGPROP  -> reference to geomprop setup file\n*Value is parameter value",
     "documentation": "Example:\n\n```vertexadt\nset_lbl_param(Obj) \"LBLTYPE\",\"PARAM\",Value\n```",
-    "insertText": "set_lbl_param(${1:in_Obj}) \"${2:LBLTYPE}\",\"${3:PARAM}\",${4:in_Value}"
+    "insertText": "set_lbl_param(${1:In_Object}) ${2:\"In_LblType\"},${3:\"In_Param\"},${4:In_Value}"
   },
   {
     "label": "set_line_param",
@@ -4837,24 +4852,25 @@
     "label": "set_log_pnl_org",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nOk= set_log_pnl_org(Wall2,Wall1)\n```",
-    "insertText": "set_log_pnl_org(${1:in_Wallobj1},${2:in_Wallobj2})"
+    "insertText": "set_log_pnl_org(${1:In_Wall1},${2:In_Wall2})"
   },
   {
     "label": "set_macro_form",
     "detail": "Sets form file to be used for the macro, forms are searched in macro's directory and forms directory",
     "documentation": "Example:\n\n```vertexadt\nset_macro_form(Mac) \"Form_name\"\n```",
-    "insertText": "set_macro_form(${1:in_Mac}) \"${2:in_FormName}\""
+    "insertText": "set_macro_form(${1:In_Macro}) ${2:\"In_FormName\"}"
   },
   {
     "label": "set_macro_name",
     "detail": "for old pre 2013 macros. sets macro name of macro created after this command.",
-    "documentation": "Example:\n\n```vertexadt\nset_macro_name CODE$\n```"
+    "documentation": "Example:\n\n```vertexadt\nset_macro_name CODE$\n```",
+    "insertText": "set_macro_name ${1:\"In_Code\"}"
   },
   {
     "label": "set_macro_param",
     "detail": "* adds parameter PARAM to macro and sets its value VALUE\n*Mode is optional.  +1 ->Geometry will be updated",
     "documentation": "Example:\n\n```vertexadt\nset_macro_param(Mac) \"Param_name\", \"Param_value\"\n```\nExample2:\n\n```vertexadt\nset_macro_param(Mac) \"Param_name\", \"Param_value\",1\n```",
-    "insertText": "set_macro_param(${1:In_Macro}) ${2:\"In_Param\"}, ${3:In_Value},${4:[In_Mode]}"
+    "insertText": "set_macro_param(${1:In_Macro}) ${2:\"In_Param\"},${3:In_Value},${4:[In_Mode]}"
   },
   {
     "label": "set_macro_tr",
@@ -4875,30 +4891,31 @@
     "label": "set_piece_inst",
     "detail": "set_piece_inst(Ptr) \"PROP\",Value\n\n* sets instance property to piece\n* Prop can be INST2D, LINEPROP2D, LAYER, FILL, ADD_DESCR, PEN\n* See set_piece_set for more options and flexibility.\n* INST2D can be: SECTWC(section with cross), SECTWD(section with dash) at least.",
     "documentation": "Example:\n\n```vertexadt\nset_piece_inst(PceBot) \"LAYER\",\"179\"\n```",
-    "insertText": "set_piece_inst(${1:in_Pce}) \"${2:PROP}\",${3:in_Value$}"
+    "insertText": "set_piece_inst(${1:In_Piece}) ${2:\"In_Prop\"},${3:In_Value}"
   },
   {
     "label": "set_obj_param",
     "detail": "* sets VALUE to objects parameter PARAM\n* Mode is extra param (optional)\n\nAREAOBJ+1         -> parameter is framing parameter\n\nAREAOBJ+2         -> parameter is sheathing parameter\n\nAREAOBJ+8         -> parameter is wall frame parameter\n\nFEATURE(MODSUB)+1 -> parameter is shape parameter\n\nFEATURE(MODSUB)+2 -> shape have to be updated\n\nCONNOBJ+1         -> Obj2 is connecting object\n\nCONNOBJ+2         -> Value is set as float\n\nPARAMACOBJ+1      -> geometry have to be updated",
     "documentation": "Example:\n\n```vertexadt\nset_obj_param(Obj) \"PARAM\",\"VALUE\",Mode,Obj2\n```",
-    "insertText": "set_obj_param(${1:in_Obj}) ${2:in_Param}, ${3:in_Value}"
+    "insertText": "set_obj_param(${1:In_Object}) ${2:\"In_Param\"},${3:In_Value},${4:[In_Mode]},${5:[In_Object2]}"
   },
   {
     "label": "set_origin_pnt",
     "detail": "sets macro's Origin origin point to point Pnt, doesn't change direction vectors.",
     "documentation": "Example:\n\n```vertexadt\nset_origin_pnt(Origin) Pnt\n```",
-    "insertText": "set_origin_pnt(${1:in_Origin}) ${2:in_Pnt}"
+    "insertText": "set_origin_pnt(${1:In_Origin}) ${2:In_Point}"
   },
   {
     "label": "set_origin_pos",
     "detail": "Example: sets origin/macro point to points P,X,Y and Z.\n\n* sets origin/macro point to point P and direction vectors X,Y and Z\n* value is 1 if OK, others 0 (optional)\n* LeftRightCheck: 1 -> modifies hand information if needed (optional)",
     "documentation": "Example:\n\n```vertexadt\nset_origin_pos(Obj) P,X,Y,Z,LeftRightCheck\n```\nExample2:\n\n```vertexadt\nok = set_origin_pos(Obj) P,X,Y,Z,LeftRightCheck\n```",
-    "insertText": "set_origin_pos(${1:in_Obj}) ${2:in_P}, ${3:in_X}, ${4:in_Y}, ${5:in_Z}"
+    "insertText": "set_origin_pos(${1:In_Object}) ${2:In_Point},${3:In_X},${4:In_Y},${5:In_Z},${6:[In_LeftRightCheck]}"
   },
   {
     "label": "set_param",
     "detail": "Sets given parameter for text and posssibly other objects",
-    "documentation": "Example:\n\n```vertexadt\nset_param T1,string,Text$\n```"
+    "documentation": "Example:\n\n```vertexadt\nset_param T1,string,Text$\n```",
+    "insertText": "set_param ${1:In_Object},${2:In_Param},${3:In_Value}"
   },
   {
     "label": "set_param_prog",
@@ -4909,13 +4926,13 @@
     "label": "set_primary_mem",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nset_primary_mem(This) Pce\n```",
-    "insertText": "set_primary_mem(${1:in_Joint}) ${2:in_Pce}"
+    "insertText": "set_primary_mem(${1:In_Joint}) ${2:In_Piece}"
   },
   {
     "label": "set_regenerable",
     "detail": "Set the object status to be updated in generate framing or not\n\n* 0 → Is not updated in generate parts\n* 1 → Is updated in generate parts",
     "documentation": "Example:\n\n```vertexadt\nset_regenerable(Sheet) 0\n```",
-    "insertText": "set_regenerable(${1:in_Obj}) ${2:in_Mode}"
+    "insertText": "set_regenerable(${1:In_Object}) ${2:In_Mode}"
   },
   {
     "label": "set_part_data",
@@ -4926,7 +4943,7 @@
     "label": "set_piece_enddir",
     "detail": "sets piece's end to direction Normal. Sloping the end of the piece.",
     "documentation": "Example:\n\n```vertexadt\nOk = set_piece_enddir(End,D)\n```",
-    "insertText": "set_piece_enddir(${1:in_PceEnd},${2:in_Dir})"
+    "insertText": "set_piece_enddir(${1:In_PieceEnd},${2:In_Dir})"
   },
   {
     "label": "set_piece_end_trims",
@@ -4937,7 +4954,7 @@
     "label": "set_piece_pos",
     "detail": "Moves piece.\n\n* Pce is the piece to be moved.\n* StartP is the new start point of the piece.\n* Ip1 is the input point of the piece at start point, 1-9. (5 is center)\n* EndP is the new end point of the piece.\n* Ip2 is the input point of the piece at end point, 1-9. (5 is center)\n* PDir is the height cross section direction of the piece.\n* Returns 1 if successful.\n",
     "documentation": "Example:\n\n```vertexadt\nOk = set_piece_pos(Pce,StartP,Ip1,EndP,Ip2,PDir)\n```",
-    "insertText": "set_piece_pos(${1:in_Piece}, ${2:in_StartP}, ${3:in_Ip1}, ${4:in_EndP}, ${5:in_Ip2}, ${6:in_PDir})"
+    "insertText": "set_piece_pos(${1:In_Piece},${2:In_PointSP},${3:In_InputPoint1},${4:In_PointEP},${5:In_InputPoint2},${6:In_PieceHeightDir})"
   },
   {
     "label": "set_piece_rotpnt",
@@ -4948,19 +4965,19 @@
     "label": "set_poly_pleq",
     "detail": "sets plane equation for polygon",
     "documentation": "Example:\n\n```vertexadt\nset_poly_pleq(Poly) P,N\n```",
-    "insertText": "set_poly_pleq(${1:in_Poly}) ${2:in_PlaneP},${3:in_PlaneN}"
+    "insertText": "set_poly_pleq(${1:In_Polyline}) ${2:In_PlanePoint},${3:In_PlaneNormal}"
   },
   {
     "label": "set_same_tlink",
     "detail": "Sets same drawing model pair visibility of given object as given reference object",
     "documentation": "Example:\n\n```vertexadt\nset_same_tlink(Obj) RefObj\n```",
-    "insertText": "set_same_tlink(${1:in_Obj}) ${2:in_RefObj}"
+    "insertText": "set_same_tlink(${1:In_Object}) ${2:In_RefObject}"
   },
   {
     "label": "set_same_visib",
     "detail": "Sets same 2d/3d visibility of given object as given reference object",
     "documentation": "Example:\n\n```vertexadt\nset_same_visib(Obj) RefObj\n```",
-    "insertText": "set_same_visib(${1:in_Obj}) ${2:in_RefObj}"
+    "insertText": "set_same_visib(${1:In_Object}) ${2:In_RefObject}"
   },
   {
     "label": "set_text_adbass",
@@ -4971,7 +4988,7 @@
     "label": "set_text_ass",
     "detail": "Associates a text with a drawing element.",
     "documentation": "Example:\n\n```vertexadt\nset_text_ass(1) L2\n```",
-    "insertText": "set_text_ass(${1:in_Index}) ${2:in_Elem}"
+    "insertText": "set_text_ass(${1:In_Index}) ${2:In_Element}"
   },
   {
     "label": "set_text_param",
@@ -4992,19 +5009,19 @@
     "label": "set_vxtype",
     "detail": "Sets VXTYPE of given profile. A different type than FPTYPE. Piece properties window holds all available options that can be set.",
     "documentation": "Example:\n\n```vertexadt\nset_vxtype(PceWeb) \"STIFFENER\",\"WEB_STIFFENER\"\n```",
-    "insertText": "set_vxtype(${1:in_Pce}) \"${2:MAIN}\",\"${3:SUB}\""
+    "insertText": "set_vxtype(${1:In_Piece}) ${2:\"In_MainType\"},${3:\"In_SubType\"}"
   },
   {
     "label": "set_visibility",
     "detail": "Set 2D/3D visibility of given object on/off, with 1/0",
     "documentation": "Example:\n\n```vertexadt\nset_visibility(PCBOT) \"2D\",0\n```\nExample2:\n\n```vertexadt\nset_visibility(PCBOT) \"3D\",1\n```",
-    "insertText": "set_visibility(${1:in_Obj}) ${2:in_2D/3D}, ${3:in_1/0})"
+    "insertText": "set_visibility(${1:In_Object}) ${2:\"In_2D3D\"},${3:In_OnOff}"
   },
   {
     "label": "set_vol_param",
     "detail": "Sets parameter to given volume index",
     "documentation": "Example:\n\n```vertexadt\nset_vol_param(1) \"LEVEL\",\"111\"\n```",
-    "insertText": "set_vol_param(${1:in_Index}) \"${2:PARAM}\",${3:in_Value$}"
+    "insertText": "set_vol_param(${1:In_Index}) ${2:\"In_Param\"},${3:In_Value}"
   },
   {
     "label": "set_wall_org",
@@ -5025,40 +5042,42 @@
     "label": "set_wall_pos",
     "detail": "Sets given wall's start and end position. Returns 1 if successful.",
     "documentation": "Example:\n\n```vertexadt\nOk= set_wall_pos(Wall2,P,WJ2)\n```",
-    "insertText": "set_wall_pos(${1:in_Wallobj},${2:in_StartP},${3:in_EndP})"
+    "insertText": "set_wall_pos(${1:In_Wall},${2:In_PointSP},${3:In_PointEP})"
   },
   {
     "label": "show_error",
     "detail": "Err$: Error message to be shown and written to './ERRLOG'.\n\n* Hdr$: Header of error window.\n* Time: \n- >0 time to show error [ms].\n- 0 show error until OK is pressed.\n- <-0 no error window, just write to './ERRLOG' (20.0).  See also 'messagebox' and 'message'.\nThis command always opens its own error window. If you want message in generation window, use 'message' command.",
-    "documentation": "Example:\n\n```vertexadt\nshow_error \"Error Message.\"\n```\nExample2:\n\n```vertexadt\nshow_error \"Error Message.\", \"Error Header\", Time_in_ms\n```"
+    "documentation": "Example:\n\n```vertexadt\nshow_error \"Error Message.\"\n```\nExample2:\n\n```vertexadt\nshow_error \"Error Message.\", \"Error Header\", Time_in_ms\n```",
+    "insertText": "show_error ${1:\"In_Error\"},${2:[\"In_Header\"]},${3:[In_Time]}"
   },
   {
     "label": "shrink_poly",
     "detail": "Shrinks polygon by given distance. Negative value enlarges the polygon.",
     "documentation": "Example:\n\n```vertexadt\nshrink_poly(Poly) distance\n```",
-    "insertText": "shrink_poly(${1:in_Poly}) ${2:in_Offset}"
+    "insertText": "shrink_poly(${1:In_Polyline}) ${2:In_Offset}"
   },
   {
     "label": "sin",
     "detail": "Returns the sine of an angle.",
     "documentation": "Example:\n\n```vertexadt\nResult = sin(AngD)\n```",
-    "insertText": "sin(${1:angle})"
+    "insertText": "sin(${1:In_Angle})"
   },
   {
     "label": "sort",
     "detail": "The type parameter of a line created after this command.",
-    "documentation": "Example:\n\n```vertexadt\nsort 3\n```"
+    "documentation": "Example:\n\n```vertexadt\nsort 3\n```",
+    "insertText": "sort ${1:In_Type}"
   },
   {
     "label": "sound",
     "detail": "Plays .wav files. Mode appears to not change anything.\n\nFile is the path to the .wav file.\n\nStops code execution while playing.",
-    "documentation": "Example:\n\n```vertexadt\nsound File$, Mode\n```"
+    "documentation": "Example:\n\n```vertexadt\nsound File$, Mode\n```",
+    "insertText": "sound ${1:\"In_File\"},${2:In_Mode}"
   },
   {
     "label": "special_command",
     "detail": "Executes special internal C-program.",
-    "documentation": "Example:\n\n```vertexadt\nspecial_command hide_2d\nspecial_command dwgsaveasraster File1$,Resolution,BitsPerPixel,Compression\nspecial_command \"set_ge_attr_3d\", 0, 34, \"long\", 1\nOk= special_command(\"replarray\",\"save\",\"\",\"./repl_array.txt\")\nspecial_command \"toexcel\",TmpFileA$\nspecial_command \"parse_line\",Db,L$\nspecial_command \"parse_init\",Fline$(1),KeyField1$,Fline$(2),Fline$(3),Fline$(4),Fline$(5),Fline$(6)\nspecial_command \"dumpdbrow\",Dbase,rid,1\nok= special_command(\"adb_to_db\",type$)\nspecial_command clipoutsideline,L(i),80\n```",
-    "insertText": "special_command(\"${1:COMMAND}\")"
+    "documentation": "Example:\n\n```vertexadt\nspecial_command hide_2d\nspecial_command dwgsaveasraster File1$,Resolution,BitsPerPixel,Compression\nspecial_command \"set_ge_attr_3d\", 0, 34, \"long\", 1\nOk= special_command(\"replarray\",\"save\",\"\",\"./repl_array.txt\")\nspecial_command \"toexcel\",TmpFileA$\nspecial_command \"parse_line\",Db,L$\nspecial_command \"parse_init\",Fline$(1),KeyField1$,Fline$(2),Fline$(3),Fline$(4),Fline$(5),Fline$(6)\nspecial_command \"dumpdbrow\",Dbase,rid,1\nok= special_command(\"adb_to_db\",type$)\nspecial_command clipoutsideline,L(i),80\n```"
   },
   {
     "label": "spmacro",
@@ -5069,7 +5088,7 @@
     "label": "sqrt",
     "detail": "Returns the square root of the given value/equation",
     "documentation": "Example:\n\n```vertexadt\nResult=sqrt(Value or equation)\n```",
-    "insertText": "sqrt(${1:value})"
+    "insertText": "sqrt(${1:In_Value})"
   },
   {
     "label": "strancmp",
@@ -5080,7 +5099,7 @@
     "label": "strcmp",
     "detail": " Ret=... R: &lt;0 Str1$ is less than Str2$, 0 Str1$ is identical to Str2$, &gt;0 Str1$ is greater Str2$. IgnoreCase: 0=match case (default), 1=ignore case. See also 'strancmp'. (20.0).",
     "documentation": "Example:\n\n```vertexadt\n(strcmp(Class$, \"CPBW\") = 0)\n```",
-    "insertText": "strcmp(${1:in_Str1$},${2:in_Str2$})"
+    "insertText": "strcmp(${1:\"In_Str1\"},${2:\"In_Str2\"},${3:[In_IgnoreCase]})"
   },
   {
     "label": "stretch",
@@ -5106,7 +5125,7 @@
     "label": "strfield",
     "detail": " Val$=... R: value of field 'Field$' or empty. TokenStr$: '|' separated fields and values, e.g '';Field1=Value1|Field2=Value2|Field3=Value3'';. Field$: field name whose value is wanted.",
     "documentation": "Example:\n\n```vertexadt        \nvalue$ = strfield(params$,\"FSC\")\n```\nExample2:\n\n```vertexadt        \n123 = strfield(\"p1=123|p2=500|p3=750\",\"p1\")\n```",
-    "insertText": "strfield(${1:in_String}, ${2:in_Field})"
+    "insertText": "strfield(${1:\"In_TokenStr\"},${2:\"In_Field\"})"
   },
   {
     "label": "strhasonlydigits",
@@ -5122,7 +5141,7 @@
     "label": "strmatch",
     "detail": " Ok=... R: 0=no match, 1='Str$' matches to expression 'Exp$'. Str$: String to be tested. Exp$: Wildcard expression; '*'=nothing or anything, 'question mark'=one character, '#'=one digit, ''=escape character. IgnoreCase: 0=match case (default), 1=ignore case. Wildcards$: string of wildcard characters to be used, default is all except '$' (a-z or A-Z) and '¤' (not digit) (27.0.10). (20.0).",
     "documentation": "Example:\n\n```vertexadt\n(strmatch(Topic$(R),StrMatchExp$)==0)\n```",
-    "insertText": "strmatch(${1:in_Str$},\"${2:in_Exp}\")"
+    "insertText": "strmatch(${1:\"In_Str\"},${2:\"In_Exp\"},${3:[In_IgnoreCase]},${4:[\"In_Wildcards\"]})"
   },
   {
     "label": "strparams",
@@ -5133,7 +5152,7 @@
     "label": "strtoks",
     "detail": " Val$=... R: value of field number 'FieldNo'. TokenStr$: token string. Sep$: separators of token string (every char of 'Sep$' acts as separator).",
     "documentation": "Example:\n\n```vertexadt\nP$ = strtoks(Pclass$,I,\"|\")\n```",
-    "insertText": "strtoks(${1:in_TokenStr$},${2:in_FieldNo},\"${3:in_Sep}\")"
+    "insertText": "strtoks(${1:\"In_TokenStr\"},${2:In_FieldNo},${3:\"In_Sep\"})"
   },
   {
     "label": "strtoxml",
@@ -5163,7 +5182,8 @@
   {
     "label": "surf_ptol",
     "detail": "The drawing tolerance parameter of a surface which is created after this command is set.",
-    "documentation": "Example:\n\n```vertexadt\nsurf_ptol 0.1\n```"
+    "documentation": "Example:\n\n```vertexadt\nsurf_ptol 0.1\n```",
+    "insertText": "surf_ptol ${1:In_Tolerance}"
   },
   {
     "label": "sweep",
@@ -5184,7 +5204,7 @@
     "label": "tan",
     "detail": "Returns the tangent of an angle.",
     "documentation": "Example:\n\n```vertexadt\nResult = tan(0.5*Alfa)\n```",
-    "insertText": "tan(${1:angle})"
+    "insertText": "tan(${1:In_Angle})"
   },
   {
     "label": "target_dbclose",
@@ -5195,7 +5215,7 @@
     "label": "touch_joint",
     "detail": "Runs given joints UPDATE_JOINT and JOINT_DETAILING sections.",
     "documentation": "Example:\n\n```vertexadt\ntouch_joint(Con)\n```",
-    "insertText": "touch_joint(${1:in_Joint})"
+    "insertText": "touch_joint(${1:In_Joint})"
   },
   {
     "label": "target_dbopen",
@@ -5206,7 +5226,7 @@
     "label": "text",
     "detail": "Adds a text to a drawing. See ADT documentation for more information.",
     "documentation": "Example:\n\n```vertexadt\ntext T$,PXY\n```",
-    "insertText": "text(${1:index}) ${2:string},${3:point}"
+    "insertText": "text(${1:Out_Index}) ${2:\"In_Text\"},${3:In_Point}"
   },
   {
     "label": "textfromdbtopic",
@@ -5216,12 +5236,14 @@
   {
     "label": "text_angle",
     "detail": "Sets text angle of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_angle 90\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_angle 90\n```",
+    "insertText": "text_angle ${1:In_Angle}"
   },
   {
     "label": "text_color",
     "detail": "Sets text color of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_color 1\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_color 1\n```",
+    "insertText": "text_color ${1:In_Color}"
   },
   {
     "label": "text_edit",
@@ -5231,33 +5253,38 @@
   {
     "label": "text_editor",
     "detail": "see adt documentation for more information",
-    "documentation": "Example:\n\n```vertexadt\ntext_editor File$\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_editor File$\n```",
+    "insertText": "text_editor ${1:\"In_File\"}"
   },
   {
     "label": "text_espace",
     "detail": "Sets text character spacing of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_espace -0.5\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_espace -0.5\n```",
+    "insertText": "text_espace ${1:In_Spacing}"
   },
   {
     "label": "text_font",
     "detail": "sets the font of the text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_font 12\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_font 12\n```",
+    "insertText": "text_font ${1:In_Font}"
   },
   {
     "label": "text_found",
     "detail": "Used after find_text_param to get the found text into a variable. See ADT documentation for more information.",
     "documentation": "Example:\n\n```vertexadt\nfound = text_found(1)\n```",
-    "insertText": "text_found(${1:in_Index})"
+    "insertText": "text_found(${1:In_Index})"
   },
   {
     "label": "text_height",
     "detail": "Sets the height of the text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_height -7.0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_height -7.0\n```",
+    "insertText": "text_height ${1:In_Height}"
   },
   {
     "label": "text_hiding",
     "detail": "Sets text added after this command to be hiding or not.(white background around text)",
-    "documentation": "Example:\n\n```vertexadt\ntext_hiding 1\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_hiding 1\n```",
+    "insertText": "text_hiding ${1:In_OnOff}"
   },
   {
     "label": "text_inp",
@@ -5267,17 +5294,20 @@
   {
     "label": "text_level",
     "detail": "Sets layer of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_level 89\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_level 89\n```",
+    "insertText": "text_level ${1:In_Layer}"
   },
   {
     "label": "text_linewidth",
     "detail": "Sets the line width of the text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_linewidth 0.18\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_linewidth 0.18\n```",
+    "insertText": "text_linewidth ${1:In_LineWidth}"
   },
   {
     "label": "text_lorg",
     "detail": "Sets text origin point of text added after this command. one of the 8 corners or center of the text.",
-    "documentation": "Example:\n\n```vertexadt\ntext_lorg 2\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_lorg 2\n```",
+    "insertText": "text_lorg ${1:In_Origin}"
   },
   {
     "label": "text_process",
@@ -5292,17 +5322,20 @@
   {
     "label": "text_rdista",
     "detail": "Sets line spacing of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_rdista 0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_rdista 0\n```",
+    "insertText": "text_rdista ${1:In_LineSpacing}"
   },
   {
     "label": "text_rwidth",
     "detail": "Sets text relative width of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_rwidth 0.9\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_rwidth 0.9\n```",
+    "insertText": "text_rwidth ${1:In_RelativeWidth}"
   },
   {
     "label": "text_slant",
     "detail": "Sets text slant of text added after this command.",
-    "documentation": "Example:\n\n```vertexadt\ntext_slant 0.0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_slant 0.0\n```",
+    "insertText": "text_slant ${1:In_Slant}"
   },
   {
     "label": "text_z",
@@ -5313,29 +5346,31 @@
     "label": "text_string",
     "detail": "Copies the contents of a text element to an ADT string variable. Used with find_text_param and text_found commands.",
     "documentation": "Example:\n\n```vertexadt\nT$=text_string(Ind)\n```",
-    "insertText": "text_string(${1:in_Index})"
+    "insertText": "text_string(${1:In_Index})"
   },
   {
     "label": "text_type",
     "detail": "Sets the text type of text added after this command. can make text a dimension or variations of text styles. See ADT documentation for more information.",
-    "documentation": "Example:\n\n```vertexadt\ntext_type -1\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_type -1\n```",
+    "insertText": "text_type ${1:In_Type}"
   },
   {
     "label": "text_underline",
     "detail": "Sets text added after this command to be underlined or not.",
-    "documentation": "Example:\n\n```vertexadt\ntext_underline 0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntext_underline 0\n```",
+    "insertText": "text_underline ${1:In_OnOff}"
   },
   {
     "label": "tolower",
     "detail": "returns a lowercase string of the inputted string",
     "documentation": "Example:\n\n```vertexadt\nPathL$=tolower(Path$)\n```",
-    "insertText": "tolower(${1:in_Str$})"
+    "insertText": "tolower(${1:\"In_String\"})"
   },
   {
     "label": "toupper",
     "detail": "returns a uppercase string of the inputted string",
     "documentation": "Example:\n\n```vertexadt\nDefault$ = toupper(Default$)\n```",
-    "insertText": "toupper(${1:in_Str$})"
+    "insertText": "toupper(${1:\"In_String\"})"
   },
   {
     "label": "translate",
@@ -5345,13 +5380,13 @@
   {
     "label": "timestamp",
     "detail": "",
-    "documentation": "no example in system",
-    "insertText": "timestamp()"
+    "documentation": "no example in system"
   },
   {
     "label": "transparent",
     "detail": "The transparency parameter of a surface added after this command",
-    "documentation": "Example:\n\n```vertexadt\ntransparent 0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntransparent 0\n```",
+    "insertText": "transparent ${1:In_Transparency}"
   },
   {
     "label": "trans_polyline",
@@ -5362,19 +5397,19 @@
     "label": "trim",
     "detail": "removes leading and trailing blanks/spaces from a string",
     "documentation": "Example:\n\n```vertexadt\nCodeOut$= trim(CodeIn$)\n```",
-    "insertText": "trim(${1:in_Str$})"
+    "insertText": "trim(${1:\"In_String\"})"
   },
   {
     "label": "trim_piece",
     "detail": "Trims piece end to plane Pnt & Normal\n\n* End is the piece end to be trimmed.\n* Pnt is the point to trim to.\n* Normal is the normal of the plane to trim to.\n* Offset is the offset from the plane to trim to. (cuts piece end back from point & plane by given value)\n* Mode 0 -> Keeps previous trims. 1 -> Removes previous trims. \n* Returns 1 if successful.\n",
     "documentation": "Example:\n\n```vertexadt\nOk= trim_piece(End,Pnt,Normal,Offset,Mode)\n```",
-    "insertText": "trim_piece(${1:End},${2:Pnt},${3:Normal},${4:Offset},${5:Mode})"
+    "insertText": "trim_piece(${1:In_PieceEnd},${2:In_PlanePoint},${3:In_PlaneNormal},${4:In_Offset},${5:In_Mode})"
   },
   {
     "label": "trim_railing",
     "detail": "Trims railing end End to plane Pnt,Normal\n\n* Offset is offset from plane.\n* Mode 0 -> Keeps previous trims. 1 -> Removes previous trims.",
     "documentation": "Example:\n\n```vertexadt\nOk= trim_railing(End,Pnt,Normal,Offset,Mode)\n```",
-    "insertText": "trim_railing(${1:in_RlgEnd},${2:in_PlaneP},${3:in_PlaneN},${4:in_Offset},${5:in_Mode})"
+    "insertText": "trim_railing(${1:In_RailingEnd},${2:In_PlanePoint},${3:In_PlaneNormal},${4:In_Offset},${5:In_Mode})"
   },
   {
     "label": "trim_round",
@@ -5390,12 +5425,13 @@
     "label": "trim_wall",
     "detail": "See adt documentation for more information",
     "documentation": "Example:\n\n```vertexadt\nOk= trim_wall(Wall,End,PntE,NormalE,PntG,NormalG,Mode)\n```",
-    "insertText": "trim_wall(${1:in_Wallobj},${2:in_End},${3:in_PntE},${4:in_NormalE},${5:in_PntG},${6:in_NormalG},${7:in_Mode})"
+    "insertText": "trim_wall(${1:In_Wall},${2:In_End},${3:In_PointE},${4:In_NormalE},${5:In_PointG},${6:In_NormalG},${7:In_Mode})"
   },
   {
     "label": "twosided",
     "detail": "The two-sidedness parameter of a surface.",
-    "documentation": "Example:\n\n```vertexadt\ntwosided 0\n```"
+    "documentation": "Example:\n\n```vertexadt\ntwosided 0\n```",
+    "insertText": "twosided ${1:In_OnOff}"
   },
   {
     "label": "unicode16",
@@ -5415,7 +5451,8 @@
   {
     "label": "unset",
     "detail": " Unset 'Id' from replacement array. to no longer be in replacement array.",
-    "documentation": "Example:\n\n```vertexadt\nunset PARAM1\n```"
+    "documentation": "Example:\n\n```vertexadt\nunset PARAM1\n```",
+    "insertText": "unset ${1:In_Value}"
   },
   {
     "label": "unzip_dir",
@@ -5436,7 +5473,7 @@
     "label": "upd_object_geom",
     "detail": "update object geometry of given object. Useful after modifying objects to make sure they are represented properly.",
     "documentation": "Example:\n\n```vertexadt\nupd_object_geom(Obj)\n```",
-    "insertText": "upd_object_geom(${1:in_Obj})"
+    "insertText": "upd_object_geom(${1:In_Object})"
   },
   {
     "label": "use_dxf_setup",
@@ -5457,79 +5494,79 @@
     "label": "vec_add",
     "detail": "Adds the value of vector A and B and stores the result in vector C",
     "documentation": "Example:\n\n```vertexadt\nvec_add(C) A, B\n```",
-    "insertText": "vec_add(${1:out_P}) ${2:in_P1}, ${3:in_P2})"
+    "insertText": "vec_add(${1:Out_Vector}) ${2:In_Vector1},${3:In_Vector2}"
   },
   {
     "label": "vec_copy",
     "detail": "Copies vector A's value to vector B",
     "documentation": "Example:\n\n```vertexadt\nvec_copy(B) A\n```",
-    "insertText": "vec_copy(${1:out_P}) ${2:in_P})"
+    "insertText": "vec_copy(${1:Out_Vector}) ${2:In_Vector}"
   },
   {
     "label": "vec_cross_prod",
     "detail": "calculates point's B and C cross production to address A",
     "documentation": "Example:\n\n```vertexadt\nvec_cross_prod(A) B,C\n```",
-    "insertText": "vec_cross_prod(${1:out_Dir}) ${2:in_Dir1}, ${3:in_Dir2})"
+    "insertText": "vec_cross_prod(${1:Out_Vector}) ${2:In_Vector1},${3:In_Vector2}"
   },
   {
     "label": "vec_dot_prod",
     "detail": "calculates the product of two given vectors.\n\nPerpendicular vectors would return 0.\n\nUsefule for getting length of a vector in certain direction and getting negative/positive values.",
     "documentation": "Example:\n\n```vertexadt\nResult = vec_dot_prod(vec1,vec2)\n```",
-    "insertText": "vec_dot_prod(${1:in_P}, ${2:in_Dir})"
+    "insertText": "vec_dot_prod(${1:In_Vector1},${2:In_Vector2})"
   },
   {
     "label": "vec_get_x",
     "detail": "returns the X value of the given vector (the first value)",
     "documentation": "Example:\n\n```vertexadt\nX = vec_get_x(Vector)\n```",
-    "insertText": "vec_get_x(${1:in_P})"
+    "insertText": "vec_get_x(${1:In_Vector})"
   },
   {
     "label": "vec_get_y",
     "detail": "returns the Y value of the given vector (the second value)",
     "documentation": "Example:\n\n```vertexadt\nY = vec_get_y(Vector)\n```",
-    "insertText": "vec_get_y(${1:in_P})"
+    "insertText": "vec_get_y(${1:In_Vector})"
   },
   {
     "label": "vec_get_z",
     "detail": "returns the Z value of the given vector (the third value)",
     "documentation": "Example:\n\n```vertexadt\nZ = vec_get_z(Vector)\n```",
-    "insertText": "vec_get_z(${1:in_P})"
+    "insertText": "vec_get_z(${1:In_Vector})"
   },
   {
     "label": "vec_intersect",
     "detail": "Calculates vector's intersection point.\n \nVectors are defined using points and directions.\n\nIntersection point is set to point C.\n \nReturn value is 1 if intersection point is found, otherwise 0.\n\nAs vector's dont have length, this check always projects in infinite length.\n\nCommand will show intersection even if direction are not pointing towards each other,\n\nmeaning even if direction of points is going away from other point, it will still clash in \"negative space\" so a intersection is found and 1 is returned.",
     "documentation": "Example:\n\n```vertexadt\nOk= vec_intersect(P1,D1,P2,D2,C)\n```",
-    "insertText": "vec_intersect(${1:in_P1}, ${2:in_Dir1}, ${3:in_P2}, ${4:in_Dir2}, ${5:out_P})"
+    "insertText": "vec_intersect(${1:In_Point1},${2:In_Dir1},${3:In_Point2},${4:In_Dir2},${5:Out_Point})"
   },
   {
     "label": "vec_len",
     "detail": "Returns the vector length from 0,0,0 to the given vector.\n\nalways returns positive value.\n\nReturns the straight line from 0,0,0 to the given vector.",
     "documentation": "Example:\n\n```vertexadt\nLength= vec_len(Vector)\n```",
-    "insertText": "vec_len(${1:in_P})"
+    "insertText": "vec_len(${1:In_Vector})"
   },
   {
     "label": "vec_mark",
     "detail": "Showcases given point in model/drawing as little yellow dot. Useful for debugging. 1 turns point on, 0 turns point off. (point goes away when refreshing view or switching back between 2D/3D)",
     "documentation": "Example:\n\n```vertexadt\nvec_mark(D) 1\n```",
-    "insertText": "vec_mark(${1:in_P}) ${2:in_1/0})"
+    "insertText": "vec_mark(${1:In_Vector}) ${2:In_OnOff}"
   },
   {
     "label": "vec_rev",
     "detail": "Returns the vector reversed, positive numbers turn negative and vice versa",
     "documentation": "Example:\n\n```vertexadt\nvec_rev(ReversedVector) Vector\n```\nExample2:\n\n```vertexadt\nvec_rev(RevX) X\n```",
-    "insertText": "vec_rev(${1:out_P}) ${2:in_P}"
+    "insertText": "vec_rev(${1:Out_Vector}) ${2:In_Vector}"
   },
   {
     "label": "vec_rot",
     "detail": "Rotate Vector with given angles around XYZ axises. Returns rotated vector",
     "documentation": "Example:\n\n```vertexadt\nvec_rot(Vector) AngleX, AngleY, AngleZ\n```",
-    "insertText": "vec_rot(${1:inANDout_P}) ${2:in_angleAroundX}, ${3:in_angleAroundY}, ${4:in_angleAroundZ})"
+    "insertText": "vec_rot(${1:In_Vector}) ${2:In_AngleX},${3:In_AngleY},${4:In_AngleZ}"
   },
   {
     "label": "vec_same",
     "detail": "Returns 1 in Ok if two vectors are the same, tolerance must be given but can be 0.\n\n0,0,1 & 0,0,1 would match, 0,0,1 & 0,0,-1 would not match with no tolerance.",
     "documentation": "Example:\n\n```vertexadt\nOk =vec_same(Vector1, Vector2, Tolerance)\n```",
-    "insertText": "vec_same(${1:in_P1}, ${2:in_P2}, ${3:in_Tolerance})"
+    "insertText": "vec_same(${1:In_Vector1},${2:In_Vector2},${3:In_Tolerance})"
   },
   {
     "label": "vec_start_blink",
@@ -5545,25 +5582,25 @@
     "label": "vec_sub",
     "detail": "Subtracts the value of vector B from vector A and stores the result in vector C",
     "documentation": "Example:\n\n```vertexadt\nvec_sub(C) A, B\n```",
-    "insertText": "vec_sub(${1:out_P}) ${2:in_P1}, ${3:in_P2}"
+    "insertText": "vec_sub(${1:Out_Vector}) ${2:In_Vector1},${3:In_Vector2}"
   },
   {
     "label": "vec_times_scalar",
     "detail": "Multiplies given vector by scaling factor and returns new vector.         Can also be used with debuggning to showcase current vector value by multiplying by 1.",
     "documentation": "Example:\n\n```vertexadt\nvec_times_scalar(NewVector) Vector, ScaleFactor\n```\n\nExample2:\n\n```vertexadt\nvec_times_scalar(Vec) Vec,1\n```",
-    "insertText": "vec_times_scalar(${1:out_P}) ${2:in_P}, ${3:in_ScaleFactor}"
+    "insertText": "vec_times_scalar(${1:Out_Vector}) ${2:In_Vector},${3:In_ScaleFactor}"
   },
   {
     "label": "vec_to",
     "detail": "Creates a new vector from given X, Y, Z values",
     "documentation": "Example:\n\n```vertexadt\nvec_to(Vector) X, Y, Z\n```",
-    "insertText": "vec_to(${1:out_P}) ${2:in_X}, ${3:in_Y}, ${4:in_Z}"
+    "insertText": "vec_to(${1:Out_Vector}) ${2:In_XValue},${3:In_YValue},${4:In_ZValue}"
   },
   {
     "label": "vec_unit",
     "detail": "sets vector A unit vector to address B. Will return a vector with single digit length, like a direction vector",
     "documentation": "Example:\n\n```vertexadt\nvec_unit(B) A\n```",
-    "insertText": "vec_unit(${1:out_Dir}) ${2:in_P}"
+    "insertText": "vec_unit(${1:Out_DirVector}) ${2:In_Vector}"
   },
   {
     "label": "view_name",
@@ -5598,25 +5635,26 @@
   {
     "label": "volume_found",
     "detail": "returns ok=1 if volume is found with find_volume command else ok=0",
-    "documentation": "Example:\n\n```vertexadt\nOk= volume_found(101)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk= volume_found(101)\n```",
+    "insertText": "volume_found(${1:In_Index})"
   },
   {
     "label": "vxgeom_cross_pnts",
     "detail": "* returns line's Geom1 and Geom2 cross points to points Pnt1 and Pnt2.\n\nPnt1 will contain the first geometries projected point where it would intersect with the second geometry.\n\nPnt2 will contain the second geometries projected point where it would intersect with the first geometry.\n\nPerfectly parallel lines will not return any points as they never cross. any other line would return cross and thus return 1.\n\n* ok value is 1 if points are found, otherwise 0\n* returns points even they were on line's extensions\n",
     "documentation": "Example:\n\n```vertexadt\nOk= vxgeom_cross_pnts(Line1,Intersectpoint1,Line2,Intersectpoint2)\n```",
-    "insertText": "vxgeom_cross_pnts(${1:in_Geom1}, ${2:out_Pnt1}, ${3:in_Geom2}, ${4:out_Pnt2})"
+    "insertText": "vxgeom_cross_pnts(${1:In_Geom1},${2:Out_Point1},${3:In_Geom2},${4:Out_Point2})"
   },
   {
     "label": "vxgeom_exists",
     "detail": "Checks if given geometry exists or not. Returns 1 if it exists, 0 if it does not. Good for debugging.",
     "documentation": "Example:\n\n```vertexadt\nOk= vxgeom_exists(Geom)\n```",
-    "insertText": "vxgeom_exists(${1:in_Geom})"
+    "insertText": "vxgeom_exists(${1:In_Geom})"
   },
   {
     "label": "vxsettings_key_value",
     "detail": " Value$=... R: vxsettings data of the key 'Key$'. Respective 'SetupItem' must have attribute: Type='';Tree''; .",
     "documentation": "Example:\n\n```vertexadt\nPdfCustomGs$ = vxsettings_key_value(\"pdf_custom_gs\")\n```",
-    "insertText": "vxsettings_key_value(\"${1:in_Key}\")"
+    "insertText": "vxsettings_key_value(${1:\"In_Key\"})"
   },
   {
     "label": "vxui_progress",
@@ -5627,13 +5665,13 @@
     "label": "wait",
     "detail": " Stops program execution for a time 'Time'. Time: stop time [ms], 0=until some key is pressed.",
     "documentation": "Example:\n\n```vertexadt\nwait 0\n```",
-    "insertText": "wait ${1:in_Time}"
+    "insertText": "wait ${1:In_Time}"
   },
   {
     "label": "wall_end_points",
     "detail": "Trims wall end points, Pnt1 = start point, Pnt2 = end point",
     "documentation": "Example:\n\n```vertexadt\nOk= wall_end_points(Wall,Pnt1,Pnt2)\n```",
-    "insertText": "wall_end_points(${1:wall},${2:startpoint},${3:endpoint})"
+    "insertText": "wall_end_points(${1:In_Wall},${2:In_PointSP},${3:In_PointEP})"
   },
   {
     "label": "webpublish",
@@ -5648,12 +5686,14 @@
   {
     "label": "windowheader",
     "detail": " Header$: new header for active drawing window, '';$DEFAULT''; sets default header.",
-    "documentation": "Example:\n\n```vertexadt\nwindowheader RevFile$\n```"
+    "documentation": "Example:\n\n```vertexadt\nwindowheader RevFile$\n```",
+    "insertText": "windowheader ${1:\"In_Header\"}"
   },
   {
     "label": "window_visible",
     "detail": " Hide or show database dialog: 0=hide, 1=show. See also 'unmapactenv' and 'mapactenv'.",
-    "documentation": "Example:\n\n```vertexadt\nwindow_visible 1\n```"
+    "documentation": "Example:\n\n```vertexadt\nwindow_visible 1\n```",
+    "insertText": "window_visible ${1:In_OnOff}"
   },
   {
     "label": "wmenu",
@@ -5664,13 +5704,13 @@
     "label": "write",
     "detail": "writes the given string to the open file with given pointer.",
     "documentation": "Example:\n\n```vertexadt\nwrite(1) \"OK\"\n```",
-    "insertText": "write(${1:in_FileNo}) ${2:in_Str$}"
+    "insertText": "write(${1:In_FileNumber}) ${2:\"In_String\"}"
   },
   {
     "label": "xcoord",
     "detail": "Returns the x coordinate of the selected point or a point stored in the point table",
     "documentation": "Example:\n\n```vertexadt\nstartpointX=xcoord(3)\n```",
-    "insertText": "xcoord(${1:pointindex})"
+    "insertText": "xcoord(${1:In_PointIndex})"
   },
   {
     "label": "Xlimit_max",
@@ -5685,19 +5725,20 @@
   {
     "label": "xmltopdf",
     "detail": " Ok=... R: 1=ok, 0=errors. XmlFile$: Full path of PDF defining XML-file. Mode: +1 show the error log if errors, +2 save preparsed file, +4 exit after preparsing (no PDF generation), +16 fill text macros in the values of the attributes. XmlPrepFile$: full path of preparsed XML-file.",
-    "documentation": "Example:\n\n```vertexadt\nOk = xmltopdf(XmlFile$,Mode,XmlPrepFile$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = xmltopdf(XmlFile$,Mode,XmlPrepFile$)\n```",
+    "insertText": "xmltopdf(${1:\"In_XmlFile\"},${2:In_Mode},${3:\"In_XmlPrepFile\"})"
   },
   {
     "label": "xtra",
     "detail": "Offsets the current position (whatever it is by given amount). Usually used before a new element is added.",
     "documentation": "Example:\n\n```vertexadt\nxtra 100\n```",
-    "insertText": "xtra ${1:in_Offset}"
+    "insertText": "xtra ${1:In_Offset}"
   },
   {
     "label": "ycoord",
     "detail": "returns the y coordinate of the selected point or a point stored in the point table",
     "documentation": "Example:\n\n```vertexadt\nstartpointY=ycoord(3)\n```",
-    "insertText": "ycoord(${1:pointindex})"
+    "insertText": "ycoord(${1:In_PointIndex})"
   },
   {
     "label": "Ylimit_max",
@@ -5713,7 +5754,7 @@
     "label": "ytra",
     "detail": "Offsets the current position (whatever it is by given amount). Usually used before a new element is added.",
     "documentation": "Example:\n\n```vertexadt\nytra 100\n```",
-    "insertText": "ytra ${1:in_Offset}"
+    "insertText": "ytra ${1:In_Offset}"
   },
   {
     "label": "zip_dir",
@@ -5723,13 +5764,14 @@
   {
     "label": "zcoord",
     "detail": "returns the z coordinate of the selected point or a point stored in the point table",
-    "documentation": "Example:\n\n```vertexadt\nstartpointZ=zcoord(3)\n```"
+    "documentation": "Example:\n\n```vertexadt\nstartpointZ=zcoord(3)\n```",
+    "insertText": "zcoord(${1:In_PointIndex})"
   },
   {
     "label": "ztra",
     "detail": "Offsets the current position (whatever it is by given amount). Usually used before a new element is added.",
     "documentation": "Example:\n\n```vertexadt\nztra 100\n```",
-    "insertText": "ztra ${1:in_Offset}"
+    "insertText": "ztra ${1:In_Offset}"
   },
   {
     "label": "adbcollect",
@@ -5744,12 +5786,14 @@
   {
     "label": "adbopendwg",
     "detail": " Open attribute database associated to active drawing. AttrType: type of attribute database. MacType: refers to pre 2013 version macro type association for update purposes.",
-    "documentation": "Example:\n\n```vertexadt\nRet = adbopendwg(1,Type)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = adbopendwg(1,Type)\n```",
+    "insertText": "adbopendwg(${1:In_Id},${2:In_AttrType})"
   },
   {
     "label": "adbset",
     "detail": " Set attribute database 'Id' associated to active drawing.",
-    "documentation": "Example:\n\n```vertexadt\nadbset(2) M1\n```"
+    "documentation": "Example:\n\n```vertexadt\nadbset(2) M1\n```",
+    "insertText": "adbset(${1:In_Id}) ${2:In_Element}"
   },
   {
     "label": "adbsetdwg",
@@ -5780,69 +5824,73 @@
     "label": "dbadd",
     "detail": " Adds rows stored in a row list to a database.",
     "documentation": "Example:\n\n```vertexadt\ndbadd(Id) List_id,Mode,”Field”[,Cont$]\n```",
-    "insertText": "dbadd(${1:in_Database}) ${2:in_DatabaseList}, ${3:in_Mode}, ${4:in_Field$}"
+    "insertText": "dbadd(${1:In_Database}) ${2:In_DatabaseList},${3:In_Mode},${4:\"In_Field\"},${5:[\"In_Cont\"]}"
   },
   {
     "label": "dbaddrow",
     "detail": "adds row and returns rowid of added row. mode 0 adds empty row(always), mode 1 adds row with given value in given column if value is unique in said column.",
     "documentation": "Example:\n\n```vertexadt\nRidP= dbaddrow(IdP,1,\"CODE\",Code$)\n```\n\nExample2:\n\n```vertexadt\nRidP= dbaddrow(IdP,0)\n```",
-    "insertText": "dbaddrow(${1:in_Database}, ${2:in_Mode},${3:[\"in_FieldName\"]},${4:[\"in_FieldValue\"]})"
+    "insertText": "dbaddrow(${1:In_Database},${2:In_Mode},${3:[\"In_FieldName\"]},${4:[\"In_FieldValue\"]})"
   },
   {
     "label": "dbalter",
     "detail": " FIELDn = field name, TYPEn field type (A|T|B|M|N), LENn field length, MODEn = indexing/unique/none (IND|UNI|x)",
     "documentation": "Example:\n\n```vertexadt\ndbalter Path$,0,0,\"\", ACT A 1 x\n```",
-    "insertText": "dbalter ${1:\"in_DBfilepath\"},0,0,\"\", ${2:in_FIELD}, ${3:in_TYPE}, ${4:in_LENGTH}, ${5:in_INDEXING}"
+    "insertText": "dbalter ${1:\"In_DbFilePath\"},0,0,\"\",${2:In_Field} ${3:In_Type} ${4:In_Length} ${5:In_Indexing}"
   },
   {
     "label": "dbbtmenable",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\ndbbtmenable \"FUNCTION=PSD_SETTINGS\",0\n```",
-    "insertText": "dbbtmenable \"${1:in_FUNCTION}\",${2:in_Boolean}"
+    "insertText": "dbbtmenable ${1:\"In_Function\"},${2:In_OnOff}"
   },
   {
     "label": "dbdump_to_xml",
     "detail": "export database to xml file.",
-    "documentation": "Example:\n\n```vertexadt\ndbdump_to_xml DbPath$,XMLCusPath$\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbdump_to_xml DbPath$,XMLCusPath$\n```",
+    "insertText": "dbdump_to_xml ${1:\"In_DbPath\"},${2:\"In_XmlPath\"}"
   },
   {
     "label": "dbbind",
     "detail": " Update values of the common fields from 'Id2' to 'Id1' on a rows where contents of the key fields 'Field1$' and 'Field2$' matches. Mode: +1 update only empty and null fields of 'Id1', +1024 update only fields set in replarray; DB_BIND_TO&lt;n&gt;=field of 'Id1', DB_BIND_FROM&lt;n&gt;=field of 'Id2' (&lt;n&gt;=1...n), DB_BIND_FIELD0=no. of fields.",
-    "documentation": "Example:\n\n```vertexadt\ndbbind(Id) IdComp, \"OPT\",\"MODSET_ID\", 0\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbbind(Id) IdComp, \"OPT\",\"MODSET_ID\", 0\n```",
+    "insertText": "dbbind(${1:In_Database}) ${2:In_Database2},${3:\"In_Field1\"},${4:\"In_Field2\"},${5:In_Mode}"
   },
   {
     "label": "dbbutton_disable",
     "detail": " Ok=... Sets button of database format disabled before opening dialog. R: 1=ok, 0=errors. Command$: trigger program with possible parameters or action associated to button to be disabled, e.g. '';my_program.prg'';, '';my_program.prg(PAR1,PAR2)'';, '';$OK2'';. See also 'dbfield_disable'. (20.0)",
     "documentation": "Example:\n\n```vertexadt\nOk = dbbutton_disable(\"dm/savePicRev.prg\")\n```",
-    "insertText": "dbbutton_disable(\"${1:in_Command}\")"
+    "insertText": "dbbutton_disable(${1:\"In_Command\"})"
   },
   {
     "label": "dbchanged",
     "detail": " Ret=... R: 1=changed, 0=unchnaged, &lt;0 errors.",
-    "documentation": "Example:\n\n```vertexadt\nChanged = dbchanged(2)\n```"
+    "documentation": "Example:\n\n```vertexadt\nChanged = dbchanged(2)\n```",
+    "insertText": "dbchanged(${1:In_Database})"
   },
   {
     "label": "dbclose",
     "detail": " Close currently open database 'Id'.",
     "documentation": "Example:\n\n```vertexadt\ndbclose(1)\n```",
-    "insertText": "dbclose(${1:in_DBID})"
+    "insertText": "dbclose(${1:In_Database})"
   },
   {
     "label": "dbclose_by_name",
     "detail": " Ret=... R: 0 is OK, &lt;0 is error. Close currently open database. Db$: database name. Mode: 0=normal mode, +1=do not update changes, +4096=check that closing is allowed.",
     "documentation": "Example:\n\n```vertexadt\nOk = dbclose_by_name('PROREG')\n```",
-    "insertText": "dbclose_by_name(${1:in_DBname})"
+    "insertText": "dbclose_by_name(${1:\"In_DbName\"},${2:[In_Mode]})"
   },
   {
     "label": "dbcontrol_disable",
     "detail": " Ret=... R: <0 error, 0 had already status to be set, 1 status was changed. Id: db id or -1 with dbdialog -command. Type$: button, pushbutton, option_button, field, text or image. Ind: 1-based control index. Disable: 1=disable, 0=enable. (23.0).",
     "documentation": "Example:\n\n```vertexadt\nRet = dbcontrol_disable(1,\"button\",2,1)\n```",
-    "insertText": "dbcontrol_disable(${1:in_DBID},\"${2:TYPE}\",${3:in_Index},${4:in_Disable})"
+    "insertText": "dbcontrol_disable(${1:In_Database},${2:\"In_Type\"},${3:In_Index},${4:In_Disable})"
   },
   {
     "label": "dbcontrol_hide",
     "detail": " Ret=... R: <0 error, 0 had already status to be set, 1 status was changed. Id: db id or -1 with dbdialog -command. Type$: button, pushbutton, option_button, field, text or image. Ind: 1-based control index. Hide: 1=hide, 0=disable. (23.0).",
-    "documentation": "Example:\n\n```vertexadt\nRet = dbcontrol_hide(dbID,\"text\",08,1)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = dbcontrol_hide(dbID,\"text\",08,1)\n```",
+    "insertText": "dbcontrol_hide(${1:In_Database},${2:\"In_Type\"},${3:In_Index},${4:In_Hide})"
   },
   {
     "label": "dbcopy",
@@ -5853,7 +5901,7 @@
     "label": "dbcopyrow",
     "detail": " Rid=... R: row id of copied row. Copy row Rid2 only if field 'Field$' remains unique",
     "documentation": "Example:\n\n```vertexadt\nRidNew= dbcopyrow(10,10,DbRid,0)\n```",
-    "insertText": "dbcopyrow(${1:in_DBID},${2:in_DBID2},${3:in_RowID},${4:in_Mode})"
+    "insertText": "dbcopyrow(${1:In_Database},${2:In_Database2},${3:In_RowID},${4:In_Mode})"
   },
   {
     "label": "dbcreate",
@@ -5865,18 +5913,19 @@
     "label": "dbdebug",
     "detail": "Shows content of database in a generic dialog/form",
     "documentation": "Example:\n\n```vertexadt\nRet = dbdebug(Id)\n```",
-    "insertText": "dbdebug(${1:In_DBID})"
+    "insertText": "dbdebug(${1:In_Database})"
   },
   {
     "label": "dbdefsellist",
     "detail": " Set default selections for 'dbselect' when selecting many rows. Lid: list of defaultly selected rows.",
-    "documentation": "Example:\n\n```vertexadt\ndbdefsellist(Lid3)\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbdefsellist(Lid3)\n```",
+    "insertText": "dbdefsellist(${1:In_DatabaseList})"
   },
   {
     "label": "dbdelete",
     "detail": " Delete all files of database 'Db$'.",
     "documentation": "Example:\n\n```vertexadt\ndbdelete Dbase$\n```",
-    "insertText": "dbdelete ${1:In_DBfilepath}"
+    "insertText": "dbdelete ${1:\"In_DbFilePath\"}"
   },
   {
     "label": "dbdelrow",
@@ -5888,13 +5937,13 @@
     "label": "dbdelrowsl",
     "detail": " Delete rows of list 'Lid' from database 'Id'. DelFiles: 1=delete drawing files also in case of PICREG without sheets (optional). (20.0)",
     "documentation": "Example:\n\n```vertexadt\ndbdelrowsl(1) 2,0\n```",
-    "insertText": "dbdelrowsl(${1:In_Database}) ${2:In_DatabaseList},${3:In_DelFiles}"
+    "insertText": "dbdelrowsl(${1:In_Database}) ${2:In_DatabaseList},${3:[In_DelFiles]}"
   },
   {
     "label": "dbdialog",
     "detail": "Opens form-dialog without any connection to database. allowing user to set variables that can be used later in the program, variables set in form-dialog can be retrieved with 'get' command",
     "documentation": "Example:\n\n```vertexadt\nRid = dbdialog(Form$,Map$,2,Hdr$)\n```\n\nExample2:\n\n```vertexadt\nok = dbdialog(Form$)\n```",
-    "insertText": "dbdialog(\"${1:in_Form}\")"
+    "insertText": "dbdialog(${1:\"In_Form\"},${2:[\"In_Map\"]},${3:[In_Mode]},${4:[\"In_Header\"]})"
   },
   {
     "label": "dbdialog_redraw",
@@ -5910,18 +5959,19 @@
     "label": "dbedit",
     "detail": " Rid=... R: row id of selected row (-200=[Esc]/$CANCEL, -201=$CANCEL2, see also get('';$DBEDIT_EXIT_CODE'';)). Form$: name of database format file, if empty automatically generated format file is used (20.0).",
     "documentation": "Example:\n\n```vertexadt\nRow_id=dbedit(1,dbaseform$,rights)\n```",
-    "insertText": "dbedit(${1:in_DBID},\"${2:in_Form}\",${3:in_Rights})"
+    "insertText": "dbedit(${1:In_Database},${2:\"In_Form\"},${3:In_Rights})"
   },
   {
     "label": "dbemptyf",
     "detail": " Set contents of field 'Field$' unfilled (full of '-')",
     "documentation": "Example:\n\n```vertexadt\nR=dbemptyf(10,RidNew,\"CLASS\")\n```",
-    "insertText": "dbemptyf(${1:in_DBID},${2:in_RowID},\"${3:in_Field}\")"
+    "insertText": "dbemptyf(${1:In_Database},${2:In_RowID},${3:\"In_Field\"})"
   },
   {
     "label": "dbequalrows",
     "detail": " Ret=... R: &lt;0 = error, 0=rows do not match, 1=rows match",
-    "documentation": "Example:\n\n```vertexadt\nRet = dbequalrows(MasterDBID,RowID,CustomDBID,RowID2,0)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = dbequalrows(MasterDBID,RowID,CustomDBID,RowID2,0)\n```",
+    "insertText": "dbequalrows(${1:In_Database},${2:In_RowID},${3:In_Database2},${4:In_RowID2},${5:In_Mode})"
   },
   {
     "label": "dberrormessage",
@@ -5946,7 +5996,8 @@
   {
     "label": "dbfenable",
     "detail": " Enables or disables database field in a trigger program executed from database dialog. See also 'dbfield_disable'.",
-    "documentation": "Example:\n\n```vertexadt\ndbfenable \"OPENING\",1 ;!enable field\ndbfenable \"OPENING\",0 ;!disable filed\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbfenable \"OPENING\",1 ;!enable field\ndbfenable \"OPENING\",0 ;!disable filed\n```",
+    "insertText": "dbfenable ${1:\"In_Field\"},${2:In_OnOff}"
   },
   {
     "label": "dbfield_prestr",
@@ -5962,25 +6013,25 @@
     "label": "dbfieldexist",
     "detail": " Ret=... R: 1=field exists, 0=field does not exists",
     "documentation": "Example:\n\n```vertexadt\nA = dbfieldexist(Fieldname$,DbId)\n```\nExample2:\n\n```vertexadt\nok = dbfieldexist(\"CODE\",DBID)\n```",
-    "insertText": "dbfieldexist(${1:in_FieldName$}, ${2:in_DBID})"
+    "insertText": "dbfieldexist(${1:\"In_FieldName\"},${2:In_Database})"
   },
   {
     "label": "dbfieldlen",
     "detail": "returns the length of the given field in a database",
     "documentation": "Example:\n\n```vertexadt\nFlen = dbfieldlen(1,\"FIELD10\")\n```",
-    "insertText": "dbfieldlen(${1:in_DBID},\"${2:in_FIELDNAME}\")"
+    "insertText": "dbfieldlen(${1:In_Database},${2:\"In_FieldName\"})"
   },
   {
     "label": "dbfieldname",
     "detail": " FieldName$=... R: name of Nth (1-based) field number",
     "documentation": "Example:\n\n```vertexadt\nField$(i)=dbfieldname(Id,i)\n```",
-    "insertText": "dbfieldname(${1:in_DBID},${2:in_FieldNum})"
+    "insertText": "dbfieldname(${1:In_Database},${2:In_FieldNum})"
   },
   {
     "label": "dbfieldnum",
     "detail": " FieldNum=... R: number of database fields",
     "documentation": "Example:\n\n```vertexadt\nNumfields=dbfieldnum(Id)\n```",
-    "insertText": "dbfieldnum(${1:in_DBID})"
+    "insertText": "dbfieldnum(${1:In_Database})"
   },
   {
     "label": "dbfields_enable",
@@ -5991,7 +6042,7 @@
     "label": "dbfieldtype",
     "detail": " Type$=... R: type of Nth (1-based) field in format: <A/N/B> <len> <x/IND/UNIQUE> e.g. A 20 IND",
     "documentation": "Example:\n\n```vertexadt\nFt$ = dbfieldtype(Dbase,f)\n```",
-    "insertText": "dbfieldtype(${1:in_DBID},${2:in_FieldNum})"
+    "insertText": "dbfieldtype(${1:In_Database},${2:In_FieldNum})"
   },
   {
     "label": "dbfieldunion",
@@ -6002,13 +6053,13 @@
     "label": "dbfield_bgcolor",
     "detail": " Ret=... Sets background color to field. R: 1 ok, &lt;=0 errors. Id: database id or -1 with 'dbdialog'. Rid: row id or -1 with 'dbdialog' or for exo field or for all rows. Field$: field name or empty for all fields. R,G,B: color components of RGB color (&gt;=0 and <=255). On: 1=set, 2=set and mark (23.0), 0=remove. (22.0)",
     "documentation": "Example:\n\n```vertexadt\nR = dbfield_bgcolor(Id,-1,\"\",0,0,0,0)\n```",
-    "insertText": "dbfield_bgcolor(${1:in_DBID},${2:in_RowID},\"${3:in_Field}\",${4:in_R},${5:in_G},${6:in_B},${7:in_On})"
+    "insertText": "dbfield_bgcolor(${1:In_Database},${2:In_RowID},${3:\"In_Field\"},${4:In_R},${5:In_G},${6:In_B},${7:In_On})"
   },
   {
     "label": "dbfield_caption",
     "detail": " Ret=... Sets caption of the listview column. R: 1 ok, &lt;=0 errors. Id: database id. Field$: db field name. Caption$: caption that overwrites one defined in a format file. (24.0)",
     "documentation": "Example:\n\n```vertexadt\nRet = dbfield_caption(Id,\"L1\",\"English\")\n```",
-    "insertText": "dbfield_caption(${1:in_DBID},\"${2:in_Field}\",\"${3:in_Caption}\")"
+    "insertText": "dbfield_caption(${1:In_Database},${2:\"In_Field\"},${3:\"In_Caption\"})"
   },
   {
     "label": "dbfield_changed",
@@ -6019,7 +6070,7 @@
     "label": "dbfield_disable",
     "detail": " Ok=... Sets field of database format disabled before opening dialog. R: 1=ok, 0=errors. Field$: Name of the database field. See also 'dbbutton_disable'. See also 'dbfields_enable' and 'dbfenable'. (20.0)",
     "documentation": "Example:\n\n```vertexadt\nOk = dbfield_disable(\"FIELD1\")\n```",
-    "insertText": "dbfield_disable(\"${1:in_Field}\")"
+    "insertText": "dbfield_disable(${1:\"In_Field\"})"
   },
   {
     "label": "dbfield_freehided",
@@ -6030,42 +6081,43 @@
     "label": "dbfield_hide",
     "detail": " Ok=... Sets field of database format hidden before opening dialog. R: 1=ok, 0=errors. Field$: Name of the database field. If database dialog is not opened 'dbfield_freehided' must be used to clear list.(22.0)",
     "documentation": "Example:\n\n```vertexadt\nOk=dbfield_hide(Field$)\n```",
-    "insertText": "dbfield_hide(\"${1:in_Field}\")"
+    "insertText": "dbfield_hide(${1:\"In_Field\"})"
   },
   {
     "label": "dbfield_mark",
     "detail": " Ret=... Marks field with specifig style. R: 1 ok, &lt;=0 errors. Id: database id or -1 with 'dbdialog'. Rid: row id or -1 with 'dbdialog' or for exo field or for all rows. Field$: field name or empty for all fields. Style$: ERROR, WARNING, NOTE, INACTIVE, MARK(23.0), REF(26.0) (or empty value when removing all styles). On: 1=set, 0=remove. (22.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = dbfield_mark(1,Rid,\"LEN\",\"ERROR\",1)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = dbfield_mark(1,Rid,\"LEN\",\"ERROR\",1)\n```",
+    "insertText": "dbfield_mark(${1:In_Database},${2:In_RowID},${3:\"In_Field\"},${4:\"In_Style\"},${5:In_On})"
   },
   {
     "label": "dbfind",
     "detail": " Find all rows or all rows that match where statement, mode 1=where statement, mode 0=all rows. Example Where$ statement: where$ = \"where MODULE = \"&modulename$ Fourth parameter can be set to 2 for case insensitive search.",
     "documentation": "Example:\n\n```vertexadt\ndbfind(Lid) Id,1,Where$,2\n```",
-    "insertText": "dbfind(${1:in_LID}) ${2:in_DBID}, ${3:in_Mode}, ${4:in_caseswitch}"
+    "insertText": "dbfind(${1:Out_DatabaseList}) ${2:In_Database},${3:In_Mode},${4:\"In_Where\"},${5:[In_CaseSwitch]}"
   },
   {
     "label": "dbgetactrow",
     "detail": "Returns the id number of the active row in a database used for archive operations. See ADT documentation for more information.",
     "documentation": "Example:\n\n```vertexadt\nRow_id=dbgetactrow(\"PROREG\")\n```",
-    "insertText": "dbgetactrow(${1:in_OpenDBname})"
+    "insertText": "dbgetactrow(${1:\"In_DbName\"})"
   },
   {
     "label": "dbgetall",
     "detail": " Get values of database row to replarray. Rid: row id. Prefix$: prefix added to field name. Stack: trigger stack index (0=current). Mode: +1 convert content to latin1, +2 don't get unfilled (full of '-') fields (20.0), +8 get all fields as empty (20.0).",
     "documentation": "Example:\n\n```vertexadt\ndbgetall(DBID) Row_id\n```",
-    "insertText": "dbgetall(${1:in_DBID}) ${2:in_RowID}"
+    "insertText": "dbgetall(${1:In_Database}) ${2:In_RowID},${3:[\"In_Prefix\"]},${4:[In_Stack]},${5:[In_Mode]}"
   },
   {
     "label": "dbgetf",
     "detail": " Cont$=... R: value of field 'Field$'. Mode (20.0): +1 get original value, +8 return empty string if value is unfilled (full of '-'), +16 trim spaces if numeric field.",
     "documentation": "Example:\n\n```vertexadt\nFieldvalue$ = dbgetf(DBID,RowID,Field$[,mode])\n```",
-    "insertText": "dbgetf(${1:in_DBID}, ${2:in_RowID}, \"${3:in_Field$}\")"
+    "insertText": "dbgetf(${1:In_Database},${2:In_RowID},${3:\"In_Field\"},${4:[In_Mode]})"
   },
   {
     "label": "dbgetrid",
     "detail": " Rid=... R: &gt;=0 row id of the first row found by value of the one key field, -1=not found or error. Db$: database name. KeyField$: name of the key field. KeyValue$: value of the key field to be matched. (22.0) Database id can not be a number, must be a variable!",
     "documentation": "Example:\n\n```vertexadt\nRid = dbgetrid(Id,\"NAME\",RecordName$)\n```",
-    "insertText": "dbgetrid(${1:in_DBID},\"${2:in_KeyField$}\",\"${3:in_KeyValue$}\")"
+    "insertText": "dbgetrid(${1:In_Database},${2:\"In_KeyField\"},${3:\"In_KeyValue\"})"
   },
   {
     "label": "dbgetval",
@@ -6076,19 +6128,19 @@
     "label": "dbladd",
     "detail": " Add row 'Rid' at the end of the database list 'Lid'. NOTE",
     "documentation": "Example:\n\n```vertexadt\ndbladd(Lid3) Rid\n```",
-    "insertText": "dbladd(${1:in_DBLID}) ${2:in_RowID}"
+    "insertText": "dbladd(${1:In_DatabaseList}) ${2:In_RowID}"
   },
   {
     "label": "dbladdl",
     "detail": " Adds list 'Lid2' to list 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\ndbladdl(DescrLid) DescrLid3\n```",
-    "insertText": "dbladdl(${1:in_DBLID}) ${2:in_DBLID2}"
+    "insertText": "dbladdl(${1:In_DatabaseList}) ${2:In_DatabaseList2}"
   },
   {
     "label": "dblalreadyopen",
     "detail": "  Opens list that is already open in C-program. Lid: list id in ADT-program. Id: see. dbopen(Id) \"ALREADY_OPEN\",Cid. Clid: Clid=get($DATABASE_LID), Clid=get($OPTDB_LID) or Clid=get($MOTHERDB_LID).",
     "documentation": "Example:\n\n```vertexadt\ndblalreadyopen(1) 1,Lid\n```",
-    "insertText": "dblalreadyopen(${1:in_DBLID}) ${2:in_DBID},${3:in_CLID}"
+    "insertText": "dblalreadyopen(${1:In_DatabaseList}) ${2:In_Database},${3:In_CLid}"
   },
   {
     "label": "dblastfunction",
@@ -6099,7 +6151,7 @@
     "label": "dblclear",
     "detail": " Clears database list 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\ndblclear(LidV)\n```",
-    "insertText": "dblclear(${1:in_DBLID})"
+    "insertText": "dblclear(${1:In_DatabaseList})"
   },
   {
     "label": "dbgetactrowdata",
@@ -6115,7 +6167,7 @@
     "label": "dblclose",
     "detail": " Close currently open database list 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\ndblclose(DbLidComp)\n```",
-    "insertText": "dblclose(${1:in_DBLID})"
+    "insertText": "dblclose(${1:In_DatabaseList})"
   },
   {
     "label": "dblcopyl",
@@ -6126,19 +6178,19 @@
     "label": "dbldebug",
     "detail": "Shows content of database list in a generic dialog/form.",
     "documentation": "ok = dbldebug(Lid)",
-    "insertText": "dbldebug(${1:in_DBLID})"
+    "insertText": "dbldebug(${1:In_DatabaseList})"
   },
   {
     "label": "dbldell",
     "detail": " Deletes databaselist 'Lid2' from databaselist 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\nok = dbldell(tempdbl,tempdbl2)\n```",
-    "insertText": "dbldell(${1:in_subDBLID}, ${2:in_mainDBLID})"
+    "insertText": "dbldell(${1:In_DatabaseList},${2:In_DatabaseList2})"
   },
   {
     "label": "dbldelrid",
     "detail": " Delete row 'Rid' from database list 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\ndbldelrid(LidOut) Rid\n```",
-    "insertText": "dbldelrid(${1:in_DBLID}) ${2:in_RowID}"
+    "insertText": "dbldelrid(${1:In_DatabaseList}) ${2:In_RowID}"
   },
   {
     "label": "dbldiff",
@@ -6149,24 +6201,25 @@
     "label": "get_complib_descr",
     "detail": "returns library description by library name",
     "documentation": "Example:\n\n```vertexadt\nDescr$= get_complib_descr(LibName$)\n```",
-    "insertText": "get_complib_descr(${1:in_Library$})"
+    "insertText": "get_complib_descr(${1:\"In_Library\"})"
   },
   {
     "label": "dbledit",
     "detail": " Rid=... R: row id of selected row (-200=[Esc]/$CANCEL, -201=$CANCEL2, see also get('';$DBEDIT_EXIT_CODE'';)). Form$: name of database format file, if empty automatically generated format file is used (20.0).",
     "documentation": "Example:\n\n```vertexadt\nRid2= dbledit(Lid,\"cweight\",1)\n```",
-    "insertText": "dbledit(${1:in_DBLID},\"${2:in_Form}\",${3:in_Rights})"
+    "insertText": "dbledit(${1:In_DatabaseList},${2:\"In_Form\"},${3:In_Rights})"
   },
   {
     "label": "dbledit2",
     "detail": " Rid=... R: row id of selected row (-200=[Esc]/$CANCEL, -201=$CANCEL2, see also get('';$DBEDIT_EXIT_CODE'';)). Id2: id of sub db. F1$: relation field of parent db. F2$: relation field of sub db. Form$: form file of main db.",
     "documentation": "Example:\n\n```vertexadt\nRid = dbledit2(Lid,Id2,Field$,Field2$,Form$,2)\n```",
-    "insertText": "dbledit2(${1:in_DBLID},${2:in_DBID2},\"${3:in_F1}\",\"${4:in_F2}\",\"${5:in_Form}\",${6:in_Mode})"
+    "insertText": "dbledit2(${1:In_DatabaseList},${2:In_Database2},${3:\"In_Field1\"},${4:\"In_Field2\"},${5:\"In_Form\"},${6:In_Mode})"
   },
   {
     "label": "dbledit2_unrelated",
     "detail": "see vxui_forms.pdf for details",
-    "documentation": "Example:\n\n```vertexadt\nOk = dbledit2_unrelated(Lid1,Lid2,Form1$[,Form2$,Mode])\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = dbledit2_unrelated(Lid1,Lid2,Form1$[,Form2$,Mode])\n```",
+    "insertText": "dbledit2_unrelated(${1:In_DatabaseList},${2:In_DatabaseList2},${3:\"In_Form1\"},${4:[\"In_Form2\"]},${5:[In_Mode]})"
   },
   {
     "label": "dblfield_bgcolor",
@@ -6187,7 +6240,7 @@
     "label": "dblfind",
     "detail": " Find all rows in dbl and put in another DBList",
     "documentation": "Example:\n\n```vertexadt\ndblfind(LIdSub) LIdMain,0\n```",
-    "insertText": "dblfind(${1:in_subDBLID}) ${2:in_mainDBLID2}, ${3:in_Mode}"
+    "insertText": "dblfind(${1:Out_DatabaseList}) ${2:In_DatabaseList},${3:In_Mode}"
   },
   {
     "label": "dblgetrid",
@@ -6197,19 +6250,20 @@
   {
     "label": "dblgetval",
     "detail": " Value$=... R: Value of the field from a row found by value of the one key field. Lid: database list id. Field$: Field name whose value is returned. Mode: see 'dbgetf' (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nValue$ = dblgetval(Lid,KeyField$,KeyValue$,Field$[,Mode])\n```"
+    "documentation": "Example:\n\n```vertexadt\nValue$ = dblgetval(Lid,KeyField$,KeyValue$,Field$[,Mode])\n```",
+    "insertText": "dblgetval(${1:In_DatabaseList},${2:\"In_KeyField\"},${3:\"In_KeyValue\"},${4:\"In_Field\"},${5:[In_Mode]})"
   },
   {
     "label": "dblist",
     "detail": "Returns Database's row id for given database lists row id-index. if first row in list equals row-id 100 in database, then result will be like this: 100= dblist(Lid,0)",
     "documentation": "Example:\n\n```vertexadt\nRidProp= dblist(LidProp,I)\n```",
-    "insertText": "dblist(${1:in_DBLID},${2:in_Index})"
+    "insertText": "dblist(${1:In_DatabaseList},${2:In_Index})"
   },
   {
     "label": "dblistnum",
     "detail": " Len=... R: length of list 'Lid'.",
     "documentation": "Example:\n\n```vertexadt\nFound = dblistnum(Lid)\n```",
-    "insertText": "dblistnum(${1:in_DBLID})"
+    "insertText": "dblistnum(${1:In_DatabaseList})"
   },
   {
     "label": "dblistview_update",
@@ -6225,23 +6279,25 @@
     "label": "dblopen",
     "detail": " Opens empty list based on format of given database id.",
     "documentation": "Example:\n\n```vertexadt\ndblopen(1) 2\n```",
-    "insertText": "dblopen(${1:in_DBLID}) ${2:in_DBID}"
+    "insertText": "dblopen(${1:In_DatabaseList}) ${2:In_Database}"
   },
   {
     "label": "dblopenadd",
     "detail": " Adds row id 'Rid' to list 'Clid' that is already open. Clid: Clid=get($DATABASE_LID), Clid=get($OPTDB_LID) or Clid=get($MOTHERDB_LID).",
-    "documentation": "Example:\n\n```vertexadt\ndblopenadd RidNew,DbLid\n```"
+    "documentation": "Example:\n\n```vertexadt\ndblopenadd RidNew,DbLid\n```",
+    "insertText": "dblopenadd ${1:In_RowID},${2:In_CLid}"
   },
   {
     "label": "dblopendel",
     "detail": " Delete row id 'Rid' from list 'Clid' that is already open. Clid: Clid=get($DATABASE_LID), Clid=get($OPTDB_LID) or Clid=get($MOTHERDB_LID).",
-    "documentation": "Example:\n\n```vertexadt\ndblopendel rid,lid\n```"
+    "documentation": "Example:\n\n```vertexadt\ndblopendel rid,lid\n```",
+    "insertText": "dblopendel ${1:In_RowID},${2:In_CLid}"
   },
   {
     "label": "dblopensort",
     "detail": "open database list sorted with Order$ statement",
     "documentation": "Example:\n\n```vertexadt\ndblopensort(Lid) Order$\n```",
-    "insertText": "dblopensort(${1:in_DBLID}) ${2:in_Order$}"
+    "insertText": "dblopensort(${1:In_DatabaseList}) ${2:\"In_Order\"}"
   },
   {
     "label": "dblorphans",
@@ -6252,13 +6308,13 @@
     "label": "dblprint",
     "detail": "exports databaselist to readable text file.",
     "documentation": "Example:\n\n```vertexadt\ndblprint(DbLid) Format$,OutFile$,\"\",\"latin1\"\n```",
-    "insertText": "dblprint(${1:in_DBLID}) ${2:in_Format$},${3:in_OutFile$},${4:in_Selector$},${5:in_Charset$}"
+    "insertText": "dblprint(${1:In_DatabaseList}) ${2:\"In_Format\"},${3:\"In_OutFile\"},${4:\"In_Selector\"},${5:\"In_Charset\"}"
   },
   {
     "label": "dblputf",
     "detail": " Ret=... R: &lt;0 error, &gt;=0 number of changed values (new value wasn't same as old one). Lid: database list id. Field$: name of the field. Value$: new value. (20.0)",
     "documentation": "Example:\n\n```vertexadt\nRet = dblputf(LidUnderFolder,\"SEL\",SelValue$)\n```",
-    "insertText": "dblputf(${1:in_DBLID},\"${2:in_Field}\",${3:in_Value$})"
+    "insertText": "dblputf(${1:In_DatabaseList},${2:\"In_Field\"},${3:In_Value})"
   },
   {
     "label": "dblridind",
@@ -6269,13 +6325,13 @@
     "label": "dblselect",
     "detail": " Rid=... R: &gt;=0 selected row, &lt;0 error or nothing selected. Lid: selection list of main db. Id2: sub db. F1$: main db relation field. F2$ sub db relation field. Form$: database format. RidD: main db default selection. RidD2: sub db default selection. LidS2: list for selected row of sub db. Mode: +1 no triggers nor buttons (23.0), +2 mark default selection (24.0). LidL: unselectable rows (24.0). (22.0)",
     "documentation": "Example:\n\n```vertexadt\nRid = dblselect(Lid,Form$[,Hdr$,RidD,Mode,LidL])\n```",
-    "insertText": "dblselect(${1:in_DBLID},\"${2:in_Form}\")"
+    "insertText": "dblselect(${1:In_DatabaseList},${2:\"In_Form\"},${3:[\"In_Header\"]},${4:[In_DefaultRowID]},${5:[In_Mode]},${6:[In_LockedDatabaseList]})"
   },
   {
     "label": "dblselectn",
     "detail": " Len=... R: number of selected rows. LidS: selected rows. Lid: selection list. Form$: database format. Hdr$: dialog header. LidD: default selections. Mode: +1 no triggers nor buttons (23.0), +2 mark default selection (24.0). LidL: unselectable rows (24.0). (22.0)",
     "documentation": "Example:\n\n```vertexadt\nLkm = dblselectn(2,1,\"pipeclass\",Prompt1$,LidD,3,0)\n```",
-    "insertText": "dblselectn(${1:out_DBLID},${2:in_DBLID},\"${3:in_Form}\",\"${4:in_Header}\",${5:in_DefaultDBLID},${6:in_Mode},${7:in_LockedDBLID})"
+    "insertText": "dblselectn(${1:Out_DatabaseList},${2:In_DatabaseList},${3:\"In_Form\"},${4:\"In_Header\"},${5:In_DefaultDatabaseList},${6:In_Mode},${7:In_LockedDatabaseList})"
   },
   {
     "label": "dblselect2",
@@ -6291,7 +6347,7 @@
     "label": "dblsort",
     "detail": " Order$: fields used to sort list, e.g. Order$='';FIELD1 FIELD2 -FIELD3'';. '';$BYFORM''; sorts rows to order that is defined by keyword 'group' of the format file. '';$BYLID''; (22.0) sorts rows of the listview to order of Lid.",
     "documentation": "Example:\n\n```vertexadt\ndblsort(1) \"REV_ID\"\n```",
-    "insertText": "dblsort(${1:in_DBLID}) \"${2:in_Orderfield}\""
+    "insertText": "dblsort(${1:In_DatabaseList}) ${2:\"In_Order\"}"
   },
   {
     "label": "dblsort_field",
@@ -6302,7 +6358,7 @@
     "label": "dblstore",
     "detail": " Ret=... R: &lt;0 if errors. Lid: database list to be saved as a database. Path$: full path of the database. Mode: 0. (25.0)",
     "documentation": "Example1:\n\n```vertexadt\nok = dblstore(dbdetlenLid,path$&\"TEMPDB\")\n```\n\nExample2:\n\n```vertexadt\nok = dblstore(DBListID, PathWithDBFileName)\n```",
-    "insertText": "dblstore(${1:in_DBLID}, \"${2:in_DBfilePath$}\")"
+    "insertText": "dblstore(${1:In_DatabaseList},${2:\"In_DbFilePath\"})"
   },
   {
     "label": "dbltoxml",
@@ -6313,19 +6369,19 @@
     "label": "dblvalid",
     "detail": " Ok=... R: 1='Lid' is valid, 0=if not valid.",
     "documentation": "Example: ok = dblvalid(Lid)",
-    "insertText": "dblvalid(${1:in_DBLID})"
+    "insertText": "dblvalid(${1:In_DatabaseList})"
   },
   {
     "label": "dbname",
     "detail": "Returns database path or name from given index. \nDb$=... R: name of database 'Id'. Mode: +1 return name without path (20.0).",
     "documentation": "Example:\n\n```vertexadt\ndbpath$ =dbname(mainDBid)\ndbname$ =dbname(mainDBid,1)\n```",
-    "insertText": "dbname(${1:in_DBID})"
+    "insertText": "dbname(${1:In_Database},${2:[In_Mode]})"
   },
   {
     "label": "dbopen",
     "detail": "opens given database name/path. mode=1 read and write, no mode/mode=0 read only.",
     "documentation": "Example:\n\n```vertexadt\ndbopen(Id1) \"SHEETLIB\",1\ndbopen(dbid1)\"ALREADY_OPEN\",dbidfromreplacementtable ;!special case when db is opened from source code/other program already.\n```",
-    "insertText": "dbopen(${1:in_DBID}) ${2:in_DBfilePath$}, ${3:in_Mode}"
+    "insertText": "dbopen(${1:In_Database}) ${2:\"In_DbFilePath\"},${3:[In_Mode]}"
   },
   {
     "label": "dbpack",

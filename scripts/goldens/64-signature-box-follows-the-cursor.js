@@ -15,8 +15,8 @@ const { LspSession } = require('../lsp-golden-harness');
 
 const ROOT = path.resolve(__dirname, '../..');
 const CALL = 'call(path, mainDBid, sortmethod$)';
-const SR = 'set_regenerable(in_Obj) in_Mode';
-const SR_AFTER = 'set_regenerable in_Mode';
+const SR = 'set_regenerable(In_Object) In_Mode';
+const SR_AFTER = 'set_regenerable In_Mode';
 const CUBE = 'cube In_LengthX, In_LengthY, In_LengthZ';
 const P = '"sortDB.prg"';
 
