@@ -36,7 +36,7 @@
     "label": "new_ncaccessory",
     "detail": "Add new NC Accessory by giving origin of marker and its geometry line\n\n```vertexadt\nNCacc = new_ncaccessory(Type,P,X,Y,Z,Pres2d,Pres3d,\"PARAMETER=VALUE|PARAMETER=VALUE|...\",Geom,Geom2,Geom3...\n```\n* Type 1 - Saw\n* 2 - Mill\n* 3 - Nail\n* 4- Protected Area, only nails are restricted\n* 5 - Protected Area, all machinings are restricted\n* 6 - Glue\n* 7 - No Glueing\n* 8 - Mark\n* 9 - Glue line\n* 10 - Glue press\n* nc accessory local coordinates are P,X,Y and Z\n* Pres2d defines visibility in 2D (0/1, default is 1)\n* Pres3d defines visibility in 3D (0/1, default is 1)\n* Parameters to add to accessory\n* List of Geom lines that form a route",
     "documentation": "Example: \n```vertexadt\nncacc = new_ncaccessory(2,NP,NX,NY,NZ,1,1,Params$,Geom)\n```",
-    "insertText": "new_ncaccessory(${1:In_Type},${2:In_P},${3:In_X},${4:In_Y},${5:In_Z},${6:In_Pres2d},${7:In_Pres3d},${8:In_Params},${9:In_Geom(s)})"
+    "insertText": "new_ncaccessory(${1:In_Type},${2:In_Point},${3:In_X},${4:In_Y},${5:In_Z},${6:In_Pres2d},${7:In_Pres3d},${8:In_Params},${9:In_Geom(s)})"
   },
 
 
@@ -62,79 +62,88 @@
   },
 
 
-  
+
   {
     "label": "pnt_inside_poly",
     "detail": "checks if given point is inside the given polygon, Poly: polygon to checek, P: point to check, D: direction in which P is projected to plane of polygon (optional, normal of plane is used as default). Returns 1 if point is inside polygon",
     "documentation": "Example:\n\n```vertexadt\nYes = pnt_inside_poly(Poly,P,D)\n```",
-    "insertText": "pnt_inside_poly(${1:inPolyline},${2:inPoint},${3:inDir})"
+    "insertText": "pnt_inside_poly(${1:In_Polyline},${2:In_Point},${3:In_Dir})"
   },
   {
     "label": "is_pce_end_in_pce",
     "detail": "checks if the end of the given piece is in the other piece and returns 1 if so. only checks middle point of end, not all points. returns 1 even if profileend is just on top of plane of comparison piece. (technically not clashing)",
     "documentation": "Example:\n\n```vertexadt\nFound = is_pce_end_in_pce(End, CheckPce)\n```",
-    "insertText": "is_pce_end_in_pce(${1:inPceEnd},${2:inPce})"
+    "insertText": "is_pce_end_in_pce(${1:In_PieceEnd},${2:In_CheckPiece})"
   },
+
   {
     "label": "get_struct_core",
     "detail": "returns the core/main layer of the given structure",
     "documentation": "Example:\n\n```vertexadt\nCore = get_struct_core(Area)\n```",
-    "insertText": "get_struct_core(${1:inAreaobj})"
+    "insertText": "get_struct_core(${1:In_Area})"
   },
   {
     "label": "select_lb",
     "detail": "Lets user select panel from library and returns the selected panel as adt object index. (not sure of purpose)",
     "documentation": "Example:\n\n```vertexadt\nRet = select_lb(\"PANEL\")\n```",
-    "insertText": "select_lb(${1:inPanelName})"
+    "insertText": "select_lb(${1:\"In_PanelName\"})"
   },
   {
     "label": "select_wall",
     "detail": "Lets user select wall from library and returns the selected wall as adt object index. (not sure of purpose)",
     "documentation": "Example:\n\n```vertexadt\nret = select_wall(\"PANEL\")\n```",
-    "insertText": "select_wall(${1:inPanelName})"
+    "insertText": "select_wall(${1:\"In_PanelName\"})"
   },
+
+
   {
     "label": "find_roof_slope",
-    "detail": "finds the slope/pitch of the given roof",
+    "detail": "finds the slope/pitch of a roof at the given point",
     "documentation": "Example:\n\n```vertexadt\nSlope= find_roof_slope(P)\n```",
-    "insertText": "find_roof_slope(${1:in_P})"
+    "insertText": "find_roof_slope(${1:In_Point})"
   },
   {
     "label": "mirror_piece",
     "detail": "mirrors the given piece along itself, useful for steel profiles and other non-symmetrical pieces",
     "documentation": "Example:\n\n```vertexadt\nmirror_piece(Pce)\n```",
-    "insertText": "mirror_piece(${1:inObj})"
+    "insertText": "mirror_piece(${1:In_Piece})"
   },
   {
     "label": "pnchline_to_poly",
     "detail": "adds punching line of object Obj to Poly",
     "documentation": "Example:\n\n```vertexadt\nok = pnchline_to_poly(PolyA,Op)\n```",
-    "insertText": "pnchline_to_poly(${1:inPoly},${2:inOpening})"
+    "insertText": "pnchline_to_poly(${1:In_Polyline},${2:In_Opening})"
   },
   {
     "label": "get_poly_ctr",
     "detail": "returns the contour points of a polyline. returns the first point and number of points.",
     "documentation": "Example:\n\n```vertexadt\nnumberofpoints = get_poly_ctr(Poly,firstpoint)\n```",
-    "insertText": "get_poly_ctr(${1:inPoly}, ${2:outFirstP})"
+    "insertText": "get_poly_ctr(${1:In_Polyline}, ${2:Out_FirstPoint})"
   },
+
+  
   {
     "label": "set_sheet_shape",
     "detail": "sets given sheet objects shape, size and position with given corner points, Can give any number of points, must be in order.",
     "documentation": "Example:\n\n```vertexadt\nset_sheet_shape(Sht) NewP1,NewP2,NewP3,NewP4,NewP5,newP6,etc\n```",
-    "insertText": "set_sheet_shape(${1:In_Sheet}) ${2:In_P1},${3:In_P2},${4:In_P*}"
+    "insertText": "set_sheet_shape(${1:In_Sheet}) ${2:In_Point1},${3:In_Point2},${4:In_Point*}"
   },
+
   {
     "label": "change_sheet",
     "detail": "Change a sheet to another from the library keeping its existing shape. Can't change sheet to insulation or insulation to sheet.\n* Works on normal, advanced and insulation sheets.\n* Thickness (optional): own thickness up to the library value, insulation sheets only.\n* Available from version 32.0.9 onwards.",
     "documentation": "Example:\n\n```vertexadt\nOk = change_sheet(Sheet,\"Library\",\"Code\",Thickness)\n```",
-    "insertText": "change_sheet(${1:inSheet},\"${2:Library}\",\"${3:Code}\"${4:, ${5:Thickness}})"
+    "insertText": "change_sheet(${1:In_Sheet},\"${2:\"In_Library\"}\",\"${3:\"In_Code\"}\",${4:[In_Thickness]})"
   },
+
+
   {
     "label": "get_area_clips_with_edges",
     "detail": "returns points of the area from start to end and each section inbetween cut by edges(typically openings). returns number of points in ClipPnt0, input is Area and Point+Direction, Clip is first point index of returned points",
     "documentation": "Example:\n\n```vertexadt\nClipPnt0 = get_area_clips_with_edges(Area,P,D,Clip)\n```",
-    "insertText": "get_area_clips_with_edges(${1:inArea},${2:inP},${3:inDir},${4:outFirstP})"
+    "insertText": "get_area_clips_with_edges(${1:In_Area},${2:In_Point},${3:In_Dir},${4:Out_FirstPoint})"
   },
+
   {
     "label": "declarationnumbercheckstart",
     "detail": "Start of variable declaration section, ADT-Syntax specific",
@@ -145,6 +154,7 @@
     "detail": "End of variable declaration section, ADT-Syntax specific",
     "documentation": "Example:\n\n```vertexadt\n@declarationnumbercheckend\n```"
   },
+
   {
     "label": "require_common_indexes",
     "detail": "Callee declares that callers must use common_indexes 1. Section-scoped when the call runs a section such as JOINT_TEST or JOINT_DETAILING.",
@@ -180,30 +190,33 @@
     "detail": "End of section to ignore syntax checking",
     "documentation": "Example:\n\n```vertexadt\n@nodebugend\n```"
   },
+
   {
     "label": "set_piece_set",
     "detail": "Sets presentation \"Set\" to piece.         Mode 1 → Read by piece.setup function, else read by piece.setup description           2 → Do NOT clear previous parameters (Just fix current set)           4 → Reads also Section force data",
     "documentation": "Example:\n\n```vertexadt\nset_piece_set(Pce) “WEBSTIFFENER”,2\n```",
-    "insertText": "set_piece_set(${1:inObj}) ${2:inSetName},${3:inMode}"
+    "insertText": "set_piece_set(${1:In_Piece}) ${2:In_SetName},${3:In_Mode}"
   },
+
   {
     "label": "update_joints",
     "detail": "Updates joints of the given profile or red notching tool(Red tool unsupported. Will often crash). may work for other objects too.",
     "documentation": "Example:\n\n```vertexadt\nupdate_joints(Pce)\n```",
-    "insertText": "update_joints(${1:inObj})"
+    "insertText": "update_joints(${1:In_Object})"
   },
   {
     "label": "is_adapt_act",
     "detail": "checks if object is adaptable or not. Returns 1 if adaptable, 0 if not.",
     "documentation": "Example:\n\n```vertexadt\nok=is_adapt_act(Pce)\n```",
-    "insertText": "is_adapt_act(${1:inObj})"
+    "insertText": "is_adapt_act(${1:In_Object})"
   },
   {
     "label": "disconnect_c",
     "detail": "disconnects object Obj from joint Jnt. Application can do any required actions including deleting objects if needed.",
     "documentation": "Example:\n\n```vertexadt\ndisconnect_c(Jnt) Obj\n```",
-    "insertText": "disconnect_c(${1:InJnt}) ${2:inObj}"
+    "insertText": "disconnect_c(${1:In_Joint}) ${2:In_Object}"
   },
+
   {
     "label": "set_macro_param(M) \"ROLE\",\"name\"",
     "detail": "sets name for where the role objects are stored",
@@ -219,42 +232,46 @@
     "detail": "Sets if the given task will require inputs or not. used for marking tasks to not have any input from user.",
     "documentation": "Example:\n\n```vertexadt\nset_macro_param(M) \"INPUT\",\"0\"\n```"
   },
+
   {
     "label": "set_frame_tlink",
     "detail": "sets objects to be in active drawing model pairs structural counterpart. example, being in 'wall layout' will put object in 'wall framing'. does not work on red tools(G4P=2).",
     "documentation": "Example:\n\n```vertexadt\nset_frame_tlink(NcAcc)\n```",
-    "insertText": "set_frame_tlink(${1:inObj})"
+    "insertText": "set_frame_tlink(${1:In_Object})"
   },
   {
     "label": "add_edge",
     "detail": "adds edge type object. \n\nConnects to given Area. \n\nshould be done in counter-clockwise direction, \n\nGroupNumber is used to group edges together, \n\nfor example 4 lines makes a hole, they should have the same group number. \n\nCommand only add edges if first point of first edge is same point as last point of last edge in same group.\n\nOnly works nicely at this time for adding holes, not so much modifying existing edge of an area.",
     "documentation": "Example:\n\n```vertexadt\nEdge1 = add_edge(Area,SP,SP4,1)\nEdge2 = add_edge(Area,SP4,SP3,1)\nEdge3 = add_edge(Area,SP3,SP2,1)\nEdge4 = add_edge(Area,SP2,SP,1)\n```\nExample2:\n\n```vertexadt\nEdge = add_edge(Area,StartPoint,EndPoint,GroupNumber)\n```",
-    "insertText": "add_edge(${1:inAreaobj},${2:inStartP},${3:inEndP},${4:inGroupNum})"
+    "insertText": "add_edge(${1:In_Area},${2:In_StartPoint},${3:In_EndPoint},${4:In_GroupNumber})"
   },
+
   {
     "label": "add_area_frmdata",
     "detail": "Adds framing data for edge/line of area such as which detail to use or parameter value like BLKOFF (blocking offset)",
     "documentation": "Example:\n\n```vertexadt\nadd_area_frmdata(Rake) \"DETAIL\",\"RAKE\"\n```",
-    "insertText": "add_area_frmdata(${1:inAreaobj}) ${2:inParam},${3:inValue}"
+    "insertText": "add_area_frmdata(${1:In_Area}) ${2:\"In_Param\"},${3:\"In_Value\"}"
   },
   {
     "label": "bytelen",
     "detail": "Returns length in bytes of Str$ in UTF-8 encoding. See also 'len'. (27.0)",
     "documentation": "Example:\n\n```vertexadt\nlen = bytelen(string$)\n```",
-    "insertText": "bytelen(${1:inString})"
+    "insertText": "bytelen(${1:\"In_String\"})"
   },
+
   {
     "label": "cat_line",
     "detail": "Groups lines together to form a polyline, can be used before hatching this new closed line",
     "documentation": "Example:\n\n```vertexadt\ncat_line(1) ;!Returns a line-variable called L1 which can be used for more operations\ncat_line(1001) L1,L2,L3,L4,L5\n```",
-    "insertText": "cat_line(${1:WantedOutLineIndex}) ${2:inLine1},${3:inLine2}"
+    "insertText": "cat_line(${1:Out_LineIndex}) ${2:In_Line1},${3:In_Line2}"
   },
   {
     "label": "crounded",
     "detail": "Draws a closed and rounded polyline. returns the index of the polyline as a Line. Will autoclose between first and last point. give rounding radius for each point in the polyline, program will round around that point with that rounding radius.",
     "documentation": "Example:\n\n```vertexadt\ncrounded(1) P1,5,P2,5,P4,2.5,P25,2.5\ncrounded(Ind) PXY,R,PXY,R,PXY\n```",
-    "insertText": "crounded(${1:WantedOutLineIndex}) ${2:inP1},${3:inRadius1},${4:inP2},${5:inRadius2}"
+    "insertText": "crounded(${1:Out_LineIndex}) ${2:In_Point1},${3:In_Radius1},${4:In_Point2},${5:In_Radius2}"
   },
+
   {
     "label": "close_building",
     "detail": "closes the active project/building without warning or saving.",
@@ -264,7 +281,7 @@
     "label": "customfileaccess",
     "detail": " Ok=... R: 1='FilePath$' or custom copy if it exists, 0=if not",
     "documentation": "Example:\n\n```vertexadt\nok = customfileaccess(CustomLWMAP$)\n```",
-    "insertText": "customfileaccess(${1:inFilePath})"
+    "insertText": "customfileaccess(${1:\"In_FilePath\"})"
   },
   {
     "label": "custom_file_sys",
@@ -275,8 +292,10 @@
     "label": "cube",
     "detail": "Draws a rectangular prism in a model. This command can only be used in 3D programs.         lx,ly,lz The lengths of the edges of the prism in the x, y and z directions.",
     "documentation": "Example:\n\n```vertexadt\ncube lx,ly,lz\n```",
-    "insertText": "cube ${1:inLx},${2:inLy},${3:inLz}"
+    "insertText": "cube ${1:In_LengthX},${2:In_LengthY},${3:In_LengthZ}"
   },
+
+
   {
     "label": "cruled",
     "detail": "",
@@ -301,7 +320,7 @@
     "label": "convchars",
     "detail": " StrOut$=... Old$: substring to be replaced. New$: replacing substring",
     "documentation": "Example:\n\n```vertexadt\nDoc_path_b$ = convchars(Doc_path$, \"/\", \"\\\")\n```",
-    "insertText": "convchars(${1:in_Str$},\"${2:in_Old}\",\"${3:in_New}\")"
+    "insertText": "convchars(${1:\"In_String\"},\"${2:\"In_OldSubString\"}\",\"${3:\"In_NewSubString\"}\")"
   },
   {
     "label": "copy_elem",
@@ -318,6 +337,8 @@
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nconv_eave_trims Path$\n```"
   },
+
+
   {
     "label": "comparedrawing",
     "detail": " Ret=... R: 1=compare was done, 0=errors. Other$: file to be compared to current active drawing. Number of added and deleted elements are returned in 'COMPARE_PLUS' and 'COMPARE_MINUS'. (23.0)",
@@ -343,11 +364,13 @@
     "detail": "",
     "documentation": "no example in system"
   },
+
+
   {
     "label": "complib_value",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nForm$ = complib_value(FrmLibrary$,\"SCREEN_FORM\")\n```",
-    "insertText": "complib_value(${1:in_Library$},\"${2:PARAM}\")"
+    "insertText": "complib_value(${1:\"In_Library\"},\"${2:\"In_Param\"}\")"
   },
   {
     "label": "command_to_stack",
@@ -359,15 +382,19 @@
     "detail": "",
     "documentation": "no example in system"
   },
+
+
   {
     "label": "close_icm",
     "detail": "When an icon menu has been opened in a window the window is closed with the close_icm command. The parameter PORT refers to the name of the window used in the open command.",
-    "documentation": "Example:\n\n```vertexadt\nclose_icm \"PORT\"\n```"
+    "documentation": "Example:\n\n```vertexadt\nclose_icm \"PORT\"\n```",
+    "insertText": "close_icm \"${1:\"In_PortName\"}\""
   },
   {
     "label": "close_port",
     "detail": "When a raster image, icon, drawing file or ASCII file is opened for viewing in a window, the window is closed by a close_port command. PORT The name of the window used in the open command.",
-    "documentation": "Example:\n\n```vertexadt\nclose_port \"PORT\"\n```"
+    "documentation": "Example:\n\n```vertexadt\nclose_port \"PORT\"\n```",
+    "insertText": "close_port \"${1:\"In_PortName\"}\""
   },
   {
     "label": "color_to_bitmap",
@@ -477,7 +504,8 @@
   {
     "label": "alfa",
     "detail": "Rotation angle around the x axis",
-    "documentation": "Example:\n\n```vertexadt\nalfa 20\n```"
+    "documentation": "Example:\n\n```vertexadt\nalfa 20\n```",
+    "insertText": "alfa ${1:In_Angle}"
   },
   {
     "label": "allow_var_mixing",
@@ -488,7 +516,7 @@
     "label": "add_aux_task",
     "detail": "adds a Source code task to be run on the given object.\n\nsome tasks takes parameters as well: add_aux_task(Ptr) \"TASK\",\"PARAM1= VAL1\",\"PARAM2= VAL2\"\nTasks: GENFRM (generate framing), GENSHT (generate sheathing), ADAPT, COMMON:UPD_PUNCH (creates hole/punch with given object), SETEDET (undocumented), COMMON:EXEC_MACRO (executes the given macro)",
     "documentation": "Example:\n\n```vertexadt\nadd_aux_task(Area) \"GENFRM\"\n```\nExample2:\n\n```vertexadt\nadd_aux_task(0) \"ADAPT\" ;! calls MACROS section of WP_COMMON and feeds it some data from active macro. must be ran from macro.prg. can't be run from secondary framing.\n```\nExample3:\n\n```vertexadt\nadd_aux_task(Tool) \"COMMON:UPD_PUNCH\"\n```",
-    "insertText": "add_aux_task(${1:in_Obj}) \"${2:TASK}\""
+    "insertText": "add_aux_task(${1:In_Object}) \"${2:\"In_Task\"}\""
   },
   {
     "label": "add_poly",
@@ -509,13 +537,13 @@
     "label": "add_save_vers",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nVersionedPath$ = add_save_vers(UnversionedPath$)\n```",
-    "insertText": "add_save_vers(${1:in_UnversionedPath$})"
+    "insertText": "add_save_vers(${1:\"In_UnversionedPath\"})"
   },
   {
     "label": "check_walljnts",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nOk=check_walljnts(Wall1)\n```",
-    "insertText": "check_walljnts(${1:in_Wallobj})"
+    "insertText": "check_walljnts(${1:In_Wall})"
   },
   {
     "label": "actmacsearch",
@@ -527,23 +555,25 @@
     "detail": "",
     "documentation": "no example in system"
   },
+
+
   {
     "label": "is_connected_to",
     "detail": "checks if two objects are connected to each other, returns 1 if they are, 0 if not.",
     "documentation": "Example:\n\n```vertexadt\nConnected = is_connected_to(Pce,Plate)\n```",
-    "insertText": "is_connected_to(${1:in_Obj1},${2:in_Obj2})"
+    "insertText": "is_connected_to(${1:In_Object1},${2:In_Object2})"
   },
   {
     "label": "get_pnt_param",
     "detail": "returns the point vector position of the given point parameter. mode 0 and 1 determines if point is returned relative to object or global.\nMode 0 returns absolute position, when set with set_pnt_param with mode 0, it will return the same point as set regardless of mother object position.\nMode 1 returns relative position, when set with set_pnt_param with mode 1, it will return the point relative to the mother object position.\nusing one mode when setting and another when retrieving is undocumented for now.",
     "documentation": "Example:\n\n```vertexadt\nget_pnt_param(LP1) \"POINT1\",This,1\n```",
-    "insertText": "get_pnt_param(${1:outP}) ${2:inPName},${3:inObj},${4:inMode}"
+    "insertText": "get_pnt_param(${1:Out_Point}) ${2:\"In_PointName\"},${3:In_Object},${4:In_Mode}"
   },
   {
     "label": "set_pnt_param",
     "detail": "sets the point vector position of the given point parameter. mode 0 and 1 determines if point is relative to object or global.\nMode 0 sets absolute position, when retrieved with get_pnt_param also with mode 0, it will return the same point as set regardless of mother object position.\nMode 1 sets relative position, when retrieved with get_pnt_param also with mode 1, it will return the point relative to the mother object position.\nusing one mode when setting and another when retrieving is undocumented for now.",
     "documentation": "Example:\n\n```vertexadt\nset_pnt_param(Macro) \"POINT1\",P1,1\n```",
-    "insertText": "set_pnt_param(${1:inObj}) ${2:inPName},${3:inPoint},${4:inMode}"
+    "insertText": "set_pnt_param(${1:In_Object}) ${2:\"In_PointName\"},${3:In_Point},${4:In_Mode}"
   },
   {
     "label": "calc_cambium_pos",
@@ -555,29 +585,32 @@
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\n# attributes on\n```"
   },
+  
   {
     "label": "set_capa_param",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nset_capa_param(Data2) \"FastenerCount\",NumScrews$\n```",
-    "insertText": "set_capa_param(${1:in_Data}) \"${2:PARAM}\",${3:in_Value$}"
+    "insertText": "set_capa_param(${1:In_Data}) \"${2:\"In_Param\"}\",${3:\"In_Value\"}"
   },
   {
     "label": "make_dependent",
     "detail": "used with hatch symbols. not sure of function",
     "documentation": "Example:\n\n```vertexadt\nmake_dependent(This) Lay,Feat\n```",
-    "insertText": "make_dependent(${1:in_Obj}) ${2:in_Layer},${3:in_Feat}"
+    "insertText": "make_dependent(${1:In_Object}) ${2:In_Layer},${3:In_Feat}"
   },
+
+
   {
     "label": "set_joint_punch",
     "detail": "used with hatch symbols. not sure of function",
     "documentation": "Example:\n\n```vertexadt\nset_joint_punch(This) Dx,Dy,SearchZ\n```",
-    "insertText": "set_joint_punch(${1:in_Joint}) ${2:in_Dx},${3:in_Dy},${4:in_SearchZ}"
+    "insertText": "set_joint_punch(${1:In_Joint}) ${2:In_Dx},${3:In_Dy},${4:In_SearchZ}"
   },
   {
     "label": "add_capacity_data",
     "detail": "",
     "documentation": "Example:\n\n```vertexadt\nData1 = add_capacity_data(Set$,CCode$,Library$,Piece)\n```",
-    "insertText": "add_capacity_data(${1:in_Set$},${2:in_CCode$},${3:in_Library$},${4:in_Pce})"
+    "insertText": "add_capacity_data(${1:\"In_Set\"},${2:\"In_CCode\"},${3:\"In_Library\"},${4:In_Piece})"
   },
   {
     "label": "set_macro_param(M) \"TASK\",\"DIG_ORIGIN_PNT\"",
@@ -769,16 +802,19 @@
     "detail": "instantly runs/accepts task when one object is selected",
     "documentation": " "
   },
+
+
   {
     "label": "mtype",
     "detail": "sets macro type of the next given macro(s)",
     "documentation": "Example:\n\n```vertexadt\nmtype 43\n```",
-    "insertText": "mtype ${1:inType}"
+    "insertText": "mtype ${1:In_Type}"
   },
   {
     "label": "is_adapt_act_pos",
     "detail": "*returns 1 if Ptr or Ptr2 is adaptable part\n\n*Mode 1 tests also of parts are not connected to each others",
-    "documentation": "Example:\n\n```vertexadt\nOk= is_adapt_act_pos(Ptr1,Ptr2,Mode)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk= is_adapt_act_pos(Ptr1,Ptr2,Mode)\n```",
+    "insertText": "is_adapt_act_pos(${1:In_Object1},${2:In_Object2},${3:In_Mode})"
   },
   {
     "label": "$DIR_FORMS",
@@ -789,84 +825,91 @@
     "label": "get_wall_type",
     "detail": "returns the type of the wall of the given object, either INT or EXT",
     "documentation": "Example:\n\n```vertexadt\nwall_type$ = get_wall_type(Wallobj)\n```",
-    "insertText": "get_wall_type(${1:inWallObj})"
+    "insertText": "get_wall_type(${1:In_Wall})"
   },
   {
     "label": "get_floor_level_name",
     "detail": "returns the 'building parameters' name of the floor level of the given object",
     "documentation": "Example:\n\n```vertexadt\nfloor$ = get_floor_level_name(Pce)\n```",
-    "insertText": "get_floor_level_name(${1:inObj})"
+    "insertText": "get_floor_level_name(${1:In_Object})"
   },
   {
     "label": "set_base_label",
     "detail": "sets prefix for label of given object. Used for labeling parts with 'LIBRARY' style in vxsettings",
     "documentation": "Example:\n\n```vertexadt\nset_base_label(Pce) \"FD\"\n```",
-    "insertText": "set_base_label(${1:inObj}) ${2:inPrefixString}"
+    "insertText": "set_base_label(${1:In_Object}) ${2:\"In_PrefixString\"}"
   },
   {
     "label": "abs",
     "detail": "Return the absolute value of the given variable/number",
     "documentation": "Example:\n\n```vertexadt\nValue = abs(Var)\n```",
-    "insertText": "abs(${1:inValue})"
+    "insertText": "abs(${1:In_Value})"
   },
+
+
   {
     "label": "access",
     "detail": " Ok=... R: 1=file has tested access mode, 0=not have. Mode: 0=existence, 2=write, 4=read, 6=write and read. Returns 1 if access exists according to given mode.",
     "documentation": "Example:\n\n```vertexadt\nOk= access(FileName$, Mode)\n```\n\nExample2:\n\n```vertexadt\nOk = access(FileName$, 0)\n```",
-    "insertText": "access(${1:in_Path$},${2:in_Mode})"
+    "insertText": "access(${1:\"In_Path\"},${2:In_Mode})"
   },
   {
     "label": "access_custom",
     "detail": " Ok=... R: 1=file has tested access mode, 0=not have. Mode: 0=existence, 2=write, 4=read, 6=write and read. Returns 1 if access exists according to given mode. Checks only custom side",
-    "documentation": "Example:\n\n```vertexadt\nOk= access_custom(FileName, Mode)\n```\n\nExample2:\n\n```vertexadt\nOk = access_custom(FileName$, 0)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk= access_custom(FileName, Mode)\n```\n\nExample2:\n\n```vertexadt\nOk = access_custom(FileName$, 0)\n```",
+    "insertText": "access_custom(${1:\"In_FileName\"},${2:In_Mode})"
   },
   {
     "label": "acos",
     "detail": "Trigonometric function that returns the arccosine of the given number",
     "documentation": "Example:\n\n```vertexadt\nValue = acos(Var)\n```",
-    "insertText": "acos(${1:value})"
+    "insertText": "acos(${1:In_Value})"
   },
   {
     "label": "add_comp_member",
     "detail": "Connects part to the given panel",
     "documentation": "Example:\n\n```vertexadt\nadd_comp_member(Comp) Profile1\n```",
-    "insertText": "add_comp_member(${1:inParent}) ${2:inObj}"
+    "insertText": "add_comp_member(${1:In_Parent}) ${2:In_Object}"
   },
   {
     "label": "arc",
     "detail": "draws a circular arc, first point is center, second two points are start and end points of the arc. Returns the index of the arc.",
     "documentation": "Example:\n\n```vertexadt\narc(Ind) PointinXY,PXY,PXY\n```",
-    "insertText": "arc(${1:index}) ${2:centerpoint},${3:point1},${4:point2}"
+    "insertText": "arc(${1:Out_Index}) ${2:In_CenterPoint},${3:In_Point1},${4:In_Point2}"
   },
   {
     "label": "arc_2pr",
     "detail": "draws a circular arc, first and second points are start and end points of the arc. third is the radius. Returns the index of the arc.",
-    "documentation": "arc_2pr(Ind) PXY,PXY,R"
+    "documentation": "arc_2pr(Ind) PXY,PXY,R",
+    "insertText": "arc_2pr(${1:Out_Index}) ${2:In_Point1},${3:In_Point2},${4:In_Radius}"
   },
   {
     "label": "ascii",
     "detail": " C$=... R: Character of ascii number \"No\". No: Ascii number (e.g. some special chars: 9=Tab, 10=Lined feed, 13=Carriage return,34 = \", 65 = A, 66 = B)",
     "documentation": "Example:\n\n```vertexadt\nESC_code$=ascii(27)&”E”\n```",
-    "insertText": "ascii(${1:in_No})"
+    "insertText": "ascii(${1:In_Value})"
   },
   {
     "label": "asin",
     "detail": "Returns the arcsine of the given number",
     "documentation": "Example:\n\n```vertexadt\ndegrees = asin(Var)\n```",
-    "insertText": "asin(${1:value})"
+    "insertText": "asin(${1:In_Value})"
   },
   {
     "label": "atan",
     "detail": "Returns the arctangent of the given number",
     "documentation": "Example:\n\n```vertexadt\nAngle = atan(Pitch)\n```",
-    "insertText": "atan(${1:value})"
+    "insertText": "atan(${1:In_Value})"
   },
   {
     "label": "atan2",
     "detail": "returns the arctanget of the given y and x directions",
     "documentation": "Example:\n\n```vertexadt\nA=atan2(Y,X)+90\n```",
-    "insertText": "atan2(${1:y},${2:x})"
+    "insertText": "atan2(${1:In_YValue},${2:In_XValue})"
   },
+
+
+  
   {
     "label": "ax_point",
     "detail": "Specifies the direction points of a 3D macro. The second and third reference        points function as direction points which define two directions from the origin of        the macro. When the user inserts the macro in a drawing, he may show a point        which defines the direction of the first direction point. The next point shown will        define a plane on which the first three reference points of the macro will be set.        The format of the command is:",
