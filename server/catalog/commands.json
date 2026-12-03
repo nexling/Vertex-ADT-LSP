@@ -6521,7 +6521,7 @@
       "hasAssignment": "optional",
       "hasParentheses": true,
       "minParamsInside": 1,
-      "maxParamsInside": 1
+      "maxParamsInside": 2
     },
     "tableValidator": {
       "assignment": {
@@ -6619,7 +6619,7 @@
       "hasAssignment": "optional",
       "hasParentheses": true,
       "minParamsInside": 3,
-      "maxParamsInside": 4
+      "maxParamsInside": 5
     },
     "strictMode": {
       "enabled": true,
@@ -9195,7 +9195,7 @@
       "hasAssignment": false,
       "hasParentheses": false,
       "paramsOutside": 2,
-      "maxParamsOutside": 2
+      "maxParamsOutside": 3
     },
     "strictMode": {
       "enabled": true,
@@ -9901,7 +9901,7 @@
       "minParamsInside": 1,
       "maxParamsInside": 1,
       "paramsOutside": 1,
-      "maxParamsOutside": 1
+      "maxParamsOutside": 4
     },
     "strictMode": {
       "enabled": true,
@@ -11032,7 +11032,7 @@
       "minParamsInside": 1,
       "maxParamsInside": 1,
       "paramsOutside": 1,
-      "maxParamsOutside": 1
+      "maxParamsOutside": 4
     },
     "strictMode": {
       "enabled": true,

@@ -6391,12 +6391,14 @@
   {
     "label": "dbpage",
     "detail": " Set default active page of the main db before opening dialog. Set new active page of the trigger executing db. N: 1-based page number.",
-    "documentation": "Example:\n\n```vertexadt\ndbpage(Value)\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbpage(Value)\n```",
+    "insertText": "dbpage(${1:In_PageNum})"
   },
   {
     "label": "dbpage2",
     "detail": " Set default active page of the child db before opening dialog. N: 1-based page number. (26.0)",
-    "documentation": "Example:\n\n```vertexadt\ndbpage2(Value)\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbpage2(Value)\n```",
+    "insertText": "dbpage2(${1:In_PageNum})"
   },
   {
     "label": "dbpicformlist",
@@ -6407,19 +6409,19 @@
     "label": "dbprint",
     "detail": "exports database to readable text file.",
     "documentation": "Example:\n\n```vertexadt\ndbprint(IdTemp) Format$,OutFile$,\"\",\"latin1\"\n```",
-    "insertText": "dbprint(${1:in_DBID}) ${2:in_Format$},${3:in_OutFile$},\"${4:in_Selector}\",\"${5:latin1}\""
+    "insertText": "dbprint(${1:In_Database}) ${2:\"In_Format\"},${3:\"In_OutFile\"},${4:\"In_Selector\"},${5:\"In_Charset\"}"
   },
   {
     "label": "dbputall",
     "detail": " Set values of database row from replarray. Rid: row id. Prefix$: prefix of field names. Stack: trigger stack index (0=current).",
     "documentation": "Example:\n\n```vertexadt\ndbputall(DbIdComp) RowNewComp\n```",
-    "insertText": "dbputall(${1:in_DBID}) ${2:in_RowID}"
+    "insertText": "dbputall(${1:In_Database}) ${2:In_RowID},${3:[\"In_Prefix\"]},${4:[In_Stack]}"
   },
   {
     "label": "dbputf",
     "detail": " If 'Field$' is numeric field value is rounded/converted to precision 'precision' (no. of decimal digits). With 'n' zero value is converted to empty string.",
     "documentation": "Example:\n\n```vertexadt\ndbputf(Id) ParameterRid,\"VALUE\", Val$\n```",
-    "insertText": "dbputf(${1:in_DBID}) ${2:in_RowID}, ${3:in_Field$}, ${4:in_Value$}"
+    "insertText": "dbputf(${1:In_Database}) ${2:In_RowID},${3:\"In_Field\"},${4:In_Value}"
   },
   {
     "label": "dbrollout",
@@ -6429,7 +6431,8 @@
   {
     "label": "dbrowstatus",
     "detail": " Rstat=... R: row status, &lt;0=error, 0=don't exists, 1=unchanged, 2=deleted, 3=changed, 4=new.",
-    "documentation": "Example:\n\n```vertexadt\nStatus = dbrowstatus(2,Rid2)\n```"
+    "documentation": "Example:\n\n```vertexadt\nStatus = dbrowstatus(2,Rid2)\n```",
+    "insertText": "dbrowstatus(${1:In_Database},${2:In_RowID})"
   },
   {
     "label": "dbrowstatus_init",
@@ -6445,29 +6448,31 @@
     "label": "dbsave",
     "detail": " Ok=... R: 1=ok, 0=ok but nothing was changed, &lt;0=error.",
     "documentation": "Example:\n\n```vertexadt\ndbsave(IdPic)\n```",
-    "insertText": "dbsave(${1:in_DBID})"
+    "insertText": "dbsave(${1:In_Database})"
   },
   {
     "label": "dbselect",
     "detail": " Mode: 0=multi row selection, 1=one row selection (see also 'dbdefsellist')",
     "documentation": "Example:\n\n```vertexadt\ndbselect(dbaseid) listid,FMT$,1,7,8,info$\n```",
-    "insertText": "dbselect(${1:in_DBID}) ${2:in_DBLID},\"${3:in_Format}\",${4:in_Mode},${5:in_Srow},${6:in_Scol},\"${7:in_Header}\""
+    "insertText": "dbselect(${1:In_Database}) ${2:In_DatabaseList},${3:\"In_Format\"},${4:In_Mode},${5:In_SRow},${6:In_SCol},${7:\"In_Header\"}"
   },
   {
     "label": "dbselector_inp",
     "detail": " Selector$=... R: selector string created with selection format.",
     "documentation": "Example:\n\n```vertexadt\nSelector$=dbselector_inp(\"Kompot_Edit\",0)\n```",
-    "insertText": "dbselector_inp(\"${1:in_Form}\",${2:in_Mode})"
+    "insertText": "dbselector_inp(${1:\"In_Form\"},${2:In_Mode})"
   },
   {
     "label": "dbsetactrow",
     "detail": " Db$ is 'PROREG','PICREG','SHEETREG' or 'COMPONENTS'. Rid: row id to be set active. ActivateProj: 1 = activate project if Rid>=0 and close project if Rid=-1 (with 'PROREG').",
-    "documentation": "Example:\n\n```vertexadt\ndbsetactrow \"PROREG\",Row_id\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbsetactrow \"PROREG\",Row_id\n```",
+    "insertText": "dbsetactrow ${1:\"In_DbName\"},${2:In_RowID},${3:[In_ActivateProj]}"
   },
   {
     "label": "dbunset",
     "detail": "",
-    "documentation": "Example:\n\n```vertexadt\ndbunset(2)\n```"
+    "documentation": "Example:\n\n```vertexadt\ndbunset(2)\n```",
+    "insertText": "dbunset(${1:In_Database})"
   },
   {
     "label": "dbtoxml",
@@ -6483,7 +6488,7 @@
     "label": "dbvalid",
     "detail": " Ok=... R: 1='Id' is valid, 0=if not valid.",
     "documentation": "Example:\n\n```vertexadt\nok = dbvalid(DbId)\n```",
-    "insertText": "dbvalid(${1:in_DBID})"
+    "insertText": "dbvalid(${1:In_Database})"
   },
   {
     "label": "ddrevid_last",
@@ -6503,13 +6508,14 @@
   {
     "label": "setelemadb3d",
     "detail": " Ret=... R: 0=erros in parameters, 1 if not. Elem: V1,V2,S1,M2,... Id: database id. Type: type attribute database. Mode: operation mode.",
-    "documentation": "Example:\n\n```vertexadt\nRet = setelemadb3d(V1,1,1127,0)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = setelemadb3d(V1,1,1127,0)\n```",
+    "insertText": "setelemadb3d(${1:In_Element},${2:In_Database},${3:In_Type},${4:In_Mode})"
   },
   {
     "label": "bgsystem",
     "detail": " Ok=... Command$: system command to be executed on a background.",
     "documentation": "Example:\n\n```vertexadt\nOk= bgsystem(Com$)\n```",
-    "insertText": "bgsystem(\"${1:in_Command}\")"
+    "insertText": "bgsystem(${1:\"In_Command\"})"
   },
   {
     "label": "bgsystemnew",
@@ -6525,7 +6531,7 @@
     "label": "call",
     "detail": "Calls another ADT program. Variables have to be set and get between the programs. or see example 2 where they can be fed into program through $CALLPARAM1,$CALLPARAM2,...",
     "documentation": "Example:\n\n```vertexadt\ncall $DIR_THIS/beam_web.prg\ncall $DIR_MACROS/triggers/save_building BRACKETSECTION\n```\nExample2:\n\n```vertexadt\nRet$=call(\"$DIR_MACROS/secframing/globalsizeminpmaxp.prg\",checkmac,Panel,iswall)\nfound=call(\"$DIR_COMPLIBS/joint_custom/UPD_FRMTOOLS_funcs SECTION\",\"FRM_NAME\",frmtool$,dbid1)\n```",
-    "insertText": "call(\"${1:in_Path}\")"
+    "insertText": "call(${1:\"In_Path\"})"
   },
   {
     "label": "call_virtual",
@@ -6545,7 +6551,8 @@
   {
     "label": "exit",
     "detail": " Exit current level adt-program (e.g. executed by 'call' command). See also 'break'. can return a string value from the program, see example 2.",
-    "documentation": "Example:\n\n```vertexadt\nexit\n```\nExample2:\n\n```vertexadt\nexit ret$\n```\nExample3:\n\n```vertexadt\nexit \"OK\"\n```"
+    "documentation": "Example:\n\n```vertexadt\nexit\n```\nExample2:\n\n```vertexadt\nexit ret$\n```\nExample3:\n\n```vertexadt\nexit \"OK\"\n```",
+    "insertText": "exit ${1:[In_ReturnValue]}"
   },
   {
     "label": "function",
@@ -6555,12 +6562,14 @@
   {
     "label": "include",
     "detail": "includes the given file/section as if it was part of the current file. Can NOT be indented",
-    "documentation": "Example:\n\n```vertexadt\n# include $DIR_BEND/BendTable/BendTable\n# include $DIR_BEND/BendTable/BendTable SECTIONOFFILE\n```"
+    "documentation": "Example:\n\n```vertexadt\n# include $DIR_BEND/BendTable/BendTable\n# include $DIR_BEND/BendTable/BendTable SECTIONOFFILE\n```",
+    "insertText": "include ${1:In_Path}"
   },
   {
     "label": "open_url",
     "detail": " Ret=... R: 1=ok, 0=failed. Url$: url address with protogol to be opened to web browser (e.g. '';http://www.vertex.fi'';).",
-    "documentation": "Example:\n\n```vertexadt\nOk = open_url(Url$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = open_url(Url$)\n```",
+    "insertText": "open_url(${1:\"In_Url\"})"
   },
   {
     "label": "quit",
@@ -6571,7 +6580,7 @@
     "label": "run_open",
     "detail": " Ret=... R: 1=ok, 0=failed. File$: file to be opened. File is opened to program associated to file extension. See command 'system' if you want to run a command line tool with parameters.",
     "documentation": "Example:\n\n```vertexadt\nRet=run_open(CustomFile$)\n```",
-    "insertText": "run_open(\"${1:in_pathFile$}\")"
+    "insertText": "run_open(${1:\"In_FilePath\"})"
   },
   {
     "label": "send_mail",
@@ -6587,189 +6596,199 @@
   {
     "label": "map_add_map",
     "detail": "Len=... Add keys of the one map to the other map (if key already exists, previous value is overwritten). R: >=0 number of new items, <0 error. Map$: map where keys are added to. MapRef$: reference map whose keys are added to Map$. Swap: 1=add swapping keys and values. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_add_map(MapTo$,MapFrom$[,Swap])\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_add_map(MapTo$,MapFrom$[,Swap])\n```",
+    "insertText": "map_add_map(${1:\"In_Map\"},${2:\"In_MapRef\"},${3:[In_Swap]})"
   },
   {
     "label": "map_clear",
     "detail": "Len=... Clear map. R: >=0 size of the map before clear, <0 error. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nLen=map_clear(FldMap1$)\n```",
-    "insertText": "map_clear(${1:in_Map$})"
+    "insertText": "map_clear(${1:\"In_Map\"})"
   },
   {
     "label": "map_cmp",
     "detail": "Ret=... Compare two maps R: 1=identical, 0=not identical, <0 error. OnlyKeys: 1=compare only keys, 0=compare also values (default). (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_cmp(Map1$,Map2$[,OnlyKeys])\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_cmp(Map1$,Map2$[,OnlyKeys])\n```",
+    "insertText": "map_cmp(${1:\"In_Map1\"},${2:\"In_Map2\"},${3:[In_OnlyKeys]})"
   },
   {
     "label": "map_del_map",
     "detail": "Len=... Delete keys of the one map from the other map. R: >=0 number of deleted items, <0 error. Map$: map where keys are deleted from. MapRef$: reference map whose keys are deleted from Map$. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_del_map(MapTo$,MapFrom$),\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_del_map(MapTo$,MapFrom$),\n```",
+    "insertText": "map_del_map(${1:\"In_Map\"},${2:\"In_MapRef\"})"
   },
   {
     "label": "map_diff_keys",
     "detail": "Len=... Get keys that exists only either of the maps. R: >=0 number of found keys, <0 error. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_diff_keys(MapTo$,MapFrom1$,MapFrom2$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_diff_keys(MapTo$,MapFrom1$,MapFrom2$)\n```",
+    "insertText": "map_diff_keys(${1:\"Out_Map\"},${2:\"In_Map1\"},${3:\"In_Map2\"})"
   },
   {
     "label": "map_edit",
     "detail": "Ret=... Edit contents of the map. R: 1=map was edited, 0=map wasn't edited, <0 error. Header$: header for the dialog, default is name of the map. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nok = map_edit(modded_panels$)\n```",
-    "insertText": "map_edit(${1:in_Map$})"
+    "insertText": "map_edit(${1:\"In_Map\"},${2:[\"In_Header\"]})"
   },
   {
     "label": "map_find_key",
     "detail": "Len=... Find keys from the map. R: >=0 number of found keys, <0 error. Mode: +1 allow wildcards '*' and '?', +2 ignore case. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_find_key(MapTo$,MapFrom$,Key$[,Mode])\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_find_key(MapTo$,MapFrom$,Key$[,Mode])\n```",
+    "insertText": "map_find_key(${1:\"Out_Map\"},${2:\"In_Map\"},${3:\"In_Key\"},${4:[In_Mode]})"
   },
   {
     "label": "map_find_value",
     "detail": "Len=... Find values from the map. R: >=0 number of found values, <0 error. Mode: +1 allow wildcards '*' and '?', +2 ignore case. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nmap_find_value(MapTo$,MapFrom$,Value$[,Mode])\n```"
+    "documentation": "Example:\n\n```vertexadt\nmap_find_value(MapTo$,MapFrom$,Value$[,Mode])\n```",
+    "insertText": "map_find_value(${1:\"Out_Map\"},${2:\"In_Map\"},${3:\"In_Value\"},${4:[In_Mode]})"
   },
   {
     "label": "map_from_db",
     "detail": "Len=... Get one db row to map. R: >=0 number of found rows, <0 error. Mode: see 'dbgetf()'. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_from_db(Map$,Db$,Where$[,Mode])\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_from_db(Map$,Db$,Where$[,Mode])\n```",
+    "insertText": "map_from_db(${1:\"Out_Map\"},${2:\"In_DbName\"},${3:\"In_Where\"},${4:[In_Mode]})"
   },
   {
     "label": "map_from_dblist",
     "detail": "Len=... Get data from rows of db list to map. R: >=0 number of db rows, <0 error. KeyField$: field whose content is used as a key, or '$RID' to use row id as a key, or '$IND' to use 1-based list index as a key (27.0). ValField$: field whose content is used as a value, or empty to leave value empty, or '$RID' to put row id as a value, or '$IND' to put 1-based list as a value (27.0). Mode: see 'dbgetf()'. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nLen=map_from_dblist(MapLid1$,LidD1,Fname$,\"\")\n```",
-    "insertText": "map_from_dblist(${1:in_Map$},${2:in_DBLID},\"${3:in_KeyField}\",\"${4:in_ValField}\")"
+    "insertText": "map_from_dblist(${1:\"Out_Map\"},${2:In_DatabaseList},${3:\"In_KeyField\"},${4:\"In_ValField\"},${5:[In_Mode]})"
   },
   {
     "label": "map_from_dbrow",
     "detail": "Creates map from one database row.",
     "documentation": "Example:\n\n```vertexadt\nRet = map_from_dbrow(Map$,Id,Rid[,Mode])\n```",
-    "insertText": "map_from_dbrow(${1:in_Map$},${2:in_DBID},${3:in_RowID})"
+    "insertText": "map_from_dbrow(${1:\"Out_Map\"},${2:In_Database},${3:In_RowID},${4:[In_Mode]})"
   },
   {
     "label": "map_from_repl",
     "detail": "R: >=0 number items got from replarray, <0 error. Prefix$: when given, only keys starting with the value of 'Prefix$' are added to map without prefix. Stack: >=0 replarray stack index, 0=current (default), 1=previous, 2=two back, ... (23.0). Mode: +1=Leave prefix to key, +2=Trim quotes from value (28.0).",
     "documentation": "Example:\n\n```vertexadt\nLen = map_from_repl(Map$,ReplPrefix$[,Mode])\n```",
-    "insertText": "map_from_repl(${1:in_Map$},\"${2:in_Prefix}\")"
+    "insertText": "map_from_repl(${1:\"Out_Map\"},${2:\"In_Prefix\"},${3:[In_Mode]})"
   },
   {
     "label": "min",
     "detail": "Ret=... Minimum value of the two given values.",
     "documentation": "Example:\n\n```vertexadt\nRet = min(Val1,Val2)\n```",
-    "insertText": "min(${1:value1},${2:value2})"
+    "insertText": "min(${1:In_Value1},${2:In_Value2})"
   },
   {
     "label": "max",
     "detail": "Ret=... Maximum value of the two given values.",
     "documentation": "Example:\n\n```vertexadt\nRet = max(Val1,Val2)\n```",
-    "insertText": "max(${1:value1},${2:value2})"
+    "insertText": "max(${1:In_Value1},${2:In_Value2})"
   },
   {
     "label": "map_get",
     "detail": "Returns value from map of given key, must return to string variable.",
     "documentation": "Example:\n\n```vertexadt\nOGU_MIN$ = map_get(Map$,\"OGU_MIN\")\nreturnedvalue$ = map_get(mapname$,keyname$)\n```",
-    "insertText": "map_get(${1:in_Map$},${2:in_Key$})"
+    "insertText": "map_get(${1:\"In_Map\"},${2:\"In_Key\"})"
   },
   {
     "label": "milliseconds_since_1970",
     "detail": "Retrns current time in milliseconds since 1.1.1970. Number presents better in debug as string. but can be used as value of course.",
-    "documentation": "Example:\n\n```vertexadt\nMs = milliseconds_since_1970()\nMs$ = milliseconds_since_1970()\n```",
-    "insertText": "milliseconds_since_1970()"
+    "documentation": "Example:\n\n```vertexadt\nMs = milliseconds_since_1970()\nMs$ = milliseconds_since_1970()\n```"
   },
   {
     "label": "map_get_first",
     "detail": "Ok=... Get first item from the map. R: 1 ok, 0 failed. KeyRelpname$: replarray variable where key is set. ValueRelpname$: replarray variable where value is set. (29.0)",
     "documentation": "Example:\n\n```vertexadt\nOk = map_get_first(Map$,KeyReplname$,ValueReplname$)\n```",
-    "insertText": "map_get_first(${1:in_Map$},\"${2:in_KeyReplname}\",\"${3:in_ValueReplname}\")"
+    "insertText": "map_get_first(${1:\"In_Map\"},${2:\"In_KeyReplname\"},${3:\"In_ValueReplname\"})"
   },
   {
     "label": "map_get_next",
     "detail": "Ok=... Get next item from the map using static iterator to go through map linearly. R: 1 ok, 0 no more items or failed. KeyRelpname$: replarray variable where key is set. ValueRelpname$: replarray variable where value is set. (29.0)",
     "documentation": "Example:\n\n```vertexadt\nOk = map_get_next(Map$,KeyReplname$,ValueReplname$)\n```",
-    "insertText": "map_get_next(${1:in_Map$},\"${2:in_KeyReplname}\",\"${3:in_ValueReplname}\")"
+    "insertText": "map_get_next(${1:\"In_Map\"},${2:\"In_KeyReplname\"},${3:\"In_ValueReplname\"})"
   },
   {
     "label": "map_key_at",
     "detail": "Key$=... Get key of the Nth item. Ind: 1-based item index. See also 'map_value_at' and 'map_size'. See 'map_get_first' and 'map_get_next' to walk through large map faster. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nFname$=map_key_at(FldMapCommon$,I)\n```",
-    "insertText": "map_key_at(${1:in_Map$},${2:in_Index})"
+    "insertText": "map_key_at(${1:\"In_Map\"},${2:In_Index})"
   },
   {
     "label": "map_read",
     "detail": "Ok=... Read file to map. R:.1=ok, 0=failed. File: file name and path. See also 'map_save'. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nRet = map_read(Map$,File$)\n```",
-    "insertText": "map_read(${1:in_Map$},${2:in_File$})"
+    "insertText": "map_read(${1:\"Out_Map\"},${2:\"In_FilePath\"})"
   },
   {
     "label": "map_same_keys",
     "detail": "Len=...Get keys of the first map that are also found from the second map. R: >=0 number of found keys, <0 error. SameValues: 1=values must also match, 0=values are ignored (default). (23.0)",
     "documentation": "Example:\n\n```vertexadt\nCommon0=map_same_keys(FldMapCommon$,FldMap1$,FldMap2$)\n```",
-    "insertText": "map_same_keys(${1:out_Map$},${2:in_Map1$},${3:in_Map2$})"
+    "insertText": "map_same_keys(${1:\"Out_Map\"},${2:\"In_Map1\"},${3:\"In_Map2\"},${4:[In_SameValues]})"
   },
   {
     "label": "map_save",
     "detail": "Ok=... Save map to file. R:.1=ok, 0=failed. File: file name and path. Mode: +1 save as XML (NOTE",
     "documentation": "Example:\n\n```vertexadt\nRet = map_save(Map$,File$[,Mode])\n```",
-    "insertText": "map_save(${1:in_Map$},${2:in_File$})"
+    "insertText": "map_save(${1:\"In_Map\"},${2:\"In_FilePath\"},${3:[In_Mode]})"
   },
   {
     "label": "map_set",
     "detail": "Ret=... Add key to the map. R: 1=new key was added, 0=key already existed (previous value is overwritten), <0 error. See also 'map_unset'. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nOk=map_set(FldMap1$,Fname$,\"\")\n```",
-    "insertText": "map_set(${1:in_Map$},${2:in_Key$},${3:in_Value$})"
+    "insertText": "map_set(${1:\"In_Map\"},${2:\"In_Key\"},${3:\"In_Value\"})"
   },
   {
     "label": "map_show",
     "detail": "Ret=... Show contents of the map. R: 1=exit by ok, 0=exit by cancel, <0 error. Header$: header for the dialog, default is name of the map. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nok = map_show(mapname$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nok = map_show(mapname$)\n```",
+    "insertText": "map_show(${1:\"In_Map\"},${2:[\"In_Header\"]})"
   },
   {
     "label": "map_size",
     "detail": "Returns length of map, returns < 0 if map does not exist.(23.0)",
     "documentation": "Example:\n\n```vertexadt\nLen = map_size(Map$)\n```",
-    "insertText": "map_size(${1:in_Map$})"
+    "insertText": "map_size(${1:\"In_Map\"})"
   },
   {
     "label": "map_store",
     "detail": "Ret=... Store map to run time memory. Stored maps are not deleted at the end of the ADT program session. R: 1=map status is changed from unstored to stored, 0=map was already stored, <0 error. See also 'map_unstore'. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nR = map_store(Map$)\n```",
-    "insertText": "map_store(${1:in_Map$})"
+    "insertText": "map_store(${1:\"In_Map\"})"
   },
   {
     "label": "map_to_dblist",
     "detail": "Len=... Write values from map to rows of the db list. R: >=0 number of database rows where data was written to, <0 error. KeyField$: field whose value should match with value of the key, or '$RID' if value of the key is row id. ValField$: field where value of the map is written to. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nRet = map_to_dblist(Map$,Lid,KeyField$,ValField$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nRet = map_to_dblist(Map$,Lid,KeyField$,ValField$)\n```",
+    "insertText": "map_to_dblist(${1:\"In_Map\"},${2:In_DatabaseList},${3:\"In_KeyField\"},${4:\"In_ValField\"})"
   },
   {
     "label": "map_to_dbrow",
     "detail": "Len=... Set values from map to db row with given Row id. R: >=0 number of database fields where data was written to, <0 error. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nRet = map_to_dbrow(Map$,Id,Rid)\n```",
-    "insertText": "map_to_dbrow(${1:in_Map$},${2:in_DBID},${3:in_RowID})"
+    "insertText": "map_to_dbrow(${1:\"In_Map\"},${2:In_Database},${3:In_RowID})"
   },
   {
     "label": "map_to_repl",
     "detail": "Len=... Add map to replarray. R: >=0 number items set to replarray, <0 error. Prefix$: prefix for a key added to replarray. Stack: >=0 replarray stack index, 0=current (default), 1=previous, 2=two back, ... (23.0)",
     "documentation": "Example:\n\n```vertexadt\nLen = map_to_repl(Map$,ReplPrefix$)\n```",
-    "insertText": "map_to_repl(${1:in_Map$},\"${2:in_Prefix}\")"
+    "insertText": "map_to_repl(${1:\"In_Map\"},${2:\"In_Prefix\"})"
   },
   {
     "label": "map_unset",
     "detail": "Ret=... Delete keys from the map. R:.>=0 number deleted items, <0 error. Mode: +1 allow wildcards '*' and 'question mark', +2 ignore case. See also 'map_set'. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nRet = map_unset(Map$,Key$[,Mode])\n```",
-    "insertText": "map_unset(${1:in_Map$},${2:in_Key$})"
+    "insertText": "map_unset(${1:\"In_Map\"},${2:\"In_Key\"},${3:[In_Mode]})"
   },
   {
     "label": "map_unstore",
     "detail": "Ret=... Set map as unstored. Maps that are not stored are deleted at the end of the ADT program session. R: 1=map status was changed from stored to unstored, 0=map was already unstored, <0 map doesn't exists. See also 'map_store'. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nret = map_unstore(mapname$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nret = map_unstore(mapname$)\n```",
+    "insertText": "map_unstore(${1:\"In_Map\"})"
   },
   {
     "label": "map_valid_key",
     "detail": "Ok=... Test if key exists on a map. R:.1=key was found, 0=key was not found. (23.0)",
-    "documentation": "Example:\n\n```vertexadt\nif map_valid_key(Map$,SegmentId$) == 1 then\n```"
+    "documentation": "Example:\n\n```vertexadt\nif map_valid_key(Map$,SegmentId$) == 1 then\n```",
+    "insertText": "map_valid_key(${1:\"In_Map\"},${2:\"In_Key\"})"
   },
   {
     "label": "map_value_at",
     "detail": "Value$=... Get value of the Nth item. Ind: 1-based item index. See also 'map_key_at' and 'map_size'. See 'map_get_first' and 'map_get_next' to walk through large map faster. (23.0)",
     "documentation": "Example:\n\n```vertexadt\nTime$ = map_value_at(Map$,1)\n```",
-    "insertText": "map_value_at(${1:in_Map$},${2:in_Index})"
+    "insertText": "map_value_at(${1:\"In_Map\"},${2:In_Index})"
   },
   {
     "label": "xl_create_book",
@@ -6804,7 +6823,8 @@
   {
     "label": "xlbk_get_sheet",
     "detail": " Sid=... R: >100 sheet reference if successful. Xid: book reference. Page: 1-based worksheet number (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nSid  = xlbk_get_sheet(Xid,1)\n```"
+    "documentation": "Example:\n\n```vertexadt\nSid  = xlbk_get_sheet(Xid,1)\n```",
+    "insertText": "xlbk_get_sheet(${1:In_Book},${2:In_Page})"
   },
   {
     "label": "xlbk_get_sheet_by_name",
@@ -6814,22 +6834,26 @@
   {
     "label": "xlbk_insert_sheet",
     "detail": " Sid=... R: >100 sheet reference if successful. Xid: book reference. Page: 1-based worksheet number where new sheet is inserted. Name$: name of added sheet. Sid2: sheet reference (not a sheet number) from this book to be copied as a new inserted sheet. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nSid = xlbk_insert_sheet(Xid,1,Data$,SidEmpty)\n```"
+    "documentation": "Example:\n\n```vertexadt\nSid = xlbk_insert_sheet(Xid,1,Data$,SidEmpty)\n```",
+    "insertText": "xlbk_insert_sheet(${1:In_Book},${2:In_Page},${3:\"In_Name\"},${4:In_Sheet2})"
   },
   {
     "label": "xlbk_load",
     "detail": " Ok=... R: 1=Ok, 0=Errors. Xid: book reference. File$: full path of loaded Excel file. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nOk  = xlbk_load(Xid,File1$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk  = xlbk_load(Xid,File1$)\n```",
+    "insertText": "xlbk_load(${1:In_Book},${2:\"In_FilePath\"})"
   },
   {
     "label": "xlbk_release",
     "detail": " Ok=... R: 1=Ok, 0=Errors. Releases created book (see 'xl_create_book' and 'xl_create_xml_book') from memory and frees used book and sheet indeces. This SHOULD BE called always after used. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nOk = xlbk_release(Xid)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = xlbk_release(Xid)\n```",
+    "insertText": "xlbk_release(${1:In_Book})"
   },
   {
     "label": "xlbk_save",
     "detail": " Ok=... R: 1=Ok, 0=Errors. Xid: book reference. File$: full path of save Excel file. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nOk = xlbk_save(Xid,File2$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = xlbk_save(Xid,File2$)\n```",
+    "insertText": "xlbk_save(${1:In_Book},${2:\"In_FilePath\"})"
   },
   {
     "label": "xlbk_sheet_count",
@@ -6934,7 +6958,8 @@
   {
     "label": "xlsht_last_col",
     "detail": " FcolEmpty=... R: 1-based column number after last column having contents or formatted cells. Sid: sheet reference. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nLcol = xlsht_last_col(Sid) - 1\n```"
+    "documentation": "Example:\n\n```vertexadt\nLcol = xlsht_last_col(Sid) - 1\n```",
+    "insertText": "xlsht_last_col(${1:In_Sheet})"
   },
   {
     "label": "xlsht_last_data_col",
@@ -6949,7 +6974,8 @@
   {
     "label": "xlsht_last_row",
     "detail": " FrowEmpty=... R: 1-based row number after last row having contents or formatted cells. Sid: sheet reference. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nLrow = xlsht_last_row(Sid) - 1\n```"
+    "documentation": "Example:\n\n```vertexadt\nLrow = xlsht_last_row(Sid) - 1\n```",
+    "insertText": "xlsht_last_row(${1:In_Sheet})"
   },
   {
     "label": "xlsht_name",
@@ -6989,7 +7015,8 @@
   {
     "label": "xlsht_read_auto",
     "detail": " Value$=... Read value as a string or as a number based on cell type (string, numeric/date or boolean). R: value of cell (if errors, empty is returned and '$LIBXL_INVALID_VALUE' is set to '1'). Sid: sheet reference. Row: 1-based row number. Col: 1-based column number. Ndec: &gt;=0 number of decimals for numeric values, -1=automatic (default) (22.0). Mode: +1 truncate trailing decimal zeros (default) (22.0). DateFormat$: 'YYYY-MM-DD' (default), 'MM/DD/YY', 'MM/DD/YYYY', 'MON DD YYYY', 'YYYYMMDD', 'DD.MM.YYYY', 'YYYY.MM.DD' (24.0). (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nField$(Col) = xlsht_read_auto(Sid,Row,Col)\n```"
+    "documentation": "Example:\n\n```vertexadt\nField$(Col) = xlsht_read_auto(Sid,Row,Col)\n```",
+    "insertText": "xlsht_read_auto(${1:In_Sheet},${2:In_Row},${3:In_Col})"
   },
   {
     "label": "xlsht_read_num",
@@ -7064,7 +7091,8 @@
   {
     "label": "xlsht_write_str",
     "detail": " Ok=... Write value as a string. R: 1=Ok, 0=Errors. Sid: sheet reference. Row: 1-based row number. Col: 1-based column number. Value$: new value as a string. Fid: reference of the format to be set for a cell. (20.0)",
-    "documentation": "Example:\n\n```vertexadt\nOk = xlsht_write_str(Sid,7,2,Data$)\n```"
+    "documentation": "Example:\n\n```vertexadt\nOk = xlsht_write_str(Sid,7,2,Data$)\n```",
+    "insertText": "xlsht_write_str(${1:In_Sheet},${2:In_Row},${3:In_Col},${4:\"In_Value\"})"
   },
   {
     "label": "$DIR_BEND",
@@ -7278,7 +7306,8 @@
   {
     "label": "loop",
     "detail": " The 'loop' keyword is used to specify a block of code to be executed repeatedly, its typically used in conjunction with iterators.",
-    "documentation": "Example:\n\n```vertexadt\nloop 10\n```\nExample2:\n\n```vertexadt\nloop\n```"
+    "documentation": "Example:\n\n```vertexadt\nloop 10\n```\nExample2:\n\n```vertexadt\nloop\n```",
+    "insertText": "loop ${1:[In_Count]}"
   },
   {
     "label": "endloop",
@@ -7289,7 +7318,7 @@
     "label": "copy_feature",
     "detail": "The 'copy_feature' keyword is used to copy a feature from one part to another.\n\nits used like this: Feature=copy_feature(featuretocopy)\n\nis implemented for holes and notches only.",
     "documentation": "Example:\n\n```vertexadt\nHoleC= copy_feature(Hole)\n```",
-    "insertText": "copy_feature(${1:in_Feat})"
+    "insertText": "copy_feature(${1:In_Feature})"
   },
   {
     "label": "piupdate",
@@ -7299,8 +7328,7 @@
   {
     "label": "is_struct_in_pdm",
     "detail": "asks if structure is in pdm or not.",
-    "documentation": "Example:\n\n```vertexadt\nFlow = is_struct_in_pdm()\n```",
-    "insertText": "is_struct_in_pdm()"
+    "documentation": "Example:\n\n```vertexadt\nFlow = is_struct_in_pdm()\n```"
   },
   {
     "label": "TASK_MARKINGS",

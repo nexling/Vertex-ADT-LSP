@@ -34,7 +34,7 @@ const ROWS = [
     ['call("miss|ing.prg",a)', null],
     ['call("noinputs.prg",|a)', null],
     // Nesting.
-    [`call(${P},map_size("|n"),b)`, ['map_size(in_Map$)', 0]],
+    [`call(${P},map_size("|n"),b)`, ['map_size("In_Map")', 0]],
     [`call(${P},map_size("n"),|b)`, [CALL, 2]],
     [`call(${P},map_size("n")|,b)`, [CALL, 1]],
     [`call(${P},foo(a,|b),c)`, [CALL, 1]],

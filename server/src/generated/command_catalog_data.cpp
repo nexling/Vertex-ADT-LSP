@@ -581,7 +581,7 @@ const TableValidator kTable_bgsystem{
 };
 
 const std::string_view kParamNames_bgsystem_inside[] = {
-  std::string_view{"in_Command"},
+  std::string_view{"\"In_Command\""},
 };
 
 const AssignmentCheck kAssign_build{
@@ -2234,6 +2234,9 @@ const std::string_view kParamNames_dbgetall_inside[] = {
 
 const std::string_view kParamNames_dbgetall_after[] = {
   std::string_view{"In_RowID"},
+  std::string_view{"[\"In_Prefix\"]"},
+  std::string_view{"[In_Stack]"},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_dbgetf_input_0[] = {
@@ -3474,7 +3477,7 @@ const TableValidator kTable_dbpage{
 };
 
 const std::string_view kParamNames_dbpage_inside[] = {
-  std::string_view{"input variable"},
+  std::string_view{"In_PageNum"},
 };
 
 const std::string_view kStrictTypes_dbpage2_input_0[] = {
@@ -3501,7 +3504,7 @@ const TableValidator kTable_dbpage2{
 };
 
 const std::string_view kParamNames_dbpage2_inside[] = {
-  std::string_view{"input variable"},
+  std::string_view{"In_PageNum"},
 };
 
 const std::string_view kStrictTypes_dbpicformlist_input_0[] = {
@@ -3570,14 +3573,14 @@ const TableValidator kTable_dbprint{
 };
 
 const std::string_view kParamNames_dbprint_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kParamNames_dbprint_after[] = {
-  std::string_view{"in_Format$"},
-  std::string_view{"in_OutFile$"},
-  std::string_view{"in_Selector"},
-  std::string_view{"latin1"},
+  std::string_view{"\"In_Format\""},
+  std::string_view{"\"In_OutFile\""},
+  std::string_view{"\"In_Selector\""},
+  std::string_view{"\"In_Charset\""},
 };
 
 const std::string_view kStrictTypes_dbputall_input_0[] = {
@@ -3618,11 +3621,13 @@ const TableValidator kTable_dbputall{
 };
 
 const std::string_view kParamNames_dbputall_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kParamNames_dbputall_after[] = {
-  std::string_view{"in_RowID"},
+  std::string_view{"In_RowID"},
+  std::string_view{"[\"In_Prefix\"]"},
+  std::string_view{"[In_Stack]"},
 };
 
 const std::string_view kStrictTypes_dbputf_input_0[] = {
@@ -3655,13 +3660,13 @@ const TableValidator kTable_dbputf{
 };
 
 const std::string_view kParamNames_dbputf_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kParamNames_dbputf_after[] = {
-  std::string_view{"in_RowID"},
-  std::string_view{"in_Field$"},
-  std::string_view{"in_Value$"},
+  std::string_view{"In_RowID"},
+  std::string_view{"\"In_Field\""},
+  std::string_view{"In_Value"},
 };
 
 const std::string_view kStrictTypes_dbrollout_input_0[] = {
@@ -3758,8 +3763,8 @@ const TableValidator kTable_dbrowstatus{
 };
 
 const std::string_view kParamNames_dbrowstatus_inside[] = {
-  std::string_view{"input database"},
-  std::string_view{"input variable"},
+  std::string_view{"In_Database"},
+  std::string_view{"In_RowID"},
 };
 
 const std::string_view kStrictTypes_dbsave_input_0[] = {
@@ -3794,7 +3799,7 @@ const TableValidator kTable_dbsave{
 };
 
 const std::string_view kParamNames_dbsave_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kStrictTypes_dbselect_input_0[] = {
@@ -3861,16 +3866,16 @@ const TableValidator kTable_dbselect{
 };
 
 const std::string_view kParamNames_dbselect_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kParamNames_dbselect_after[] = {
-  std::string_view{"in_DBLID"},
-  std::string_view{"in_Format"},
-  std::string_view{"in_Mode"},
-  std::string_view{"in_Srow"},
-  std::string_view{"in_Scol"},
-  std::string_view{"in_Header"},
+  std::string_view{"In_DatabaseList"},
+  std::string_view{"\"In_Format\""},
+  std::string_view{"In_Mode"},
+  std::string_view{"In_SRow"},
+  std::string_view{"In_SCol"},
+  std::string_view{"\"In_Header\""},
 };
 
 const std::string_view kStrictTypes_dbselector_inp_input_0[] = {
@@ -3906,8 +3911,8 @@ const TableValidator kTable_dbselector_inp{
 };
 
 const std::string_view kParamNames_dbselector_inp_inside[] = {
-  std::string_view{"in_Form"},
-  std::string_view{"in_Mode"},
+  std::string_view{"\"In_Form\""},
+  std::string_view{"In_Mode"},
 };
 
 const std::string_view kStrictTypes_dbsetactrow_input_0[] = {
@@ -3936,6 +3941,12 @@ const TableValidator kTable_dbsetactrow{
 const std::string_view kParamNames_dbsetactrow_inside[] = {
   std::string_view{""},
   std::string_view{"input variable"},
+};
+
+const std::string_view kParamNames_dbsetactrow_after[] = {
+  std::string_view{"\"In_DbName\""},
+  std::string_view{"In_RowID"},
+  std::string_view{"[In_ActivateProj]"},
 };
 
 const std::string_view kStrictTypes_dbtranslate_input_0[] = {
@@ -4012,7 +4023,7 @@ const TableValidator kTable_dbunset{
 };
 
 const std::string_view kParamNames_dbunset_inside[] = {
-  std::string_view{"input database"},
+  std::string_view{"In_Database"},
 };
 
 const std::string_view kStrictTypes_dbvalid_input_0[] = {
@@ -4046,7 +4057,7 @@ const TableValidator kTable_dbvalid{
 };
 
 const std::string_view kParamNames_dbvalid_inside[] = {
-  std::string_view{"in_DBID"},
+  std::string_view{"In_Database"},
 };
 
 const Slot kAfter_debug[] = {
@@ -4507,6 +4518,9 @@ const TableValidator kTable_exit{
   .after = kAfter_exit,
 };
 
+const std::string_view kParamNames_exit_after[] = {
+  std::string_view{"[In_ReturnValue]"},
+};
 
 const std::string_view kStrictTypes_file_exists_input_0[] = {
   std::string_view{"string"},
@@ -7117,6 +7131,11 @@ const TableValidator kTable_map_add_map{
   .inside = kInside_map_add_map,
 };
 
+const std::string_view kParamNames_map_add_map_inside[] = {
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_MapRef\""},
+  std::string_view{"[In_Swap]"},
+};
 
 const AssignmentCheck kAssign_map_clear{
   .presence = AssignmentPresence::Optional,
@@ -7135,7 +7154,7 @@ const TableValidator kTable_map_clear{
 };
 
 const std::string_view kParamNames_map_clear_inside[] = {
-  std::string_view{"in_Map$"},
+  std::string_view{"\"In_Map\""},
 };
 
 const AssignmentCheck kAssign_map_cmp{
@@ -7156,6 +7175,11 @@ const TableValidator kTable_map_cmp{
   .inside = kInside_map_cmp,
 };
 
+const std::string_view kParamNames_map_cmp_inside[] = {
+  std::string_view{"\"In_Map1\""},
+  std::string_view{"\"In_Map2\""},
+  std::string_view{"[In_OnlyKeys]"},
+};
 
 const AssignmentCheck kAssign_map_del_map{
   .presence = AssignmentPresence::Optional,
@@ -7174,6 +7198,10 @@ const TableValidator kTable_map_del_map{
   .inside = kInside_map_del_map,
 };
 
+const std::string_view kParamNames_map_del_map_inside[] = {
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_MapRef\""},
+};
 
 const AssignmentCheck kAssign_map_diff_keys{
   .presence = AssignmentPresence::Required,
@@ -7194,6 +7222,11 @@ const TableValidator kTable_map_diff_keys{
   .inside = kInside_map_diff_keys,
 };
 
+const std::string_view kParamNames_map_diff_keys_inside[] = {
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"\"In_Map1\""},
+  std::string_view{"\"In_Map2\""},
+};
 
 const AssignmentCheck kAssign_map_edit{
   .presence = AssignmentPresence::Optional,
@@ -7212,7 +7245,8 @@ const TableValidator kTable_map_edit{
 };
 
 const std::string_view kParamNames_map_edit_inside[] = {
-  std::string_view{"in_Map$"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"[\"In_Header\"]"},
 };
 
 const Slot kInside_map_find_key[] = {
@@ -7226,6 +7260,12 @@ const TableValidator kTable_map_find_key{
   .inside = kInside_map_find_key,
 };
 
+const std::string_view kParamNames_map_find_key_inside[] = {
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_Key\""},
+  std::string_view{"[In_Mode]"},
+};
 
 const Slot kInside_map_find_value[] = {
   {.index = 0, .kind = SlotKind::StringExpression, .variableKind = VariableKind::None, .required = true, .invalid = std::string_view{"First parameter inside parentheses must be a valid string in map_find_value"}},
@@ -7238,6 +7278,12 @@ const TableValidator kTable_map_find_value{
   .inside = kInside_map_find_value,
 };
 
+const std::string_view kParamNames_map_find_value_inside[] = {
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_Value\""},
+  std::string_view{"[In_Mode]"},
+};
 
 const std::string_view kStrictTypes_map_from_dblist_input_0[] = {
   std::string_view{"dblist"},
@@ -7273,10 +7319,11 @@ const TableValidator kTable_map_from_dblist{
 };
 
 const std::string_view kParamNames_map_from_dblist_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_DBLID"},
-  std::string_view{"in_KeyField"},
-  std::string_view{"in_ValField"},
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"In_DatabaseList"},
+  std::string_view{"\"In_KeyField\""},
+  std::string_view{"\"In_ValField\""},
+  std::string_view{"[In_Mode]"},
 };
 
 const std::string_view kStrictTypes_map_from_dbrow_input_0[] = {
@@ -7313,9 +7360,10 @@ const TableValidator kTable_map_from_dbrow{
 };
 
 const std::string_view kParamNames_map_from_dbrow_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_DBID"},
-  std::string_view{"in_RowID"},
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"In_Database"},
+  std::string_view{"In_RowID"},
+  std::string_view{"[In_Mode]"},
 };
 
 const AssignmentCheck kAssign_map_get{
@@ -7337,8 +7385,8 @@ const TableValidator kTable_map_get{
 };
 
 const std::string_view kParamNames_map_get_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_Key$"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_Key\""},
 };
 
 const AssignmentCheck kAssign_map_get_first{
@@ -7360,9 +7408,9 @@ const TableValidator kTable_map_get_first{
 };
 
 const std::string_view kParamNames_map_get_first_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_KeyReplname"},
-  std::string_view{"in_ValueReplname"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_KeyReplname\""},
+  std::string_view{"\"In_ValueReplname\""},
 };
 
 const AssignmentCheck kAssign_map_get_next{
@@ -7384,9 +7432,9 @@ const TableValidator kTable_map_get_next{
 };
 
 const std::string_view kParamNames_map_get_next_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_KeyReplname"},
-  std::string_view{"in_ValueReplname"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_KeyReplname\""},
+  std::string_view{"\"In_ValueReplname\""},
 };
 
 const AssignmentCheck kAssign_map_key_at{
@@ -7408,8 +7456,8 @@ const TableValidator kTable_map_key_at{
 };
 
 const std::string_view kParamNames_map_key_at_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_Index"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"In_Index"},
 };
 
 const AssignmentCheck kAssign_map_read{
@@ -7430,8 +7478,8 @@ const TableValidator kTable_map_read{
 };
 
 const std::string_view kParamNames_map_read_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_File$"},
+  std::string_view{"\"Out_Map\""},
+  std::string_view{"\"In_FilePath\""},
 };
 
 const std::string_view kStrictTypes_map_save_input_0[] = {
@@ -7481,9 +7529,9 @@ const TableValidator kTable_map_save{
 };
 
 const std::string_view kParamNames_map_save_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_File$"},
-  std::string_view{"optional variable"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_FilePath\""},
+  std::string_view{"[In_Mode]"},
 };
 
 const AssignmentCheck kAssign_map_set{
@@ -7506,9 +7554,9 @@ const TableValidator kTable_map_set{
 };
 
 const std::string_view kParamNames_map_set_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_Key$"},
-  std::string_view{"in_Value$"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"\"In_Key\""},
+  std::string_view{"\"In_Value\""},
 };
 
 const std::string_view kStrictTypes_map_size_input_0[] = {
@@ -7542,7 +7590,7 @@ const TableValidator kTable_map_size{
 };
 
 const std::string_view kParamNames_map_size_inside[] = {
-  std::string_view{"in_Map$"},
+  std::string_view{"\"In_Map\""},
 };
 
 const std::string_view kStrictTypes_map_store_input_0[] = {
@@ -7576,7 +7624,7 @@ const TableValidator kTable_map_store{
 };
 
 const std::string_view kParamNames_map_store_inside[] = {
-  std::string_view{"in_Map$"},
+  std::string_view{"\"In_Map\""},
 };
 
 const std::string_view kStrictTypes_map_to_dbrow_input_0[] = {
@@ -7612,9 +7660,9 @@ const TableValidator kTable_map_to_dbrow{
 };
 
 const std::string_view kParamNames_map_to_dbrow_inside[] = {
-  std::string_view{"in_Map$"},
-  std::string_view{"in_DBID"},
-  std::string_view{"in_RowID"},
+  std::string_view{"\"In_Map\""},
+  std::string_view{"In_Database"},
+  std::string_view{"In_RowID"},
 };
 
 const Slot kAfter_messagebox[] = {
@@ -9023,7 +9071,7 @@ const TableValidator kTable_run_open{
 };
 
 const std::string_view kParamNames_run_open_inside[] = {
-  std::string_view{"in_pathFile$"},
+  std::string_view{"\"In_FilePath\""},
 };
 
 const std::string_view kStrictTypes_section_to_poly_after_0[] = {
@@ -11678,7 +11726,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
 },
 {
   .name = std::string_view{"dbgetall"},
-  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
+  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbgetall,
   .tableValidator = &kTable_dbgetall,
   .insideParamNames = kParamNames_dbgetall_inside,
@@ -11927,7 +11975,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
 },
 {
   .name = std::string_view{"dbputall"},
-  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
+  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::finite(1), .maxParamsOutside = Arity::finite(4), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbputall,
   .tableValidator = &kTable_dbputall,
   .insideParamNames = kParamNames_dbputall_inside,
@@ -11980,10 +12028,11 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
 },
 {
   .name = std::string_view{"dbsetactrow"},
-  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(2), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
+  .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::omitted(), .maxParamsInside = Arity::omitted(), .paramsOutside = Arity::finite(2), .maxParamsOutside = Arity::finite(3), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_dbsetactrow,
   .tableValidator = &kTable_dbsetactrow,
   .insideParamNames = kParamNames_dbsetactrow_inside,
+  .afterParamNames = kParamNames_dbsetactrow_after,
 },
 {
   .name = std::string_view{"dbtranslate"},
@@ -12136,6 +12185,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"exit"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = false, .minParamsInside = Arity::finite(0), .maxParamsInside = Arity::finite(0), .paramsOutside = Arity::finite(0), .maxParamsOutside = Arity::finite(1), .acceptSpacesAsSeparators = true, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_exit,
+  .afterParamNames = kParamNames_exit_after,
 },
 {
   .name = std::string_view{"file_exists"},
@@ -12621,6 +12671,7 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"map_add_map"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_add_map,
+  .insideParamNames = kParamNames_map_add_map_inside,
 },
 {
   .name = std::string_view{"map_clear"},
@@ -12632,20 +12683,23 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"map_cmp"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_cmp,
+  .insideParamNames = kParamNames_map_cmp_inside,
 },
 {
   .name = std::string_view{"map_del_map"},
   .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(2), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_del_map,
+  .insideParamNames = kParamNames_map_del_map_inside,
 },
 {
   .name = std::string_view{"map_diff_keys"},
   .structure = {.hasAssignment = AssignmentPresence::Required, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(3), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_diff_keys,
+  .insideParamNames = kParamNames_map_diff_keys_inside,
 },
 {
   .name = std::string_view{"map_edit"},
-  .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(1), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
+  .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(1), .maxParamsInside = Arity::finite(2), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_edit,
   .insideParamNames = kParamNames_map_edit_inside,
 },
@@ -12653,15 +12707,17 @@ const CommandCatalogEntry kCommands[kCommandCount] = {
   .name = std::string_view{"map_find_key"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_find_key,
+  .insideParamNames = kParamNames_map_find_key_inside,
 },
 {
   .name = std::string_view{"map_find_value"},
   .structure = {.hasAssignment = AssignmentPresence::Forbidden, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .tableValidator = &kTable_map_find_value,
+  .insideParamNames = kParamNames_map_find_value_inside,
 },
 {
   .name = std::string_view{"map_from_dblist"},
-  .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(4), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
+  .structure = {.hasAssignment = AssignmentPresence::Optional, .hasParentheses = true, .minParamsInside = Arity::finite(3), .maxParamsInside = Arity::finite(5), .paramsOutside = Arity::omitted(), .maxParamsOutside = Arity::omitted(), .acceptSpacesAsSeparators = false, .valueExpression = false, .parenthesesOptional = false},
   .strictMode = &kStrict_map_from_dblist,
   .tableValidator = &kTable_map_from_dblist,
   .insideParamNames = kParamNames_map_from_dblist_inside,

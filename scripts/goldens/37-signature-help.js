@@ -306,9 +306,9 @@ const ROWS = [
     ["set_regenerable('a,b'", [SR_OPEN, 0], NEW],
     ['set_regenerable(Sheet)', [SR_AFTER, 0]],
     ['set_regenerable(Sheet) 0,', null],
-    ['set_regenerable(map_size(', ['map_size(in_Map$)', 0]],
+    ['set_regenerable(map_size(', ['map_size("In_Map")', 0]],
     ['set_regenerable(foo(', [SR_OPEN, 0], NEW],
-    ['map_size("n"', ['map_size(in_Map$)', 0]],
+    ['map_size("n"', ['map_size("In_Map")', 0]],
     ['map_size("n")', null],
     ['map_size("n", extra', null],
     ['ask("q",', ['ask("In_Question", "In_Suggestion")', 1]],
@@ -356,7 +356,7 @@ const ROWS = [
     [`call ${THREE},`, null],
     [`my_call("${THREE}",`, null],
     [`set_regenerable(call("${THREE}",`, [THREE_LABEL(), 1]],
-    [`call("${THREE}", map_size(`, ['map_size(in_Map$)', 0]],
+    [`call("${THREE}", map_size(`, ['map_size("In_Map")', 0]],
 ];
 
 async function run(session) {
@@ -396,7 +396,7 @@ async function run(session) {
     }
 
     // Current line only; mid-line cursor; CRLF caller; context is ignored.
-    await check(probe, buffers, 'set_regenerable(\nmap_size(', 'previous line ignored', ['map_size(in_Map$)', 0]);
+    await check(probe, buffers, 'set_regenerable(\nmap_size(', 'previous line ignored', ['map_size("In_Map")', 0]);
     await check(probe, buffers, `call("${THREE}", |Area, b)`, 'mid-line cursor', [THREE_LABEL(), 1]);
     await check(probe, buffers, `x = 1\r\ncall("${THREE}",|\r\ny = 2`, 'CRLF caller', [THREE_LABEL(), 1]);
     await check(probe, buffers, `call("${THREE}",`, 'retrigger context', [THREE_LABEL(), 1], {
