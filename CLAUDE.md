@@ -25,7 +25,7 @@ cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\Tools\VsDe
 
 - First time only: `cmake -S server -B server/build -A x64` (same `VsDevCmd` prefix).
 - A POST_BUILD step copies the exe to `server/vertex-adt-ls.exe`. VS Code keeps that file open while the extension runs, so the copy can fail with a locked-file error. The fresh exe is still in `server/build/Release/vertex-adt-ls.exe`; test that one (below).
-- **Reuse `server/build`. Do not create new `server/build-NN` folders.** Each new folder is a full rebuild (minutes) and ~500 MB that OneDrive syncs. If a separate tree is truly needed, use one fixed `server/build-agent` and keep reusing it.
+- **Reuse `server/build`. Do not create new `server/build-NN` folders.** Each new folder is a full rebuild (minutes) and ~500 MB that OneDrive syncs. If a separate tree is truly needed, use one fixed `server/build-agent` and keep reusing it. A PreToolUse hook (`.claude/hooks/guard-build-dirs.js`) blocks any other `build-*` tree and numbered copies like `vertex-adt-ls-NN.exe`.
 - Unit tests: `cmake --build server/build --config Release --target <name>-test` then run `server\build\Release\<name>-test.exe` (targets listed in `server/CMakeLists.txt`).
 
 ## Tests
