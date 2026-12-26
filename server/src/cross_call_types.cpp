@@ -1621,6 +1621,13 @@ auto CrossCallResolver::analyze(
   return analysis;
 }
 
+bool commitReadsFinalPrep(const CrossCallAnalysis& analysis)
+{
+  return !analysis.report
+    || std::none_of(analysis.report->receivers.begin(), analysis.report->receivers.end(),
+      [](const CrossCallReceiver& receiver) { return !receiver.type.empty(); });
+}
+
 bool CrossCallResolver::commit(
   const std::filesystem::path& path,
   const CrossCallAnalysis& analysis,
@@ -1648,8 +1655,7 @@ bool CrossCallResolver::commit(
   // receivers the final timeline is exactly that.
   const auto& report = *analysis.report;
   const auto& facts = *report.facts;
-  const bool typedReceivers = std::any_of(report.receivers.begin(), report.receivers.end(),
-    [](const CrossCallReceiver& receiver) { return !receiver.type.empty(); });
+  const bool typedReceivers = !commitReadsFinalPrep(analysis);
   std::vector<std::string> types;
   bool known = true;
   if (!reads.empty())

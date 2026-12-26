@@ -1,6 +1,7 @@
 #include "document_links.h"
 
 #include "definition.h"
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <algorithm>
@@ -533,20 +534,25 @@ auto buildPathDocumentLinks(
   std::vector<PathRange> pathRanges;
   struct Pattern
   {
+    std::string_view literal; // every match contains it
     const std::regex* re;
     bool remainderIsSuffix;
   };
   const Pattern patterns[] = {
-    {&includedFromRe(), false},
-    {&hashIncludeRe(), false},
-    {&assignmentCallRe(), false},
-    {&callParenRe(), false},
-    {&callSpaceRe(), true},
+    {"##included_from", &includedFromRe(), false},
+    {"include", &hashIncludeRe(), false},
+    {"call(", &assignmentCallRe(), false},
+    {"call(", &callParenRe(), false},
+    {"call", &callSpaceRe(), true},
   };
   for (int i = 0; i < static_cast<int>(lines.size()); ++i)
   {
     for (const auto& pattern : patterns)
     {
+      if (lines[static_cast<std::size_t>(i)].find(pattern.literal) == std::string_view::npos)
+      {
+        continue;
+      }
       collectPattern(
         lines[static_cast<std::size_t>(i)], i, *pattern.re, pattern.remainderIsSuffix, pathRanges);
     }
@@ -672,7 +678,8 @@ auto buildDebugCommandLinks(
   {
     const auto lineText = lines[static_cast<std::size_t>(i)];
     std::cmatch match;
-    if (!std::regex_search(
+    if (!containsIgnoreCase(lineText, "debug")
+        || !std::regex_search(
           lineText.data(), lineText.data() + lineText.size(), match, debugCommandRe()))
     {
       continue;

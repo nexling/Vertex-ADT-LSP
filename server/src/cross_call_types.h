@@ -203,6 +203,11 @@ struct CrossCallAnalysis
   std::shared_ptr<const CrossCallReport> reusedFrom;
 };
 
+// `commit` reads the final prep's timeline. False when a typed receiver makes
+// it use the parameters-only timeline instead, so the two can be built side
+// by side.
+[[nodiscard]] bool commitReadsFinalPrep(const CrossCallAnalysis& analysis);
+
 // The root's timeline built with parameter writes only (no receivers), from
 // the same text, extracts and settings as the final prep.
 using ParamsOnlyPrep =

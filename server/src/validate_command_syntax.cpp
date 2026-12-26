@@ -5,6 +5,7 @@
 #include "catalog/custom_validators.h"
 #include "catalog/table_validator.h"
 #include "line_continuation.h"
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <algorithm>
@@ -62,46 +63,18 @@ auto trimLineContinuation(std::string_view line) -> std::string
   return trimCopy(stripped);
 }
 
-// ASCII case-insensitive substring test; a cheap gate in front of icase regexes.
-bool containsIgnoreCase(std::string_view text, std::string_view lowerNeedle)
-{
-  if (lowerNeedle.size() > text.size())
-  {
-    return false;
-  }
-  for (std::size_t i = 0; i + lowerNeedle.size() <= text.size(); ++i)
-  {
-    std::size_t k = 0;
-    while (k < lowerNeedle.size()
-           && std::tolower(static_cast<unsigned char>(text[i + k])) == lowerNeedle[k])
-    {
-      ++k;
-    }
-    if (k == lowerNeedle.size())
-    {
-      return true;
-    }
-  }
-  return false;
-}
-
-bool looksLikeDbcreateOpen(std::string_view line)
-{
-  if (!containsIgnoreCase(line, "dbcreate"))
-  {
-    return false;
-  }
-  static const std::regex re{R"(\bdbcreate\s*\()", std::regex::icase};
-  return std::regex_search(line.begin(), line.end(), re);
-}
-
 auto buildDbcreateLogicalLineMap(const std::vector<std::string_view>& lines) -> DbcreateLogicalLines
 {
   DbcreateLogicalLines out;
   for (int i = 0; i < static_cast<int>(lines.size()); ++i)
   {
+    // Stripping only cuts the end of the line, so the raw line decides first.
+    if (!hasDbcreateOpen(lines[static_cast<std::size_t>(i)]))
+    {
+      continue;
+    }
     const auto currentLine = stripValidationComment(lines[static_cast<std::size_t>(i)]);
-    if (!looksLikeDbcreateOpen(currentLine))
+    if (!hasDbcreateOpen(currentLine))
     {
       continue;
     }
@@ -151,24 +124,11 @@ auto buildDbcreateLogicalLineMap(const std::vector<std::string_view>& lines) -> 
 // later document's prep reused a freed address.
 const DbcreateLogicalLines& dbcreateMapFor(ValidateContext& ctx)
 {
-  if (!ctx.commandSyntaxDbcreateLines)
-  {
-    ctx.commandSyntaxDbcreateLines = buildDbcreateLogicalLineMap(ctx.prep->lines);
-  }
-  return *ctx.commandSyntaxDbcreateLines;
+  return ctx.commandSyntaxDbcreateLines.get(
+    [&] { return buildDbcreateLogicalLineMap(ctx.prep->lines); });
 }
 
 namespace {
-
-bool hasThenToken(std::string_view line)
-{
-  if (!containsIgnoreCase(line, "then"))
-  {
-    return false;
-  }
-  static const std::regex re{R"(\bthen\b)", std::regex::icase};
-  return std::regex_search(line.begin(), line.end(), re);
-}
 
 auto afterThenFragment(std::string_view line) -> std::string
 {
@@ -569,6 +529,24 @@ auto statementSpanAround(std::string_view line, std::size_t at) -> std::pair<std
   return {begin, end};
 }
 
+// `lowerName` (lowercase ASCII) at `at`, any case.
+bool nameAt(std::string_view text, std::size_t at, std::string_view lowerName)
+{
+  if (at + lowerName.size() > text.size())
+  {
+    return false;
+  }
+  for (std::size_t k = 0; k < lowerName.size(); ++k)
+  {
+    const char ch = text[at + k];
+    if ((ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch + ('a' - 'A')) : ch) != lowerName[k])
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
 auto collectParenthesizedCalls(
   std::string_view trimmedLine,
   std::string_view commandName) -> std::vector<FunctionCallSpan>
@@ -583,8 +561,7 @@ auto collectParenthesizedCalls(
       ++i;
       continue;
     }
-    if (i + commandName.size() > trimmedLine.size()
-        || toLowerAscii(trimmedLine.substr(i, commandName.size())) != commandName)
+    if (!nameAt(trimmedLine, i, commandName))
     {
       ++i;
       continue;
@@ -630,8 +607,7 @@ bool noParenHit(std::string_view trimmedLine, std::string_view commandName)
       ++i;
       continue;
     }
-    if (i + commandName.size() <= trimmedLine.size()
-        && toLowerAscii(trimmedLine.substr(i, commandName.size())) == commandName)
+    if (nameAt(trimmedLine, i, commandName))
     {
       auto j = i + commandName.size();
       if (j < trimmedLine.size() && isWordChar(static_cast<unsigned char>(trimmedLine[j])))
@@ -844,14 +820,13 @@ auto validateCommandSyntax(
   // this line is a variable here, not the command of the same name (ADR 0020).
   std::string assignedName;
   {
-    static const std::regex assignedRe{R"(^([A-Za-z][A-Za-z0-9_]*)(\([^()]*\))?\s*=(?!=))"};
-    std::smatch assignedMatch;
-    if (std::regex_search(trimmedLine, assignedMatch, assignedRe))
+    if (const auto name = matchIndexedAssignment(trimmedLine))
     {
-      assignedName = toLowerAscii(assignedMatch[1].str());
+      assignedName = toLowerAscii(*name);
     }
   }
 
+  QuoteScan quotes(trimmedLine);
   std::size_t i = 0;
   while (i < trimmedLine.size())
   {
@@ -872,14 +847,14 @@ auto validateCommandSyntax(
       i = j;
       continue;
     }
-    const auto ident = trimmedLine.substr(i, j - i);
+    const auto ident = std::string_view(trimmedLine).substr(i, j - i);
     const auto commandName = toLowerAscii(ident);
     if (commandName == assignedName)
     {
       i = j;
       continue;
     }
-    if (isInsideQuotes(trimmedLine, i))
+    if (quotes.insideAt(i))
     {
       i = j;
       continue;
@@ -899,18 +874,12 @@ auto validateCommandSyntax(
       ++numberOfCommands;
       if (numberOfCommands == 1 && trimmedLine.find('=') != std::string::npos)
       {
-        const auto prefix = trimmedLine.substr(0, call.startIndex);
-        static const std::regex assignmentPrefixRe{R"(([A-Za-z][A-Za-z0-9_]*\$?)\s*=\s*$)"};
-        std::smatch assignmentMatch;
-        if (std::regex_search(prefix.begin(), prefix.end(), assignmentMatch, assignmentPrefixRe)
-            && static_cast<std::size_t>(assignmentMatch.position()) + assignmentMatch.length() == prefix.size())
+        if (config->structure.hasAssignment == catalog::AssignmentPresence::Forbidden
+            && findTrailingAssignment(std::string_view(trimmedLine).substr(0, call.startIndex)))
         {
-          if (config->structure.hasAssignment == catalog::AssignmentPresence::Forbidden)
-          {
-            return {SyntaxIssue{
-              .error = "Command '" + commandName + "' should not have an assignment variable",
-            }};
-          }
+          return {SyntaxIssue{
+            .error = "Command '" + commandName + "' should not have an assignment variable",
+          }};
         }
       }
 
@@ -1132,7 +1101,7 @@ void familyCommandSyntax(ValidateContext& ctx, PerLineState& line)
   int reportLine = line.index;
   if (const auto header = ifHeaders.headerByStart.find(line.index);
       header != ifHeaders.headerByStart.end() && !header->second.danglingBackslash
-      && hasThenToken(header->second.text))
+      && hasThenWord(header->second.text))
   {
     // The statement after `then`, reported on the line that holds it.
     const auto& joined = header->second;
@@ -1143,7 +1112,7 @@ void familyCommandSyntax(ValidateContext& ctx, PerLineState& line)
       reportLine = joined.locate(statementAt).line;
     }
   }
-  else if (line.lowercaseTrimmed.starts_with("if") && hasThenToken(line.stripped))
+  else if (line.lowercaseTrimmed.starts_with("if") && hasThenWord(line.stripped))
   {
     validationLine = afterThenFragment(line.stripped);
   }

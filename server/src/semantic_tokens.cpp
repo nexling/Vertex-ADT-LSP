@@ -3,6 +3,7 @@
 #include "catalog/catalog.h"
 #include "debug_trace.h"
 #include "definition.h"
+#include "parallel_tasks.h"
 #include "text_util.h"
 #include "validate.h"
 
@@ -210,26 +211,47 @@ auto hoverTypeFromExtracts(const VariableExtract& live, const VariableExtract& n
 // The token at byte `column` on `line`: typeWriteAt in its named section.
 // Zero rows → live-then-neighborhood [type] comment. Rows but none visible →
 // none.
-auto currentVariableType(
-  std::string_view name,
-  int line,
-  int column,
-  const std::string& section,
-  const TypeTimeline& types,
-  const VariableExtract& live,
-  const VariableExtract& neighborhood) -> std::optional<std::string>
+class TokenTypes
 {
-  const auto it = types.byName.find(std::string(name));
-  if (it == types.byName.end() || it->second.empty())
+public:
+  explicit TokenTypes(const DocumentPrep& prep)
+    : prep_(prep)
   {
-    return hoverTypeFromExtracts(live, neighborhood, name);
   }
-  if (const auto* write = typeWriteAt(types, name, line, column, section))
+
+  // The legend index, or 0 for a name without a type.
+  int at(std::string_view name, int line, int column, const std::string& section)
   {
-    return write->type;
+    auto [it, added] = fallbacks_.try_emplace(std::string(name));
+    auto& fallback = it->second;
+    if (added)
+    {
+      const auto rows = prep_.types.byName.find(it->first);
+      fallback.written = rows != prep_.types.byName.end() && !rows->second.empty();
+      if (!fallback.written)
+      {
+        // Every hover tuple is scanned, so once per name.
+        const auto type = hoverTypeFromExtracts(prep_.live, prep_.neighborhood, name);
+        fallback.tokenType = type ? tokenTypeForObjectType(*type) : 0;
+      }
+    }
+    if (!fallback.written)
+    {
+      return fallback.tokenType;
+    }
+    const auto* write = typeWriteAt(prep_.types, name, line, column, section);
+    return write ? tokenTypeForObjectType(write->type) : 0;
   }
-  return std::nullopt;
-}
+
+private:
+  struct Fallback
+  {
+    bool written = false;
+    int tokenType = 0;
+  };
+  const DocumentPrep& prep_;
+  std::unordered_map<std::string, Fallback> fallbacks_;
+};
 
 struct TokenWord
 {
@@ -646,97 +668,127 @@ auto semanticTokensFull(const SemanticTokensRequest& request) -> lsp::SemanticTo
     return emptyTokens(request.snapshot.version);
   }
 
+  const auto debugCommands = request.debugValidationCommands;
+  const auto skipPxyzn = !request.strictModeEnabled;
+
+  struct Token
+  {
+    int line = 0;
+    int start = 0;
+    int length = 0;
+    int type = 0;
+  };
+  // A line's tokens depend on the prep only, so ranges of lines run side by
+  // side and are encoded in order afterwards.
+  struct Part
+  {
+    std::vector<Token> tokens;
+    bool atDebugDump = false; // nothing after this part is colored
+  };
+  const auto ranges = parallelRanges(ctx.prep->lines.size(), 400);
+  std::vector<Part> parts(ranges.size());
+
+  const auto collect = [&](const IndexRange& range, Part& part) {
+    const auto pollCancel = throttledCheck(request.throwIfCanceled);
+    TokenTypes tokenTypes(*ctx.prep);
+    for (auto i = static_cast<int>(range.begin); i < static_cast<int>(range.end); ++i)
+    {
+      if (pollCancel)
+      {
+        pollCancel();
+      }
+      const auto raw = ctx.prep->lines[static_cast<std::size_t>(i)];
+      if (isDebugDump(raw))
+      {
+        part.atDebugDump = true;
+        return;
+      }
+
+      const auto trimmed = trim(raw);
+      if (startsWithTrimmed(trimmed, "!")
+        || trimmed.empty()
+        || startsWithTrimmed(trimmed, "#include")
+        || startsWithTrimmed(trimmed, "##included_from")
+        || startsWithTrimmed(trimmed, "#")
+        || startsWithTrimmed(trimmed, "call ")
+        || startsWithTrimmed(trimmed, "debug "))
+      {
+        continue;
+      }
+
+      const auto stripped = stripValidationComment(raw);
+      if (trim(stripped).ends_with("##"))
+      {
+        continue;
+      }
+
+      const auto section = sectionNameForLine(i, ctx.prep->sections);
+      auto quotes = QuoteScan(stripped);
+      for (const auto& word : tokenWords(stripped))
+      {
+        const auto name = stripped.substr(word.start, word.end - word.start);
+        if (quotes.insideAt(word.start))
+        {
+          continue;
+        }
+        if (skipPxyzn && isPxyznSuffix(name))
+        {
+          continue;
+        }
+        if (debugCommands)
+        {
+          if (catalog::findCommand(name))
+          {
+            const auto start = navigation::utf16Offset(stripped, word.start);
+            const auto end = navigation::utf16Offset(stripped, word.end);
+            part.tokens.push_back(Token{
+              .line = i,
+              .start = start,
+              .length = end - start,
+              .type = tokenTypeForObjectType("validatedCommand")});
+            continue;
+          }
+        }
+        else if (catalog::isKeywordLabel(name))
+        {
+          continue;
+        }
+
+        const auto tokenType = tokenTypes.at(name, i, static_cast<int>(word.start), section);
+        if (tokenType == 0)
+        {
+          continue;
+        }
+        const auto start = navigation::utf16Offset(stripped, word.start);
+        const auto end = navigation::utf16Offset(stripped, word.end);
+        part.tokens.push_back(
+          Token{.line = i, .start = start, .length = end - start, .type = tokenType});
+      }
+    }
+  };
+
+  std::vector<ParallelTask> tasks;
+  for (std::size_t p = 0; p < ranges.size(); ++p)
+  {
+    tasks.push_back([&, p]() { collect(ranges[p], parts[p]); });
+  }
+  runParallel(std::move(tasks));
+
   lsp::SemanticTokens tokens;
   tokens.resultId = std::to_string(request.snapshot.version);
   int prevLine = 0;
   int prevStart = 0;
-  const auto debugCommands = request.debugValidationCommands;
-  const auto skipPxyzn = !request.strictModeEnabled;
-
-  for (int i = 0; i < static_cast<int>(ctx.prep->lines.size()); ++i)
+  for (const auto& part : parts)
   {
-    ctx.pollCancel();
-    const auto raw = ctx.prep->lines[static_cast<std::size_t>(i)];
-    if (isDebugDump(raw))
+    for (const auto& token : part.tokens)
+    {
+      pushToken(tokens.data, prevLine, prevStart, token.line, token.start, token.length, token.type);
+    }
+    if (part.atDebugDump)
     {
       break;
     }
-
-    const auto trimmed = trim(raw);
-    if (startsWithTrimmed(trimmed, "!")
-      || trimmed.empty()
-      || startsWithTrimmed(trimmed, "#include")
-      || startsWithTrimmed(trimmed, "##included_from")
-      || startsWithTrimmed(trimmed, "#")
-      || startsWithTrimmed(trimmed, "call ")
-      || startsWithTrimmed(trimmed, "debug "))
-    {
-      continue;
-    }
-
-    const auto stripped = stripValidationComment(raw);
-    if (trim(stripped).ends_with("##"))
-    {
-      continue;
-    }
-
-    const auto section = sectionNameForLine(i, ctx.prep->sections);
-    for (const auto& word : tokenWords(stripped))
-    {
-      const auto name = stripped.substr(word.start, word.end - word.start);
-      if (isInsideQuotes(stripped, word.start))
-      {
-        continue;
-      }
-      if (skipPxyzn && isPxyznSuffix(name))
-      {
-        continue;
-      }
-      if (debugCommands)
-      {
-        if (catalog::findCommand(name))
-        {
-          const auto start = navigation::utf16Offset(stripped, word.start);
-          const auto end = navigation::utf16Offset(stripped, word.end);
-          pushToken(
-            tokens.data,
-            prevLine,
-            prevStart,
-            i,
-            start,
-            end - start,
-            tokenTypeForObjectType("validatedCommand"));
-          continue;
-        }
-      }
-      else if (catalog::isKeywordLabel(name))
-      {
-        continue;
-      }
-
-      const auto type = currentVariableType(
-        name,
-        i,
-        static_cast<int>(word.start),
-        section,
-        ctx.prep->types,
-        ctx.prep->live,
-        ctx.prep->neighborhood);
-      if (!type)
-      {
-        continue;
-      }
-      const auto tokenType = tokenTypeForObjectType(*type);
-      if (tokenType == 0)
-      {
-        continue;
-      }
-      const auto start = navigation::utf16Offset(stripped, word.start);
-      const auto end = navigation::utf16Offset(stripped, word.end);
-      pushToken(tokens.data, prevLine, prevStart, i, start, end - start, tokenType);
-    }
   }
-
   return tokens;
 }
 

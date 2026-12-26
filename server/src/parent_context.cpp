@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -13,6 +14,51 @@ namespace {
 
 constexpr std::string_view kDirective = "##included_from";
 constexpr int kMaxDepth = 8;
+
+// What a parent assigns above its include point, by (path, cut-off). A child is
+// filled on every edit and its parents are often far larger than it is, so
+// the last parses are kept; an entry counts only for byte-equal parent text.
+class ParentExtractCache
+{
+public:
+  auto get(const std::string& path, std::optional<int> cutoff, const std::string& text)
+    -> std::shared_ptr<const VariableExtract>
+  {
+    const auto key = std::make_pair(path, cutoff.value_or(-1));
+    {
+      const auto lock = std::lock_guard(mutex_);
+      if (const auto it = entries_.find(key); it != entries_.end() && it->second.text == text)
+      {
+        return it->second.extract;
+      }
+    }
+    auto extract = std::make_shared<const VariableExtract>(
+      fillLiveBufferExtract(linesBeforeIncludePoint(text, cutoff)));
+    const auto lock = std::lock_guard(mutex_);
+    if (entries_.size() >= kMaxEntries && !entries_.contains(key))
+    {
+      entries_.clear();
+    }
+    entries_.insert_or_assign(key, Entry{.text = text, .extract = extract});
+    return extract;
+  }
+
+private:
+  static constexpr std::size_t kMaxEntries = 64;
+  struct Entry
+  {
+    std::string text;
+    std::shared_ptr<const VariableExtract> extract;
+  };
+  std::mutex mutex_;
+  std::map<std::pair<std::string, int>, Entry> entries_;
+};
+
+ParentExtractCache& parentExtracts()
+{
+  static ParentExtractCache cache;
+  return cache;
+}
 
 bool sameSection(std::string_view a, std::string_view b)
 {
@@ -342,7 +388,8 @@ private:
       return nullptr;
     }
     const auto sections = parseFileSections(splitLines(*text));
-    const auto scanned = fillLiveBufferExtract(linesBeforeIncludePoint(*text, cutoff));
+    const auto parsed = parentExtracts().get(key, cutoff, *text);
+    const auto& scanned = *parsed;
 
     auto contribution = std::make_shared<Contribution>();
     contribution->names.variables = scanned.variablesSet;

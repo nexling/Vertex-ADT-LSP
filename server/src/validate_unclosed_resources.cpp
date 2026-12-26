@@ -570,19 +570,16 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
 {
   bool commonDbases = false;
   bool commonFiles = false;
-  static const std::regex dbRe{R"re(^common_dbases\s+1\b)re", std::regex::icase};
-  static const std::regex fileRe{R"re(^common_files\s+1\b)re", std::regex::icase};
   for (const auto& line : lines)
   {
-    const auto trimmed = std::string(trim(stripValidationComment(line)));
-    if (std::regex_search(trimmed, dbRe))
+    if (!containsIgnoreCase(line, "common_"))
     {
-      commonDbases = true;
+      continue;
     }
-    if (std::regex_search(trimmed, fileRe))
-    {
-      commonFiles = true;
-    }
+    const auto stripped = stripValidationComment(line);
+    const auto trimmed = trim(stripped);
+    commonDbases = commonDbases || startsWithEnabledFlag(trimmed, "common_dbases");
+    commonFiles = commonFiles || startsWithEnabledFlag(trimmed, "common_files");
   }
   return {commonDbases, commonFiles};
 }
@@ -831,9 +828,8 @@ struct FileInfo
 void classifyControl(LineInfo& info, std::string_view trimmed)
 {
   const auto lower = toLowerAscii(trimmed);
-  static const std::regex thenRe{R"re(\bthen\b)re", std::regex::icase};
   static const std::regex ifHeadRe{R"re(^if\b\s*(.*?)\s*\bthen\b(.*)$)re", std::regex::icase};
-  info.hasThen = lower.find("then") != std::string::npos && std::regex_search(lower, thenRe);
+  info.hasThen = hasThenWord(lower);
 
   if (isKeywordLine(lower, "if"))
   {
@@ -901,6 +897,12 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     return;
   }
   info.assignVar = toLowerAscii(assignment->name);
+  // Every pattern below needs one of these.
+  if (!containsIgnoreCase(assignment->rhs, "dbvalid") && !containsIgnoreCase(assignment->rhs, "callparam")
+      && !containsIgnoreCase(assignment->rhs, "dwgopen_bg"))
+  {
+    return;
+  }
   const std::string rhs(assignment->rhs);
   std::smatch rhsMatch;
   if (std::regex_match(rhs, rhsMatch, validRe))
@@ -943,7 +945,6 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
   const auto fileSections = parseFileSections(views);
   const WalkState noStamps{};
   static const std::regex pathRe{R"re(^((?:"[^"]+"|'[^']+'|[^\s#;]+))\s*(.*)$)re"};
-  static const std::regex dbcreateRe{R"re(\bdbcreate\s*\()re", std::regex::icase};
 
   std::vector<LineInfo> infos(lines.size());
   for (int i = 0; i < static_cast<int>(lines.size()); ++i)
@@ -1020,7 +1021,7 @@ void classifyControl(LineInfo& info, std::string_view trimmed)
     {
       info.steps.push_back(std::move(item.step));
     }
-    info.dbcreateContinues = info.continuation && std::regex_search(codeLine, dbcreateRe);
+    info.dbcreateContinues = info.continuation && hasDbcreateOpen(codeLine);
   }
   return infos;
 }

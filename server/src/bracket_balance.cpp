@@ -257,11 +257,8 @@ auto findBracketIssues(
 
 const std::vector<BracketIssue>& bracketIssuesFor(ValidateContext& ctx)
 {
-  if (!ctx.bracketIssues)
-  {
-    ctx.bracketIssues = findBracketIssues(ctx.prep->lines, ctx.prep->sections);
-  }
-  return *ctx.bracketIssues;
+  return ctx.bracketIssues.get(
+    [&] { return findBracketIssues(ctx.prep->lines, ctx.prep->sections); });
 }
 
 void familyBracketBalance(ValidateContext& ctx)

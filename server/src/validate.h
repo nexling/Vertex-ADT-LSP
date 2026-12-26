@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -41,8 +42,7 @@ struct TypeWrite
 struct TypeTimeline
 {
   std::vector<TypeWrite> writes;
-  // Indexes into `writes` per name, in write order. Filled when the prep is
-  // finished (buildDocumentPrep), empty while it is collected.
+  // Indexes into `writes` per name, in write order.
   std::unordered_map<std::string, std::vector<std::size_t>> byName;
   // What next_item returns per iterator write (`type` empty: untyped), in
   // line order (docs/adr/0030-typed-iterator-items.md).
@@ -185,6 +185,28 @@ struct DocumentPrep
 
 // One URI+version full-document validate. Families that are not implemented
 // yet emit nothing; the order, skip, cap, and post-filter still run.
+// A per-pass table built on first use from the prep alone. Copies of the
+// context share it, so parallel families build it once.
+template <class T>
+class PassTable
+{
+public:
+  template <class Build>
+  const T& get(Build&& build) const
+  {
+    std::call_once(state_->once, [&] { state_->value.emplace(build()); });
+    return *state_->value;
+  }
+
+private:
+  struct State
+  {
+    std::once_flag once;
+    std::optional<T> value;
+  };
+  std::shared_ptr<State> state_ = std::make_shared<State>();
+};
+
 struct ValidateContext
 {
   std::shared_ptr<const DocumentPrep> prep;
@@ -197,13 +219,13 @@ struct ValidateContext
   IfLoopIndentState ifLoop;
   std::vector<lsp::Diagnostic> diagnostics;
   // Used-before-declaration: filled on first use, one entry per line.
-  std::vector<DbcreateLineFlags> usedBeforeDbcreateFlags;
+  PassTable<std::vector<DbcreateLineFlags>> usedBeforeDbcreateFlags;
   // Command syntax: filled on first use.
-  std::optional<DbcreateLogicalLines> commandSyntaxDbcreateLines;
+  PassTable<DbcreateLogicalLines> commandSyntaxDbcreateLines;
   // If headers continued with `\`: filled on first use.
-  std::optional<IfHeaderLines> ifHeaderLines;
+  PassTable<IfHeaderLines> ifHeaderLines;
   // Bracket balance: filled on first use (command syntax or its own family).
-  std::optional<std::vector<BracketIssue>> bracketIssues;
+  PassTable<std::vector<BracketIssue>> bracketIssues;
   int problems = 0;
   std::function<void()> throwIfCanceled;
 

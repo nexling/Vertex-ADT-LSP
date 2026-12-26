@@ -22,6 +22,31 @@ struct NamedSection
 [[nodiscard]] auto normalizeFsPath(std::string_view path) -> std::string;
 
 [[nodiscard]] bool isInsideQuotes(std::string_view line, std::size_t position);
+
+// `isInsideQuotes` for ascending positions of one line, in one pass.
+class QuoteScan
+{
+public:
+  explicit QuoteScan(std::string_view line) : line_(line) {}
+
+  [[nodiscard]] bool insideAt(std::size_t position)
+  {
+    for (; next_ < position && next_ < line_.size(); ++next_)
+    {
+      const char ch = line_[next_];
+      if (active_ ? ch == active_ : (ch == '"' || ch == '\''))
+      {
+        active_ = active_ ? 0 : ch;
+      }
+    }
+    return active_ != 0;
+  }
+
+private:
+  std::string_view line_;
+  std::size_t next_ = 0;
+  char active_ = 0;
+};
 [[nodiscard]] auto stripValidationComment(std::string_view line) -> std::string;
 // Full-document validate's shared per-line skip, the part decided on the raw
 // line before comment stripping (bang comments, `##`, `#SECTION#`, debug,

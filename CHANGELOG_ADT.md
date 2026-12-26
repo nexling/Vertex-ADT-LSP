@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25
+- **Faster everywhere, most of all in large files.** After a keystroke in `walldetailing.prg` (14,800 lines), diagnostics and coloring are ready in about 55 ms instead of 226 ms. Files up to about 2,700 lines take 11 ms or less. Opening that file for the first time takes 177 ms instead of 420 ms, and indexing the workspace at startup takes about 0.6 seconds instead of 2.3. Hover, completion, highlighting and links are 1.5–4 times faster on the slowest files. The server now uses several processor cores for large files. What is reported is unchanged. A program file created or deleted in a folder VS Code does not watch can take up to 2 seconds to be noticed by path checks.
+
 ## 2026-12-01
 - **Parameter names come from the keyword snippets.** The signature box and strict-mode type errors now name each argument from the `keywords.json` completion snippet, so `pnt_to_plane(` shows `pnt_to_plane(outP, inP, inPlaneP, inPlaneN, in_Dir)` instead of `param1, input pvector 1, …`, and a type error reads `set_regenerable: in_Obj 'P' should be of type [profile, sheet] but is 'pvector'`. A slot with no snippet name still uses the old name from `commands.json`, then `param1`, `param2`, …. To rename a parameter, edit the snippet in `keywords.json` and run `npm run generate-catalogs`. The generator warns when a snippet has a different number of arguments than the command takes.
 

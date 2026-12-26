@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <cctype>
@@ -73,9 +74,7 @@ ParsedPath parseIncludeCallPathAndSection(std::string_view rawPath, std::string_
     }
     else
     {
-      static const std::regex stripSection{R"re(\s+SECTION(?:OFFILE)?$)re", std::regex::icase};
-      pathPart = std::regex_replace(pathPart, stripSection, "");
-      pathPart = std::string(trim(pathPart));
+      pathPart = std::string(trim(withoutSectionKeyword(pathPart)));
     }
   }
   const auto rem = trim(remainder);
@@ -269,9 +268,6 @@ auto parseIndexEntry(
 
   std::unordered_set<std::string> seenIncludes;
   std::unordered_set<std::string> seenCalls;
-  static const std::regex callQuoted{R"re(call\s*\(\s*["']([^"']+)["'])re", std::regex::icase};
-  static const std::regex callDollar{R"re(call\s*\(\s*(\$[^"',)]+))re", std::regex::icase};
-  static const std::regex callSpace{R"re(\bcall\s+([^\s,(]+))re", std::regex::icase};
 
   auto addLink = [&](std::vector<FileLink>& links,
                      std::unordered_set<std::string>& seen,
@@ -311,23 +307,25 @@ auto parseIndexEntry(
     {
       continue;
     }
-    static const std::regex commonIndexesRe{R"re(^common_indexes\s+1\b)re", std::regex::icase};
-    static const std::regex commonPointsRe{R"re(^common_points\s+1\b)re", std::regex::icase};
-    std::cmatch commonMatch;
-    if (std::regex_search(line.data(), line.data() + line.size(), commonMatch, commonIndexesRe))
+    if (startsWithEnabledFlag(line, "common_indexes"))
     {
       entry.commonIndexes = true;
     }
-    if (std::regex_search(line.data(), line.data() + line.size(), commonMatch, commonPointsRe))
+    if (startsWithEnabledFlag(line, "common_points"))
     {
       entry.commonPoints = true;
+    }
+    const bool isInclude = line.starts_with("# include");
+    if (!isInclude && !containsIgnoreCase(line, "call"))
+    {
+      continue;
     }
     const auto sourceSection = sectionNameForLine(i, sections);
     if (lineInVerificationIgnoredSection(i, sections))
     {
       continue;
     }
-    if (line.starts_with("# include"))
+    if (isInclude)
     {
       const auto after = trim(line.substr(std::string_view("# include").size()));
       static const std::regex pathRe{R"re(^((?:"[^"]+"|'[^']+'|[^\s#;]+))\s*(.*)$)re"};
@@ -345,21 +343,21 @@ auto parseIndexEntry(
       continue;
     }
 
-    auto scanCalls = [&](const std::regex& re) {
-      for (std::cregex_iterator it(line.data(), line.data() + line.size(), re), last; it != last; ++it)
+    auto scanCalls = [&](auto find) {
+      for (auto match = find(line, 0); match; match = find(line, match->end()))
       {
         addLink(
           entry.callLinks,
           seenCalls,
-          parseIncludeCallPathAndSection((*it)[1].str(), {}),
+          parseIncludeCallPathAndSection(line.substr(match->groupPosition, match->groupLength), {}),
           i,
           raw,
           sourceSection);
       }
     };
-    scanCalls(callQuoted);
-    scanCalls(callDollar);
-    scanCalls(callSpace);
+    scanCalls(findCallQuotedTarget);
+    scanCalls(findCallDollarTarget);
+    scanCalls(findCallWordTarget);
   }
 
   std::unordered_set<std::string> seenRequires;
@@ -394,12 +392,13 @@ auto parseIndexEntry(
 
   for (int i = 0; i < static_cast<int>(lines.size()); ++i)
   {
-    if (lineInVerificationIgnoredSection(i, sections))
+    if (!trim(lines[static_cast<std::size_t>(i)]).starts_with("@")
+        || lineInVerificationIgnoredSection(i, sections))
     {
       continue;
     }
     const auto trimmed = std::string(trim(lines[static_cast<std::size_t>(i)]));
-    if (trimmed.starts_with("!"))
+    if (!trimmed.starts_with("@"))
     {
       continue;
     }
@@ -479,8 +478,15 @@ auto WorkspaceIndex::upsert(IndexEntry entry) -> std::vector<std::string>
   auto next = std::make_shared<const IndexEntry>(std::move(entry));
   const auto it = entries_.find(key);
   auto targets = changedTargets(it == entries_.end() ? nullptr : it->second.get(), next.get());
+  if (!targets.empty())
+  {
+    reverseValid_ = false;
+  }
+  if (it == entries_.end() || it->second->identity.absPath != next->identity.absPath)
+  {
+    byPathValid_ = false;
+  }
   entries_[std::move(key)] = std::move(next);
-  reverseValid_ = false;
   return targets;
 }
 
@@ -495,6 +501,7 @@ auto WorkspaceIndex::removeKey(std::string_view key) -> std::vector<std::string>
   auto targets = changedTargets(it->second.get(), nullptr);
   entries_.erase(it);
   reverseValid_ = false;
+  byPathValid_ = false;
   return targets;
 }
 
@@ -503,12 +510,13 @@ void WorkspaceIndex::clear()
   const auto lock = std::lock_guard(mutex_);
   entries_.clear();
   reverseValid_ = false;
+  byPathValid_ = false;
 }
 
 void WorkspaceIndex::refreshCalleeFlags()
 {
   const auto lock = std::lock_guard(mutex_);
-  std::unordered_set<std::string> callees;
+  std::unordered_set<std::string_view> callees;
   for (const auto& [_, entry] : entries_)
   {
     for (const auto& link : entry->callLinks)
@@ -516,13 +524,21 @@ void WorkspaceIndex::refreshCalleeFlags()
       callees.insert(link.target);
     }
   }
+  // `callees` views the links of the entries, so the old ones stay alive until
+  // every flag is set.
+  std::vector<std::shared_ptr<const IndexEntry>> replaced;
   for (auto& [key, entry] : entries_)
   {
+    const bool isCallCallee = callees.contains(key);
+    if (entry->isCallCallee == isCallCallee)
+    {
+      continue;
+    }
     auto copy = *entry;
-    copy.isCallCallee = callees.contains(key);
+    copy.isCallCallee = isCallCallee;
+    replaced.push_back(std::move(entry));
     entry = std::make_shared<const IndexEntry>(std::move(copy));
   }
-  reverseValid_ = false;
 }
 
 auto WorkspaceIndex::entry(std::string_view key) const -> std::shared_ptr<const IndexEntry>
@@ -540,15 +556,17 @@ auto WorkspaceIndex::entryByAbsPath(const std::filesystem::path& absPath) const
   -> std::shared_ptr<const IndexEntry>
 {
   const auto lock = std::lock_guard(mutex_);
-  const auto normalized = normalizeFsPath(absPath.string());
-  for (const auto& [_, entry] : entries_)
+  if (!byPathValid_)
   {
-    if (normalizeFsPath(entry->identity.absPath.string()) == normalized)
+    byPath_.clear();
+    for (const auto& [key, entry] : entries_)
     {
-      return entry;
+      byPath_.try_emplace(normalizeFsPath(entry->identity.absPath.string()), key);
     }
+    byPathValid_ = true;
   }
-  return {};
+  const auto it = byPath_.find(normalizeFsPath(absPath.string()));
+  return it == byPath_.end() ? nullptr : entries_.at(it->second);
 }
 
 auto WorkspaceIndex::snapshot() const -> std::vector<std::shared_ptr<const IndexEntry>>
@@ -578,14 +596,21 @@ auto WorkspaceIndex::incomingLinks(std::string_view targetKey) const -> std::vec
     std::sort(keys.begin(), keys.end());
     for (const auto& key : keys)
     {
+      const auto addParent = [&](const std::string& target) {
+        auto& parents = reverse_[target];
+        if (parents.empty() || parents.back() != key)
+        {
+          parents.push_back(key);
+        }
+      };
       const auto& entry = entries_.at(key);
       for (const auto& link : entry->includeLinks)
       {
-        reverse_[link.target].push_back(IncomingLink{.parent = entry, .link = link, .isCall = false});
+        addParent(link.target);
       }
       for (const auto& link : entry->callLinks)
       {
-        reverse_[link.target].push_back(IncomingLink{.parent = entry, .link = link, .isCall = true});
+        addParent(link.target);
       }
     }
     reverseValid_ = true;
@@ -595,7 +620,23 @@ auto WorkspaceIndex::incomingLinks(std::string_view targetKey) const -> std::vec
   {
     return {};
   }
-  return it->second;
+  std::vector<IncomingLink> incoming;
+  for (const auto& key : it->second)
+  {
+    const auto& entry = entries_.at(key);
+    const auto addLinks = [&](const std::vector<FileLink>& links, bool isCall) {
+      for (const auto& link : links)
+      {
+        if (link.target == targetKey)
+        {
+          incoming.push_back(IncomingLink{.parent = entry, .link = link, .isCall = isCall});
+        }
+      }
+    };
+    addLinks(entry->includeLinks, false);
+    addLinks(entry->callLinks, true);
+  }
+  return incoming;
 }
 
 } // namespace vertexadt

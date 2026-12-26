@@ -2,12 +2,16 @@
 
 #include "dir_paths.h"
 
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <algorithm>
 #include <array>
-#include <regex>
+#include <chrono>
+#include <cstdint>
+#include <mutex>
 #include <system_error>
+#include <unordered_map>
 
 namespace vertexadt {
 namespace {
@@ -98,6 +102,72 @@ std::optional<std::string> lastUriSegment(const lsp::Uri& uri)
 
 } // namespace
 
+// Probe answers by input. One validation asks for the same few paths hundreds
+// of times. The whole cache starts over after `kLifetime`, so a change no
+// watcher reports is still seen soon.
+class LibraryLayout::ResolvedPaths
+{
+public:
+  enum Kind
+  {
+    VertexFile,
+    IncludedFile,
+  };
+
+  template<class Probe>
+  auto get(Kind kind, std::string_view input, Probe probe) -> std::optional<std::filesystem::path>
+  {
+    std::string key(input);
+    std::uint64_t generation = 0;
+    {
+      const auto lock = std::lock_guard(mutex_);
+      const auto now = std::chrono::steady_clock::now();
+      if (now - started_ > kLifetime || answers_[kind].size() >= kLimit)
+      {
+        clearLocked();
+        started_ = now;
+      }
+      if (const auto it = answers_[kind].find(key); it != answers_[kind].end())
+      {
+        return it->second;
+      }
+      generation = generation_;
+    }
+    auto answer = probe();
+    const auto lock = std::lock_guard(mutex_);
+    // A probe that began before a clear may have seen the old files.
+    if (generation == generation_)
+    {
+      answers_[kind].emplace(std::move(key), answer);
+    }
+    return answer;
+  }
+
+  void clear()
+  {
+    const auto lock = std::lock_guard(mutex_);
+    clearLocked();
+  }
+
+private:
+  static constexpr auto kLifetime = std::chrono::seconds(2);
+  static constexpr std::size_t kLimit = 16384;
+
+  std::mutex mutex_;
+  std::array<std::unordered_map<std::string, std::optional<std::filesystem::path>>, 2> answers_;
+  std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
+  std::uint64_t generation_ = 0;
+
+  void clearLocked()
+  {
+    for (auto& answers : answers_)
+    {
+      answers.clear();
+    }
+    ++generation_;
+  }
+};
+
 auto pathFromUri(const lsp::Uri& uri) -> std::filesystem::path
 {
   if (!uri.isValid())
@@ -134,6 +204,8 @@ void LibraryLayout::setFolders(
   std::vector<lsp::WorkspaceFolder> folders,
   std::optional<lsp::Uri> rootUri)
 {
+  // A new cache: copies of this layout may still use the old one.
+  resolved_ = std::make_shared<ResolvedPaths>();
   folders_ = std::move(folders);
   if (!folders_.empty())
   {
@@ -421,7 +493,37 @@ auto LibraryLayout::convertVertexPath(std::string_view token) const -> std::opti
   return std::nullopt;
 }
 
+void LibraryLayout::forgetResolvedPaths() const
+{
+  if (resolved_)
+  {
+    resolved_->clear();
+  }
+}
+
 auto LibraryLayout::resolveVertexFilePath(std::string_view inputPath) const
+  -> std::optional<std::filesystem::path>
+{
+  if (!resolved_)
+  {
+    return probeVertexFilePath(inputPath);
+  }
+  return resolved_->get(
+    ResolvedPaths::VertexFile, inputPath, [&] { return probeVertexFilePath(inputPath); });
+}
+
+auto LibraryLayout::findIncludedFile(std::string_view remainder) const
+  -> std::optional<std::filesystem::path>
+{
+  if (!resolved_)
+  {
+    return probeIncludedFile(remainder);
+  }
+  return resolved_->get(
+    ResolvedPaths::IncludedFile, remainder, [&] { return probeIncludedFile(remainder); });
+}
+
+auto LibraryLayout::probeVertexFilePath(std::string_view inputPath) const
   -> std::optional<std::filesystem::path>
 {
   if (workspaceRoot_.empty() || inputPath.empty())
@@ -434,9 +536,7 @@ auto LibraryLayout::resolveVertexFilePath(std::string_view inputPath) const
   {
     return std::nullopt;
   }
-  static const std::regex sectionOff{R"re(\s+SECTION(?:OFFILE)?$)re", std::regex::icase};
-  filePath = std::regex_replace(filePath, sectionOff, "");
-  filePath = std::string(trim(filePath));
+  filePath = std::string(trim(withoutSectionKeyword(filePath)));
 
   if (!filePath.empty() && filePath.front() == '$')
   {
@@ -488,7 +588,7 @@ auto LibraryLayout::resolveVertexFilePath(std::string_view inputPath) const
   return std::nullopt;
 }
 
-auto LibraryLayout::findIncludedFile(std::string_view remainder) const
+auto LibraryLayout::probeIncludedFile(std::string_view remainder) const
   -> std::optional<std::filesystem::path>
 {
   if (workspaceRoot_.empty() || remainder.empty())

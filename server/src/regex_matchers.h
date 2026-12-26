@@ -55,4 +55,75 @@ struct SimpleAssignment
 };
 [[nodiscard]] auto matchSimpleAssignment(std::string_view text) -> std::optional<SimpleAssignment>;
 
+// `(\w+)\$?\s*=\s*get\(\s*\$(\w+)\s*\)`, case-sensitive. The group is group 2,
+// the name after `$`.
+[[nodiscard]] auto findCallParamGet(std::string_view text, std::size_t from = 0)
+  -> std::optional<RegexSpan>;
+
+// `std::regex_match` of `^CALLPARAM(\d+)$`, icase: group 1.
+[[nodiscard]] auto matchCallParamName(std::string_view name) -> std::optional<std::string_view>;
+
+// `std::regex_match` of `^#([A-Za-z_][A-Za-z0-9_]*)#$`: group 1.
+[[nodiscard]] auto matchSectionMarker(std::string_view text) -> std::optional<std::string_view>;
+
+// `std::regex_search` of `if\s+.*\s+then\s+.*`, icase.
+[[nodiscard]] bool hasIfThen(std::string_view text);
+
+// `std::regex_match` of `^l\d+[A-Za-z][A-Za-z0-9_-]*\$?$`.
+[[nodiscard]] bool matchesLocalSlotName(std::string_view name);
+
+// `std::regex_search` of `^vxdbase_winstyle\b`, icase.
+[[nodiscard]] bool startsWithVxdbaseWinstyle(std::string_view text);
+
+// `\b([A-Za-z][A-Za-z0-9_-]*)\$(?=\s*=)`.
+[[nodiscard]] auto findStringAssignName(std::string_view text, std::size_t from = 0)
+  -> std::optional<RegexSpan>;
+
+// `\b([A-Za-z][A-Za-z0-9_-]*)\b(?:\([^)]*\))?(?!$)(?=\s*=)`.
+[[nodiscard]] auto findAssignName(std::string_view text, std::size_t from = 0)
+  -> std::optional<RegexSpan>;
+
+// `\bset\s+([A-Za-z][A-Za-z0-9_-]*)\b`.
+[[nodiscard]] auto findSetName(std::string_view text, std::size_t from = 0)
+  -> std::optional<RegexSpan>;
+
+// `std::regex_search` of `\b<name>\s*=\s*(\w+)\s*\(`: group 1. `name` starts
+// with a letter and is matched as plain text.
+[[nodiscard]] auto matchAssignedCall(std::string_view text, std::string_view name)
+  -> std::optional<std::string_view>;
+
+// `std::regex_search` of `\b<name>\s*=\s*([a-zA-Z][a-zA-Z0-9_]*)`: group 1.
+[[nodiscard]] auto matchAssignedName(std::string_view text, std::string_view name)
+  -> std::optional<std::string_view>;
+
+// `lowerNeedle` (lowercase ASCII, not empty) anywhere in `text`, icase. A
+// cheap gate in front of a regex that needs that literal.
+[[nodiscard]] bool containsIgnoreCase(std::string_view text, std::string_view lowerNeedle);
+
+// `std::regex_search` of `\bdbcreate\s*\(`, icase.
+[[nodiscard]] bool hasDbcreateOpen(std::string_view text);
+
+// `std::regex_search` of `\bthen\b`, icase.
+[[nodiscard]] bool hasThenWord(std::string_view text);
+
+// `std::regex_search` of `^<lowerWord>\s+1\b`, icase (`common_dbases 1`).
+[[nodiscard]] bool startsWithEnabledFlag(std::string_view text, std::string_view lowerWord);
+
+// `std::regex_search` of `([A-Za-z][A-Za-z0-9_]*\$?)\s*=\s*$`: group 1's
+// start. The match runs to the end of the text.
+[[nodiscard]] auto findTrailingAssignment(std::string_view text) -> std::optional<std::size_t>;
+
+// `std::regex_search` of `^([A-Za-z][A-Za-z0-9_]*)(\([^()]*\))?\s*=(?!=)`: group 1.
+[[nodiscard]] auto matchIndexedAssignment(std::string_view text) -> std::optional<std::string_view>;
+
+// `std::regex_search` of `^([A-Za-z_][A-Za-z0-9_]*\$?)\s*(\([^=]*\))?\s*=(?!=)`.
+[[nodiscard]] auto matchStatementAssignment(std::string_view text) -> std::optional<RegexSpan>;
+
+// `\$\{\d+:([^}]*)\}`, a snippet placeholder.
+[[nodiscard]] auto findSnippetPlaceholder(std::string_view text, std::size_t from = 0)
+  -> std::optional<RegexSpan>;
+
+// `text` without a trailing `\s+SECTION(?:OFFILE)?$`, icase.
+[[nodiscard]] auto withoutSectionKeyword(std::string_view text) -> std::string_view;
+
 } // namespace vertexadt

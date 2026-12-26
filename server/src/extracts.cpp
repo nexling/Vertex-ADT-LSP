@@ -2,6 +2,7 @@
 
 #include "catalog/catalog.h"
 #include "regex_classes.h"
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <algorithm>
@@ -47,48 +48,36 @@ bool equalsAhead(std::string_view line, std::size_t i)
   return i < line.size() && line[i] == '=';
 }
 
-struct NameMatch
+// The first match of `tryAt` at or after `from`. A start inside a name run
+// after `-` reaches the same run end as the run's own start, so it succeeds or
+// fails the same way; a run that fails is skipped whole.
+template <typename TryAt>
+std::optional<RegexSpan> findName(std::string_view line, std::size_t from, TryAt tryAt)
 {
-  std::size_t nameBegin;
-  std::size_t nameEnd;
-  std::size_t matchEnd;
-};
-
-// Every match of `tryAt`, scanning like std::sregex_iterator: after a match,
-// resume at its end; after a miss, try the next byte.
-template <typename TryAt, typename OnMatch>
-void forEachMatch(std::string_view line, TryAt tryAt, OnMatch onMatch)
-{
-  std::size_t i = 0;
-  while (i < line.size())
+  for (auto i = from; i < line.size();)
   {
-    if (const auto match = tryAt(line, i))
-    {
-      onMatch(*match);
-      i = match->matchEnd;
-    }
-    else
+    if (!nameStartsAt(line, i))
     {
       ++i;
+      continue;
     }
+    if (const auto match = tryAt(line, i))
+    {
+      return match;
+    }
+    i = nameRunEnd(line, i);
   }
+  return std::nullopt;
 }
 
-// A start inside a name run after `-` reaches the same run end as the run's
-// own start, so it succeeds or fails the same way; checking every `\b`
-// start therefore matches the regex.
-std::optional<NameMatch> stringAssignAt(std::string_view line, std::size_t i)
+std::optional<RegexSpan> stringAssignAt(std::string_view line, std::size_t i)
 {
-  if (!nameStartsAt(line, i))
-  {
-    return std::nullopt;
-  }
   const auto end = nameRunEnd(line, i);
   if (end >= line.size() || line[end] != '$')
   {
     return std::nullopt;
   }
-  // `X$ =`, or a string array element `X$(i) =` / `X$() = 5470`, like assignAt.
+  // `X$ =`, or a string array element `X$(i) =` / `X$() = 5470`, like findAssignName.
   auto after = end + 1;
   if (after < line.size() && line[after] == '(')
   {
@@ -103,76 +92,30 @@ std::optional<NameMatch> stringAssignAt(std::string_view line, std::size_t i)
   {
     return std::nullopt;
   }
-  return NameMatch{i, end, after};
-}
-
-// Backtracking to a shorter name always leaves a `-` next, which fails both
-// `(` and `\s*=`, so only the maximal run can match, and only when it ends in
-// a word character (`\b`). The optional group is tried first, then skipped;
-// skipped leaves `(` next, which fails `\s*=`.
-std::optional<NameMatch> assignAt(std::string_view line, std::size_t i)
-{
-  if (!nameStartsAt(line, i))
-  {
-    return std::nullopt;
-  }
-  const auto end = nameRunEnd(line, i);
-  if (!isRegexWord(line[end - 1]))
-  {
-    return std::nullopt;
-  }
-  auto after = end;
-  if (after < line.size() && line[after] == '(')
-  {
-    const auto close = line.find(')', after + 1);
-    if (close == std::string_view::npos)
-    {
-      return std::nullopt;
-    }
-    after = close + 1;
-  }
-  if (after >= line.size() || !equalsAhead(line, after))
-  {
-    return std::nullopt;
-  }
-  return NameMatch{i, end, after};
-}
-
-// `\b` after the name backtracks to the run minus its trailing `-`s.
-std::optional<NameMatch> setAt(std::string_view line, std::size_t i)
-{
-  if (line[i] != 's' || (i > 0 && isRegexWord(line[i - 1])) || line.substr(i, 3) != "set")
-  {
-    return std::nullopt;
-  }
-  const auto spaceBegin = i + 3;
-  const auto nameBegin = skipRegexSpace(line, spaceBegin);
-  if (nameBegin == spaceBegin || nameBegin >= line.size() || !isAsciiLetter(line[nameBegin]))
-  {
-    return std::nullopt;
-  }
-  auto end = nameRunEnd(line, nameBegin);
-  while (line[end - 1] == '-')
-  {
-    --end;
-  }
-  return NameMatch{nameBegin, end, end};
+  return RegexSpan{.position = i, .length = after - i, .groupPosition = i, .groupLength = end - i};
 }
 
 // Backtracking to a shorter name leaves `-` next, which fails `\s*\(`.
-std::optional<NameMatch> callAt(std::string_view line, std::size_t i)
+std::optional<RegexSpan> callAt(std::string_view line, std::size_t i)
 {
-  if (!nameStartsAt(line, i))
-  {
-    return std::nullopt;
-  }
   const auto end = nameRunEnd(line, i);
   const auto paren = skipRegexSpace(line, end);
   if (paren >= line.size() || line[paren] != '(')
   {
     return std::nullopt;
   }
-  return NameMatch{i, end, paren + 1};
+  return RegexSpan{
+    .position = i, .length = paren + 1 - i, .groupPosition = i, .groupLength = end - i};
+}
+
+std::optional<RegexSpan> findStringAssign(std::string_view line, std::size_t from)
+{
+  return findName(line, from, stringAssignAt);
+}
+
+std::optional<RegexSpan> findCall(std::string_view line, std::size_t from)
+{
+  return findName(line, from, callAt);
 }
 
 // First `\d+` match, or empty.
@@ -278,19 +221,20 @@ void scanLine(VariableExtract& extract, std::string_view rawLine, bool includeHo
     Always,
     Never,
   };
-  auto scan = [&](auto tryAt, bool stringVar, bool attachHover, Sites sitePolicy) {
-    forEachMatch(std::string_view(line), tryAt, [&](const NameMatch& match) {
-      auto name = line.substr(match.nameBegin, match.nameEnd - match.nameBegin);
+  auto scan = [&](auto find, bool stringVar, bool attachHover, Sites sitePolicy) {
+    for (auto match = find(line, 0); match; match = find(line, match->end()))
+    {
+      auto name = line.substr(match->groupPosition, match->groupLength);
       if (isKeywordLabel(name))
       {
-        return;
+        continue;
       }
       if (recordSites
           && (sitePolicy == Sites::Always
-              || (sitePolicy == Sites::AtStatementStart && startsStatement(line, match.nameBegin))))
+              || (sitePolicy == Sites::AtStatementStart && startsStatement(line, match->groupPosition))))
       {
         auto& sites = stringVar ? extract.stringAssignmentSites : extract.assignmentSites;
-        sites[name].push_back(AssignmentSite{.line = lineIndex, .begin = lead + match.nameBegin});
+        sites[name].push_back(AssignmentSite{.line = lineIndex, .begin = lead + match->groupPosition});
       }
       if (stringVar)
       {
@@ -318,14 +262,21 @@ void scanLine(VariableExtract& extract, std::string_view rawLine, bool includeHo
           });
         }
       }
-    });
+    }
   };
 
-  scan(stringAssignAt, true, true, Sites::AtStatementStart);
-  scan(assignAt, false, true, Sites::AtStatementStart);
-  scan(setAt, false, false, Sites::Always);
-  // `name(` is a call or an array read, never an assignment.
-  scan(callAt, false, false, Sites::Never);
+  const auto hasParen = line.find('(') != std::string::npos;
+  if (line.find('=') != std::string::npos)
+  {
+    scan(findStringAssign, true, true, Sites::AtStatementStart);
+    scan(findAssignName, false, true, Sites::AtStatementStart);
+  }
+  scan(findSetName, false, false, Sites::Always);
+  if (hasParen)
+  {
+    // `name(` is a call or an array read, never an assignment.
+    scan(findCall, false, false, Sites::Never);
+  }
 
   auto pushSynthetic = [&](char prefix) {
     std::string name(1, prefix);
@@ -353,6 +304,12 @@ void scanLine(VariableExtract& extract, std::string_view rawLine, bool includeHo
     }
   };
 
+  // Every synthetic name below needs one of these.
+  if (!hasParen && line.find("find_") == std::string::npos
+      && line.find("get_hatch_line") == std::string::npos)
+  {
+    return;
+  }
   if (line.find("find_text_param") != std::string::npos)
   {
     pushSynthetic('T');

@@ -2,6 +2,7 @@
 
 #include "catalog/catalog.h"
 #include "command_parse.h"
+#include "regex_matchers.h"
 #include "text_util.h"
 
 #include <cctype>
@@ -159,6 +160,10 @@ struct Call
 auto findCalls(std::string_view line, std::string_view name) -> std::vector<Call>
 {
   std::vector<Call> calls;
+  if (!containsIgnoreCase(line, name))
+  {
+    return calls;
+  }
   bool inQuote = false;
   for (std::size_t i = 0; i < line.size(); ++i)
   {

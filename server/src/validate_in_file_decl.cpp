@@ -220,9 +220,15 @@ auto declarationVariableType(
     return hover;
   }
   const TypeWrite* closest = nullptr;
-  for (const auto& write : types.writes)
+  const auto found = types.byName.find(std::string(varName));
+  if (found == types.byName.end())
   {
-    if (write.name != varName || write.line > lineIndex)
+    return std::nullopt;
+  }
+  for (const auto index : found->second)
+  {
+    const auto& write = types.writes[index];
+    if (write.line > lineIndex)
     {
       continue;
     }

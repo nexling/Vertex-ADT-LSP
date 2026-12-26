@@ -5,6 +5,7 @@
 #include "catalog/catalog.h"
 #include "iterator_types.h"
 #include "regex_classes.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
@@ -13,7 +14,6 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
-#include <regex>
 #include <span>
 #include <string>
 #include <unordered_map>
@@ -325,24 +325,6 @@ bool hasPxyznSuffix(std::string_view name)
   return i > 0 && std::string_view("PXYZN").find(name[i - 1]) != std::string_view::npos;
 }
 
-const std::regex& stringAssignRe()
-{
-  static const std::regex re{R"(\b([A-Za-z][A-Za-z0-9_-]*)\$(?=\s*=))"};
-  return re;
-}
-
-const std::regex& includedAssignRe()
-{
-  static const std::regex re{R"(\b([A-Za-z][A-Za-z0-9_-]*)\b(?:\([^)]*\))?(?!$)(?=\s*=))"};
-  return re;
-}
-
-const std::regex& setRe()
-{
-  static const std::regex re{R"(\bset\s+([A-Za-z][A-Za-z0-9_-]*)\b)"};
-  return re;
-}
-
 // regex_match ^[a-zA-Z][a-zA-Z0-9_]*$
 bool isOutputName(std::string_view name)
 {
@@ -440,29 +422,26 @@ std::string bracketType(std::string_view comment)
   return {};
 }
 
-void ingestComments(
-  const VariableExtract& extract,
-  std::unordered_map<std::string, std::optional<std::string>>& comments)
+// The `[type]` of each name's first hover comment, empty when that comment is
+// missing or names no type. Keys view the extracts' names.
+using CommentTypes = std::unordered_map<std::string_view, std::string>;
+
+void ingestComments(const VariableExtract& extract, CommentTypes& comments)
 {
   for (const auto& tuple : extract.hoverVariables)
   {
-    if (!comments.contains(tuple.name))
+    if (const auto [it, added] = comments.try_emplace(tuple.name); added && tuple.comment)
     {
-      comments.emplace(tuple.name, tuple.comment);
+      it->second = bracketType(*tuple.comment);
     }
   }
 }
 
-std::string commentTypeFor(
-  const std::unordered_map<std::string, std::optional<std::string>>& comments,
-  std::string_view name)
+const std::string& commentTypeFor(const CommentTypes& comments, std::string_view name)
 {
-  const auto it = comments.find(std::string(name));
-  if (it == comments.end() || !it->second)
-  {
-    return {};
-  }
-  return bracketType(*it->second);
+  static const std::string none;
+  const auto it = comments.find(name);
+  return it == comments.end() ? none : it->second;
 }
 
 void pushWrite(
@@ -473,6 +452,8 @@ void pushWrite(
   std::string section,
   int column = -1)
 {
+  // Kept in step with `writes`, so priorType need not scan them all.
+  ctx.buildingTypes->byName[name].push_back(ctx.buildingTypes->writes.size());
   ctx.buildingTypes->writes.push_back(TypeWrite{
     .name = std::move(name),
     .type = std::move(type),
@@ -525,10 +506,15 @@ std::string priorType(
 {
   std::string mostRecent = "generic";
   int mostRecentLine = -1;
-  for (const auto& write : ctx.buildingTypes->writes)
+  const auto found = ctx.buildingTypes->byName.find(std::string(name));
+  if (found == ctx.buildingTypes->byName.end())
   {
-    if (write.name == name
-      && write.line < line
+    return mostRecent;
+  }
+  for (const auto index : found->second)
+  {
+    const auto& write = ctx.buildingTypes->writes[index];
+    if (write.line < line
       && write.section == section
       && write.line >= mostRecentLine)
     {
@@ -810,39 +796,26 @@ void analyzeThisFileLine(ValidateContext& ctx, const std::string& line, int line
 
 using IncludedVar = IncludedParentVar;
 
-struct TempType
-{
-  std::string name;
-  std::string type;
-  int line = 0;
-};
+// The first type an extraction gives each name.
+using TempTypes = std::unordered_map<std::string, std::string>;
 
 std::string analyzeAssignmentType(
   const std::string& line,
   const std::string& varName,
-  const std::vector<TempType>& tempTypes)
+  const TempTypes& tempTypes)
 {
-  const std::regex assignmentRe{"\\b" + varName + R"(\s*=\s*(\w+)\s*\()"};
-  std::smatch assignmentMatch;
-  if (std::regex_search(line, assignmentMatch, assignmentRe))
+  if (const auto func = matchAssignedCall(line, varName))
   {
-    const auto funcName = toLowerAscii(assignmentMatch[1].str());
-    if (const auto* row = findNameType(catalog::returnTypeMap(), funcName))
+    if (const auto* row = findNameType(catalog::returnTypeMap(), toLowerAscii(*func)))
     {
       return std::string(row->type);
     }
   }
-  const std::regex varAssignRe{"\\b" + varName + R"(\s*=\s*([a-zA-Z][a-zA-Z0-9_]*))"};
-  std::smatch varMatch;
-  if (std::regex_search(line, varMatch, varAssignRe))
+  if (const auto source = matchAssignedName(line, varName))
   {
-    const auto source = varMatch[1].str();
-    for (const auto& temp : tempTypes)
+    if (const auto it = tempTypes.find(std::string(*source)); it != tempTypes.end())
     {
-      if (temp.name == source)
-      {
-        return temp.type;
-      }
+      return it->second;
     }
   }
   return "generic";
@@ -852,7 +825,7 @@ void analyzeIncludedLine(
   ValidateContext& ctx,
   const std::string& line,
   int lineNumber,
-  std::vector<TempType>& tempTypes,
+  TempTypes& tempTypes,
   std::vector<IncludedParentQuery>& queries)
 {
   const auto functionMatch = functionName(line);
@@ -899,7 +872,7 @@ void analyzeIncludedLine(
       }
       if (!outputType.empty())
       {
-        tempTypes.push_back(TempType{first, outputType, lineNumber});
+        tempTypes.try_emplace(first, outputType);
       }
     }
   }
@@ -914,7 +887,7 @@ void analyzeIncludedLine(
         const auto index = static_cast<std::size_t>(slot.index) - 1;
         if (index < params.size() && isOutputName(params[index]))
         {
-          tempTypes.push_back(TempType{params[index], std::string(slot.type), lineNumber});
+          tempTypes.try_emplace(params[index], slot.type);
         }
       }
     }
@@ -934,17 +907,10 @@ void analyzeIncludedLine(
       const auto index = static_cast<std::size_t>(slot.index) - 1;
       if (index < outputs.size() && isOutputName(outputs[index]))
       {
-        tempTypes.push_back(TempType{outputs[index], std::string(slot.type), lineNumber});
+        tempTypes.try_emplace(outputs[index], slot.type);
       }
     }
   }
-}
-
-bool alreadyHas(const std::vector<IncludedVar>& vars, std::string_view name)
-{
-  return std::any_of(vars.begin(), vars.end(), [&](const IncludedVar& var) {
-    return var.name == name;
-  });
 }
 
 auto extractIncluded(ValidateContext& ctx, std::string fileContent)
@@ -953,7 +919,9 @@ auto extractIncluded(ValidateContext& ctx, std::string fileContent)
   auto extract = std::make_shared<IncludedParentExtract>();
   auto& variables = extract->variables;
   auto& stringVariables = extract->stringVariables;
-  std::vector<TempType> tempTypes;
+  TempTypes tempTypes;
+  std::unordered_set<std::string> seen;
+  std::unordered_set<std::string> seenStrings;
   const auto lines = splitLines(fileContent);
   for (int i = 0; i < static_cast<int>(lines.size()); ++i)
   {
@@ -967,18 +935,18 @@ auto extractIncluded(ValidateContext& ctx, std::string fileContent)
     const auto hoverType = hoverText ? bracketType(*hoverText) : std::string{};
     raw = stripValidationComment(raw);
 
-    for (std::sregex_iterator it(raw.begin(), raw.end(), stringAssignRe()), last; it != last; ++it)
+    for (auto match = findStringAssignName(raw); match; match = findStringAssignName(raw, match->end()))
     {
-      auto name = (*it)[1].str() + "$";
-      if (!alreadyHas(stringVariables, name))
+      auto name = raw.substr(match->groupPosition, match->groupLength) + "$";
+      if (seenStrings.insert(name).second)
       {
         stringVariables.push_back(IncludedVar{std::move(name), "string", hoverText});
       }
     }
-    for (std::sregex_iterator it(raw.begin(), raw.end(), includedAssignRe()), last; it != last; ++it)
+    for (auto match = findAssignName(raw); match; match = findAssignName(raw, match->end()))
     {
-      const auto varName = (*it)[1].str();
-      if (alreadyHas(variables, varName))
+      const auto varName = raw.substr(match->groupPosition, match->groupLength);
+      if (!seen.insert(varName).second)
       {
         continue;
       }
@@ -989,10 +957,10 @@ auto extractIncluded(ValidateContext& ctx, std::string fileContent)
       }
       variables.push_back(IncludedVar{varName, std::move(variableType), hoverText});
     }
-    for (std::sregex_iterator it(raw.begin(), raw.end(), setRe()), last; it != last; ++it)
+    for (auto match = findSetName(raw); match; match = findSetName(raw, match->end()))
     {
-      const auto varName = (*it)[1].str();
-      if (!alreadyHas(variables, varName))
+      const auto varName = raw.substr(match->groupPosition, match->groupLength);
+      if (seen.insert(varName).second)
       {
         variables.push_back(IncludedVar{varName, "generic", std::nullopt});
       }
@@ -1006,13 +974,15 @@ auto extractIncluded(ValidateContext& ctx, std::string fileContent)
     {
       continue;
     }
-    const auto found = std::find_if(tempTypes.begin(), tempTypes.end(), [&](const TempType& temp) {
-      return temp.name == variable.name;
-    });
-    if (found != tempTypes.end())
+    if (const auto found = tempTypes.find(variable.name); found != tempTypes.end())
     {
-      variable.type = found->type;
+      variable.type = found->second;
     }
+  }
+  extract->byName.reserve(variables.size());
+  for (const auto& variable : variables)
+  {
+    extract->byName.emplace(variable.name, &variable);
   }
   extract->text = std::move(fileContent);
   return extract;
@@ -1051,22 +1021,17 @@ auto includedParentExtract(ValidateContext& ctx, const std::string& normalizedPa
   return built;
 }
 
-void applyGenericFromComments(
-  std::vector<IncludedVar>& variables,
-  const std::unordered_map<std::string, std::optional<std::string>>& comments)
+// A parent variable's type, with a `generic` one filled in from the comments.
+const std::string& typeWithComments(const IncludedVar& variable, const CommentTypes& comments)
 {
-  for (auto& variable : variables)
+  if (variable.type == "generic")
   {
-    if (variable.type != "generic")
+    if (const auto& detected = commentTypeFor(comments, variable.name); !detected.empty())
     {
-      continue;
-    }
-    const auto detected = commentTypeFor(comments, variable.name);
-    if (!detected.empty())
-    {
-      variable.type = detected;
+      return detected;
     }
   }
+  return variable.type;
 }
 
 std::optional<std::string> parentText(ValidateContext& ctx, const std::filesystem::path& path)
@@ -1107,7 +1072,7 @@ void handleIncludedFile(
   ValidateContext& ctx,
   const std::string& stripped,
   int lineNumber,
-  const std::unordered_map<std::string, std::optional<std::string>>& comments,
+  const CommentTypes& comments,
   std::optional<int> cutoff)
 {
   const auto fileName = includedFromPath(stripped);
@@ -1126,11 +1091,9 @@ void handleIncludedFile(
   {
     return;
   }
-  auto variables = parent->variables;
-  applyGenericFromComments(variables, comments);
-  for (const auto& variable : variables)
+  for (const auto& variable : parent->variables)
   {
-    auto type = variable.type;
+    auto type = typeWithComments(variable, comments);
     if (type.empty())
     {
       type = commentTypeFor(comments, variable.name);
@@ -1151,9 +1114,10 @@ void commentFallback(
   ValidateContext& ctx,
   const std::string& line,
   int lineNumber,
-  const std::unordered_map<std::string, std::optional<std::string>>& comments)
+  const CommentTypes& comments)
 {
   const auto section = sectionNameForLine(lineNumber, ctx.prep->sections);
+  auto quotes = QuoteScan(line);
   // Every match of \b([a-zA-Z][a-zA-Z0-9_]*)(?!\$)\b, like sregex_iterator.
   // The name is the whole word run (a shorter one fails the closing `\b`), so
   // a run matches unless `$` follows it; either way the scan resumes after it.
@@ -1172,7 +1136,7 @@ void commentFallback(
       continue;
     }
     const auto varName = std::string_view(line).substr(startChar, i - startChar);
-    if (isInsideQuotes(line, startChar) || catalog::isKeywordLabel(varName))
+    if (quotes.insideAt(startChar) || catalog::isKeywordLabel(varName))
     {
       continue;
     }
@@ -1241,7 +1205,7 @@ std::string rawLine(const ValidateContext& ctx, int line)
 void pushInferredParentWrites(
   ValidateContext& ctx,
   const ParentLinks& links,
-  const std::unordered_map<std::string, std::optional<std::string>>& comments)
+  const CommentTypes& comments)
 {
   if (links.inferred.empty() || links.writtenCoversFile)
   {
@@ -1297,16 +1261,15 @@ void pushInferredParentWrites(
     std::sort(names.begin(), names.end());
     for (const auto& name : names)
     {
-      std::optional<std::string> agreed;
+      // Views the extracts' types or `comments`, both alive past the loop.
+      std::optional<std::string_view> agreed;
       bool disagree = false;
       for (const auto& extract : extracts)
       {
-        auto variables = extract->variables;
-        applyGenericFromComments(variables, comments);
-        const auto found = std::find_if(variables.begin(), variables.end(), [&](const IncludedVar& var) {
-          return var.name == name;
-        });
-        const auto type = found == variables.end() || found->type.empty() ? std::string{} : found->type;
+        const auto found = extract->byName.find(name);
+        const auto type = found == extract->byName.end()
+          ? std::string_view{}
+          : std::string_view(typeWithComments(*found->second, comments));
         if (type.empty() || (agreed && *agreed != type))
         {
           disagree = true;
@@ -1316,7 +1279,7 @@ void pushInferredParentWrites(
       }
       if (!disagree && agreed)
       {
-        pushWrite(ctx, name, *agreed, -1, scope);
+        pushWrite(ctx, name, std::string(*agreed), -1, scope);
       }
     }
     std::vector<std::string> stringNames(visible.stringVariables.begin(), visible.stringVariables.end());
@@ -1331,8 +1294,9 @@ void pushInferredParentWrites(
 void collectTypeTimeline(ValidateContext& ctx)
 {
   ctx.buildingTypes->writes.clear();
+  ctx.buildingTypes->byName.clear();
   ctx.buildingTypes->iteratorItems.clear();
-  std::unordered_map<std::string, std::optional<std::string>> comments;
+  CommentTypes comments;
   ingestComments(ctx.prep->live, comments);
   ingestComments(ctx.prep->neighborhood, comments);
 
@@ -1474,10 +1438,17 @@ void familyVectorToValue(ValidateContext& ctx)
 
 auto commentObjectType(const ValidateContext& ctx, std::string_view name) -> std::string
 {
-  std::unordered_map<std::string, std::optional<std::string>> comments;
-  ingestComments(ctx.prep->live, comments);
-  ingestComments(ctx.prep->neighborhood, comments);
-  return commentTypeFor(comments, name);
+  for (const auto* extract : {&ctx.prep->live, &ctx.prep->neighborhood})
+  {
+    for (const auto& tuple : extract->hoverVariables)
+    {
+      if (tuple.name == name)
+      {
+        return tuple.comment ? bracketType(*tuple.comment) : std::string{};
+      }
+    }
+  }
+  return {};
 }
 
 } // namespace vertexadt

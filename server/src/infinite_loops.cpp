@@ -1,12 +1,14 @@
 #include "infinite_loops.h"
 
 #include "catalog/catalog.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
 #include <cctype>
 #include <regex>
 #include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -244,7 +246,6 @@ SlotRole roleOfLabel(std::string_view label)
 
 std::vector<SlotRole> rolesOf(std::string_view segment)
 {
-  static const std::regex placeholder{R"(\$\{\d+:([^}]*)\})"};
   std::vector<SlotRole> roles;
   for (const auto piece : splitTopLevel(segment, ','))
   {
@@ -255,10 +256,10 @@ std::vector<SlotRole> rolesOf(std::string_view segment)
     bool any = false;
     bool unknown = false;
     bool out = false;
-    for (std::cregex_iterator it(piece.data(), piece.data() + piece.size(), placeholder), end; it != end; ++it)
+    for (auto it = findSnippetPlaceholder(piece); it; it = findSnippetPlaceholder(piece, it->end()))
     {
       any = true;
-      const auto role = roleOfLabel(std::string_view((*it)[1].first, static_cast<std::size_t>((*it)[1].length())));
+      const auto role = roleOfLabel(piece.substr(it->groupPosition, it->groupLength));
       unknown = unknown || role == SlotRole::Unknown;
       out = out || role == SlotRole::Out;
     }
@@ -302,15 +303,11 @@ struct Template
   std::vector<SlotRole> after;
 };
 
-Template templateFor(std::string_view name)
+Template parseTemplate(const catalog::KeywordCatalogEntry& keyword)
 {
   Template out;
-  const auto* keyword = keywordFor(name);
-  if (!keyword || !keyword->insertText)
-  {
-    return out;
-  }
-  const std::string_view text(keyword->insertText);
+  const std::string_view name(keyword.label);
+  const std::string_view text(keyword.insertText);
   // Skip a leading `${1:out} = ` and find the command name itself.
   std::size_t at = std::string_view::npos;
   for (std::size_t i = 0; i + name.size() <= text.size(); ++i)
@@ -345,6 +342,26 @@ Template templateFor(std::string_view name)
     out.after = rolesOf(rest);
   }
   return out;
+}
+
+// The template of `name`'s keyword. `name` is that label in some case, so a
+// template depends only on the keyword: each is parsed once.
+const Template& templateFor(std::string_view name)
+{
+  static const auto templates = [] {
+    std::unordered_map<const catalog::KeywordCatalogEntry*, Template> out;
+    for (const auto& entry : catalog::keywordCatalog())
+    {
+      if (entry.insertText)
+      {
+        out.emplace(&entry, parseTemplate(entry));
+      }
+    }
+    return out;
+  }();
+  static const Template unknown;
+  const auto it = templates.find(keywordFor(name));
+  return it == templates.end() ? unknown : it->second;
 }
 
 struct ExitifSite
@@ -614,7 +631,7 @@ private:
   void applyInvocation(std::string_view name, std::string_view rest)
   {
     const auto call = splitInvocation(rest);
-    const auto tmpl = templateFor(name);
+    const auto& tmpl = templateFor(name);
     const auto apply = [&](const std::vector<std::string_view>& args, const std::vector<SlotRole>& roles) {
       for (std::size_t k = 0; k < args.size(); ++k)
       {
@@ -703,12 +720,10 @@ private:
     }
 
     // Assignment: `X = ...`, `X$ = ...`, `X(i) = ...`.
-    static const std::regex assignRe{R"(^([A-Za-z_][A-Za-z0-9_]*\$?)\s*(\([^=]*\))?\s*=(?!=))"};
-    std::cmatch match;
-    if (std::regex_search(s.data(), s.data() + s.size(), match, assignRe))
+    if (const auto match = matchStatementAssignment(s))
     {
-      markChanged(std::string_view(match[1].first, static_cast<std::size_t>(match[1].length())));
-      const auto rhs = trim(s.substr(static_cast<std::size_t>(match.length(0))));
+      markChanged(s.substr(0, match->groupLength));
+      const auto rhs = trim(s.substr(match->length));
       const auto ids = identifiers(rhs);
       // `X = cmd(...) ...`: the command may write its output arguments.
       if (!ids.empty() && ids.front().name.data() == rhs.data() && isCatalogedCommand(ids.front().name))

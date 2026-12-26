@@ -1,8 +1,10 @@
 #include "validate.h"
 
 #include "catalog/catalog.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
+#include <algorithm>
 #include <cctype>
 #include <initializer_list>
 #include <regex>
@@ -72,31 +74,19 @@ bool hasLineContinuation(std::string_view stripped)
   return end > 0 && stripped[end - 1] == '\\';
 }
 
-bool isDbcreateOpen(std::string_view stripped)
-{
-  static const std::regex re{R"(\bdbcreate\s*\()", std::regex::icase};
-  const std::string text(stripped);
-  return std::regex_search(text, re);
-}
-
 // Per-line dbcreate start/continuation flags for the whole pass, computed
 // once. Same semantics as the former per-line full-file rescan.
-const std::vector<DbcreateLineFlags>& dbcreateFlagsFor(ValidateContext& ctx)
+std::vector<DbcreateLineFlags> buildDbcreateFlags(const std::vector<std::string_view>& lines)
 {
-  auto& flags = ctx.usedBeforeDbcreateFlags;
-  if (flags.size() == ctx.prep->lines.size())
-  {
-    return flags;
-  }
-  const auto n = ctx.prep->lines.size();
-  flags.assign(n, DbcreateLineFlags{});
+  const auto n = lines.size();
+  std::vector<DbcreateLineFlags> flags(n);
   std::vector<char> continues(n, 0);
   std::vector<char> opens(n, 0);
   for (std::size_t j = 0; j < n; ++j)
   {
-    const auto current = stripValidationComment(ctx.prep->lines[j]);
+    const auto current = stripValidationComment(lines[j]);
     continues[j] = hasLineContinuation(current) ? 1 : 0;
-    opens[j] = isDbcreateOpen(current) ? 1 : 0;
+    opens[j] = hasDbcreateOpen(current) ? 1 : 0;
   }
   for (std::size_t j = 0; j < n; ++j)
   {
@@ -118,6 +108,11 @@ const std::vector<DbcreateLineFlags>& dbcreateFlagsFor(ValidateContext& ctx)
     }
   }
   return flags;
+}
+
+const std::vector<DbcreateLineFlags>& dbcreateFlagsFor(ValidateContext& ctx)
+{
+  return ctx.usedBeforeDbcreateFlags.get([&] { return buildDbcreateFlags(ctx.prep->lines); });
 }
 
 std::size_t findMatchingParenIndex(std::string_view text, std::size_t openParenIndex)
@@ -162,6 +157,10 @@ std::size_t findMatchingParenIndex(std::string_view text, std::size_t openParenI
 
 std::optional<std::pair<std::string, std::string>> matchCommandAssignment(std::string_view text)
 {
+  if (text.find('=') == std::string_view::npos)
+  {
+    return std::nullopt;
+  }
   static const std::regex re{
     R"(^([a-zA-Z][a-zA-Z0-9_]*\$?(?:\([^)]*\))?)\s*=\s*(.+)$)"};
   std::smatch match;
@@ -187,7 +186,11 @@ std::vector<std::string> parseParameters(std::string_view paramString)
   std::string processed;
   processed.reserve(original.size());
   std::size_t last = 0;
-  for (std::sregex_iterator it(original.begin(), original.end(), concatRe), end; it != end; ++it)
+  // A concatenation holds both a `&` and a `"`.
+  const bool mayConcat = original.find('&') != std::string::npos && original.find('"') != std::string::npos;
+  for (std::sregex_iterator it = mayConcat
+         ? std::sregex_iterator(original.begin(), original.end(), concatRe) : std::sregex_iterator(), end;
+       it != end; ++it)
   {
     processed.append(original, last, static_cast<std::size_t>(it->position()) - last);
     concatenations.push_back(it->str());
@@ -256,6 +259,10 @@ std::vector<std::string> parseParameters(std::string_view paramString)
   static const std::regex placeholderRe{R"(__CONCAT_(\d+)__)"};
   for (auto& param : params)
   {
+    if (param.find("__CONCAT_") == std::string::npos)
+    {
+      continue;
+    }
     std::string restored;
     std::size_t pos = 0;
     for (std::sregex_iterator it(param.begin(), param.end(), placeholderRe), end; it != end; ++it)
@@ -346,14 +353,9 @@ std::vector<std::string> findParenthesizedCallSegments(std::string_view line)
       continue;
     }
     auto startIndex = i;
-    const auto prefix = line.substr(0, i);
-    static const std::regex assignRe{R"(([A-Za-z][A-Za-z0-9_]*\$?)\s*=\s*$)"};
-    std::smatch assignMatch;
-    const std::string prefixOwned(prefix);
-    if (std::regex_search(prefixOwned, assignMatch, assignRe)
-        && static_cast<std::size_t>(assignMatch.position() + assignMatch.length()) == prefixOwned.size())
+    if (const auto assignment = findTrailingAssignment(line.substr(0, i)))
     {
-      startIndex = prefixOwned.size() - static_cast<std::size_t>(assignMatch.length());
+      startIndex = *assignment;
     }
     segments.push_back(std::string(trim(line.substr(startIndex, close + 1 - startIndex))));
     i = j + 1;
@@ -568,37 +570,37 @@ std::vector<std::string> getCallCommandVariableReferences(std::string_view line)
   return references;
 }
 
-bool quoteLookaheadOk(std::string_view codeLine, std::size_t from)
-{
-  int quotes = 0;
-  std::size_t lastQuote = std::string_view::npos;
-  for (auto i = from; i < codeLine.size(); ++i)
-  {
-    if (codeLine[i] == '"')
-    {
-      ++quotes;
-      lastQuote = i;
-    }
-  }
-  if (quotes % 2 != 0)
-  {
-    return false;
-  }
-  const auto leftover = lastQuote == std::string_view::npos
-    ? codeLine.substr(from)
-    : codeLine.substr(lastQuote + 1);
-  return leftover.find('\'') == std::string_view::npos;
-}
-
 struct UsageMatch
 {
   std::string name;
   std::size_t begin = 0;
 };
 
+// Names with no `$` after them on the line, an even number of `"` after them
+// and no `'` after the last of those.
 std::vector<UsageMatch> genericUsageMatches(std::string_view codeLine)
 {
   std::vector<UsageMatch> matches;
+  const auto lastDollar = codeLine.rfind('$');
+  const auto lastQuote = codeLine.rfind('"');
+  const auto lastApostrophe = codeLine.rfind('\'');
+  const auto totalQuotes = std::count(codeLine.begin(), codeLine.end(), '"');
+  std::ptrdiff_t quotesBefore = 0;
+  std::size_t counted = 0;
+  const auto lookaheadOk = [&](std::size_t from) {
+    if (lastDollar != std::string_view::npos && lastDollar >= from)
+    {
+      return false;
+    }
+    quotesBefore += std::count(codeLine.begin() + counted, codeLine.begin() + from, '"');
+    counted = from;
+    if ((totalQuotes - quotesBefore) % 2 != 0)
+    {
+      return false;
+    }
+    const auto leftover = lastQuote != std::string_view::npos && lastQuote >= from ? lastQuote + 1 : from;
+    return lastApostrophe == std::string_view::npos || lastApostrophe < leftover;
+  };
   for (std::size_t i = 0; i < codeLine.size();)
   {
     if (!isAsciiLetter(codeLine[i]) || (i > 0 && isAsciiWordChar(codeLine[i - 1])))
@@ -611,7 +613,7 @@ std::vector<UsageMatch> genericUsageMatches(std::string_view codeLine)
     {
       ++j;
     }
-    if (codeLine.find('$', j) == std::string_view::npos && quoteLookaheadOk(codeLine, j))
+    if (lookaheadOk(j))
     {
       matches.push_back(UsageMatch{.name = std::string(codeLine.substr(i, j - i)), .begin = i});
     }

@@ -4,6 +4,7 @@
 #include <lsp/uri.h>
 
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -43,10 +44,14 @@ public:
   [[nodiscard]] bool isUserTree(const std::filesystem::path& absPath) const;
 
   [[nodiscard]] auto convertVertexPath(std::string_view token) const -> std::optional<std::string>;
+  // Both answers come from file probes and are kept for a moment
+  // (docs/adr/0035-*), until `forgetResolvedPaths`.
   [[nodiscard]] auto resolveVertexFilePath(std::string_view inputPath) const
     -> std::optional<std::filesystem::path>;
   [[nodiscard]] auto findIncludedFile(std::string_view remainder) const
     -> std::optional<std::filesystem::path>;
+  // A file was created, deleted or renamed.
+  void forgetResolvedPaths() const;
   [[nodiscard]] auto libraryRelativeFromAbs(const std::filesystem::path& absPath) const
     -> std::optional<std::string>;
 
@@ -54,7 +59,13 @@ private:
   std::vector<lsp::WorkspaceFolder> folders_;
   std::filesystem::path workspaceRoot_;
   std::string customFolderName_ = "custom";
+  class ResolvedPaths;
+  std::shared_ptr<ResolvedPaths> resolved_;
 
+  [[nodiscard]] auto probeVertexFilePath(std::string_view inputPath) const
+    -> std::optional<std::filesystem::path>;
+  [[nodiscard]] auto probeIncludedFile(std::string_view remainder) const
+    -> std::optional<std::filesystem::path>;
   void refreshCustomFolderName();
   [[nodiscard]] auto firstFolderPath() const -> std::filesystem::path;
 };

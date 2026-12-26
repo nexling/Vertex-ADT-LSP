@@ -1,4 +1,5 @@
 #include "validate.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <cctype>
@@ -457,8 +458,7 @@ std::vector<CallSite> findCallSites(const ValidateContext& ctx)
     {
       continue;
     }
-    const auto lower = toLowerAscii(trimmed);
-    if (lower.find("call") == std::string::npos)
+    if (!containsIgnoreCase(trimmed, "call"))
     {
       continue;
     }
@@ -497,33 +497,8 @@ bool callerHasCommonDirective(
   std::string_view directive,
   std::string_view sourceSection)
 {
-  static const std::regex indexes{R"re(^common_indexes\s+1\b)re", std::regex::icase};
-  static const std::regex dbases{R"re(^common_dbases\s+1\b)re", std::regex::icase};
-  static const std::regex elements{R"re(^common_elements\s+1\b)re", std::regex::icase};
-  static const std::regex files{R"re(^common_files\s+1\b)re", std::regex::icase};
-  static const std::regex points{R"re(^common_points\s+1\b)re", std::regex::icase};
-  const std::regex* pattern = nullptr;
-  if (directive == "common_indexes")
-  {
-    pattern = &indexes;
-  }
-  else if (directive == "common_dbases")
-  {
-    pattern = &dbases;
-  }
-  else if (directive == "common_elements")
-  {
-    pattern = &elements;
-  }
-  else if (directive == "common_files")
-  {
-    pattern = &files;
-  }
-  else if (directive == "common_points")
-  {
-    pattern = &points;
-  }
-  else
+  if (directive != "common_indexes" && directive != "common_dbases" && directive != "common_elements"
+      && directive != "common_files" && directive != "common_points")
   {
     return false;
   }
@@ -531,22 +506,9 @@ bool callerHasCommonDirective(
   const auto wanted = std::string(sourceSection);
   for (int i = 0; i < static_cast<int>(ctx.prep->lines.size()); ++i)
   {
-    if (lineInVerificationIgnoredSection(i, ctx.prep->sections))
-    {
-      continue;
-    }
-    if (sectionNameForLine(i, ctx.prep->sections) != wanted)
-    {
-      continue;
-    }
-    const auto trimmed = trim(ctx.prep->lines[static_cast<std::size_t>(i)]);
-    if (trimmed.starts_with("!"))
-    {
-      continue;
-    }
-    std::cmatch match;
-    if (std::regex_search(trimmed.data(), trimmed.data() + trimmed.size(), match, *pattern)
-        && match.position() == 0)
+    if (startsWithEnabledFlag(trim(ctx.prep->lines[static_cast<std::size_t>(i)]), directive)
+        && !lineInVerificationIgnoredSection(i, ctx.prep->sections)
+        && sectionNameForLine(i, ctx.prep->sections) == wanted)
     {
       return true;
     }

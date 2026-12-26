@@ -153,6 +153,38 @@ struct TextSpan
   std::size_t length = 0;
 };
 
+// Length of `if\s+` at the start of a line that starts with the word `if`;
+// 0 without whitespace after it.
+std::size_t ifPrefixLength(std::string_view trimmed)
+{
+  std::size_t i = 2;
+  while (i < trimmed.size() && std::isspace(static_cast<unsigned char>(trimmed[i])) != 0)
+  {
+    ++i;
+  }
+  return i > 2 ? i : 0;
+}
+
+// Whether `text` can end in `and`, `or`, `&&` or `||`. A cheap gate.
+bool mayEndWithLogicalOperator(std::string_view text)
+{
+  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back())) != 0)
+  {
+    text.remove_suffix(1);
+  }
+  return !text.empty() && std::string_view("dDrR&|").find(text.back()) != std::string_view::npos;
+}
+
+// Whether `text` can start with `and`, `or`, `&&` or `||` after whitespace.
+bool mayStartWithLogicalOperator(std::string_view text)
+{
+  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front())) != 0)
+  {
+    text.remove_prefix(1);
+  }
+  return !text.empty() && std::string_view("aAoO&|").find(text.front()) != std::string_view::npos;
+}
+
 // The trimmed text between `if` and the first `then`, as a span of `line`.
 auto extractIfConditionSpan(std::string_view line) -> std::optional<TextSpan>
 {
@@ -167,19 +199,12 @@ auto extractIfConditionSpan(std::string_view line) -> std::optional<TextSpan>
   {
     return std::nullopt;
   }
-  static const std::regex ifPrefixRe{R"(^\s*if\s+)", std::regex::icase};
-  std::cmatch prefix;
-  if (!std::regex_search(trimmed.data(), trimmed.data() + trimmed.size(), prefix, ifPrefixRe))
+  const auto prefix = ifPrefixLength(trimmed);
+  if (prefix == 0 || prefix > *thenPos)
   {
     return std::nullopt;
   }
-  if (static_cast<std::size_t>(prefix.length()) > *thenPos)
-  {
-    return std::nullopt;
-  }
-  const auto raw = trimmed.substr(
-    static_cast<std::size_t>(prefix.length()),
-    *thenPos - static_cast<std::size_t>(prefix.length()));
+  const auto raw = trimmed.substr(prefix, *thenPos - prefix);
   const auto condition = trim(raw);
   return TextSpan{
     .start = static_cast<std::size_t>(condition.data() - stripped.data()),
@@ -199,7 +224,7 @@ auto extractIfConditionFromLine(std::string_view line) -> std::optional<std::str
 
 bool hasDanglingIfLogicalOperator(std::string_view condition)
 {
-  if (condition.empty())
+  if (!mayEndWithLogicalOperator(condition))
   {
     return false;
   }
@@ -210,7 +235,7 @@ bool hasDanglingIfLogicalOperator(std::string_view condition)
 
 bool hasLeadingIfLogicalOperator(std::string_view condition)
 {
-  if (condition.empty())
+  if (!mayStartWithLogicalOperator(condition))
   {
     return false;
   }
@@ -260,6 +285,10 @@ auto getIfContinuationLinePlacementError(std::string_view trimmedLine) -> std::o
 
 bool isContinuationOperatorStart(std::string_view trimmed)
 {
+  if (!mayStartWithLogicalOperator(trimmed))
+  {
+    return false;
+  }
   static const std::regex word{R"(^\s*(and|or)\b)", std::regex::icase};
   static const std::regex symbol{R"(^\s*(&&|\|\|))"};
   return searchRegex(trimmed, word) || searchRegex(trimmed, symbol);
@@ -289,12 +318,9 @@ auto getIfLogicalOperatorPlacementError(std::string_view line, bool pendingIfHea
 
   if (startsWithWord(trimmed, "if", true) && !containsWord(trimmed, "then", true))
   {
-    static const std::regex afterIfRe{R"(^\s*if\s+)", std::regex::icase};
-    std::cmatch afterIf;
-    const char* begin = trimmed.data();
-    if (std::regex_search(begin, begin + trimmed.size(), afterIf, afterIfRe))
+    if (const auto prefix = ifPrefixLength(trimmed); prefix != 0)
     {
-      const auto after = trimmed.substr(static_cast<std::size_t>(afterIf.length()));
+      const auto after = trimmed.substr(prefix);
       if (auto leading = getIfLeadingLogicalOperatorError(after))
       {
         return leading;
@@ -932,8 +958,7 @@ void checkContinuedIfHeader(ValidateContext& ctx, const PerLineState& line, cons
 
 const IfHeaderLines& ifHeaderLinesFor(ValidateContext& ctx)
 {
-  if (!ctx.ifHeaderLines)
-  {
+  return ctx.ifHeaderLines.get([&] {
     IfHeaderLines map;
     const auto& lines = ctx.prep->lines;
     for (std::size_t i = 0; i < lines.size(); ++i)
@@ -960,9 +985,8 @@ const IfHeaderLines& ifHeaderLinesFor(ValidateContext& ctx)
       }
       i = last;
     }
-    ctx.ifHeaderLines = std::move(map);
-  }
-  return *ctx.ifHeaderLines;
+    return map;
+  });
 }
 
 void silentIfLoopIndentStackUpdate(ValidateContext& ctx, PerLineState& line)

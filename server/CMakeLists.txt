@@ -46,6 +46,7 @@ FetchContent_MakeAvailable(lsp-framework)
 set(VERTEX_ADT_LS_CORE_SOURCES
   src/document_store.cpp
   src/work_scheduler.cpp
+  src/parallel_tasks.cpp
   src/text_util.cpp
   src/line_continuation.cpp
   src/library_paths.cpp
@@ -211,6 +212,7 @@ add_executable(dir-paths-test EXCLUDE_FROM_ALL
   src/dir_paths.cpp
   src/library_paths.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(dir-paths-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -232,6 +234,7 @@ add_executable(piece-setup-sets-test EXCLUDE_FROM_ALL
   src/library_paths.cpp
   src/dir_paths.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(piece-setup-sets-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -387,6 +390,7 @@ add_executable(indent-formatter-test EXCLUDE_FROM_ALL
   src/indent_formatter.cpp
   src/line_continuation.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(indent-formatter-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -405,6 +409,7 @@ add_executable(indent-formatter-corpus EXCLUDE_FROM_ALL
   src/indent_formatter.cpp
   src/line_continuation.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(indent-formatter-corpus PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -422,6 +427,7 @@ add_executable(line-continuation-test EXCLUDE_FROM_ALL
   tests/line_continuation_test.cpp
   src/line_continuation.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(line-continuation-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -441,6 +447,7 @@ add_executable(program-move-test EXCLUDE_FROM_ALL
   src/dir_paths.cpp
   src/library_paths.cpp
   src/text_util.cpp
+  src/regex_matchers.cpp
   src/utf16_text.cpp
 )
 target_include_directories(program-move-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -487,6 +494,19 @@ target_link_libraries(cross-call-reuse-test PRIVATE vertex-adt-core)
 target_precompile_headers(cross-call-reuse-test REUSE_FROM vertex-adt-core)
 if(MSVC)
   target_compile_options(cross-call-reuse-test PRIVATE /utf-8 /bigobj)
+endif()
+
+# Shared helper threads (docs/adr/0035-parallel-validation-and-path-cache.md;
+# not shipped, not in ALL):
+#   cmake --build build --config Release --target parallel-tasks-test
+#   build\Release\parallel-tasks-test.exe
+add_executable(parallel-tasks-test EXCLUDE_FROM_ALL
+  tests/parallel_tasks_test.cpp
+)
+target_link_libraries(parallel-tasks-test PRIVATE vertex-adt-core)
+target_precompile_headers(parallel-tasks-test REUSE_FROM vertex-adt-core)
+if(MSVC)
+  target_compile_options(parallel-tasks-test PRIVATE /utf-8 /bigobj)
 endif()
 
 add_executable(infinite-loops-test EXCLUDE_FROM_ALL

@@ -37,6 +37,13 @@ struct IncludedParentExtract
   std::vector<IncludedParentVar> variables;
   std::vector<IncludedParentVar> stringVariables;
   std::vector<IncludedParentQuery> priorTypeQueries;
+  // `variables` by name (each name is there once). Views into `variables`, so
+  // an extract is built in place and never copied.
+  std::unordered_map<std::string_view, const IncludedParentVar*> byName;
+
+  IncludedParentExtract() = default;
+  IncludedParentExtract(const IncludedParentExtract&) = delete;
+  IncludedParentExtract& operator=(const IncludedParentExtract&) = delete;
 };
 
 // Keyed by normalized parent path. Entries validate themselves (see above),

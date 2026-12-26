@@ -1,5 +1,7 @@
 # Post-loop families stay serial
 
+Superseded by [ADR 0035](0035-parallel-validation-and-path-cache.md): the families now run in parallel.
+
 We considered running the families that come after the per-line pass (`fullDocumentValidate` in `server/src/validate.cpp`, bracket balance through substring index) in parallel for the last-edited document. We measured first and decided not to: the time is concentrated in one family per configuration, so running families side by side would save little.
 
 ## Measurement

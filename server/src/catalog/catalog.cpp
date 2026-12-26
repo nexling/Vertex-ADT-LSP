@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace vertexadt::catalog {
@@ -61,14 +62,17 @@ std::span<const KeywordCatalogEntry> keywordCatalog()
 
 const KeywordCatalogEntry* findKeyword(std::string_view label)
 {
-  for (const auto& entry : keywordCatalog())
-  {
-    if (entry.label == label)
+  static const auto byLabel = [] {
+    std::unordered_map<std::string_view, const KeywordCatalogEntry*> out;
+    out.reserve(keywordCatalog().size());
+    for (const auto& entry : keywordCatalog())
     {
-      return &entry;
+      out.emplace(entry.label, &entry); // the first entry of a label wins
     }
-  }
-  return nullptr;
+    return out;
+  }();
+  const auto it = byLabel.find(label);
+  return it == byLabel.end() ? nullptr : it->second;
 }
 
 bool isKeywordLabel(std::string_view name)

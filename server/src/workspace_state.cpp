@@ -1,5 +1,6 @@
 #include "workspace_state.h"
 
+#include "parallel_tasks.h"
 #include "text_util.h"
 #include "validate.h"
 
@@ -420,6 +421,7 @@ void WorkspaceState::didClose(const lsp::DidCloseTextDocumentParams& params)
 
 void WorkspaceState::didChangeWatchedFiles(const lsp::DidChangeWatchedFilesParams& params)
 {
+  layout_.forgetResolvedPaths();
   DebounceBatch batch;
   for (const auto& event : params.changes)
   {
@@ -955,28 +957,59 @@ void WorkspaceState::walkLibraryTrees(const std::function<void()>& pollCancel, b
   }
   dropAllDiagnosticCaches();
 
-  for (const auto& path : libraryTreeFiles(true, pollCancel))
+  const auto parseFile = [this](const std::filesystem::path& path) -> std::optional<IndexEntry> {
+    const auto text = textForPath(path);
+    if (!text || isValidationExcluded(*text))
+    {
+      return std::nullopt;
+    }
+    auto identity = layout_.overlayForPath(path);
+    if (!identity)
+    {
+      return std::nullopt;
+    }
+    // One file that fails to parse (for example std::regex giving up on a
+    // very long line) must not abort the walk and leave the index empty.
+    try
+    {
+      return parseIndexEntry(*text, std::move(*identity), layout_);
+    }
+    catch (const std::exception& error)
+    {
+      std::fprintf(stderr, "vertex-adt-ls: index skipped %s: %s\n", path.string().c_str(), error.what());
+      return std::nullopt;
+    }
+  };
+  // Read and parse a batch side by side, then add it in file order. Small
+  // batches keep a stopped walk prompt and leave the helper threads free for
+  // requests in between.
+  constexpr std::size_t kBatch = 64;
+  constexpr std::size_t kFilesPerTask = 4;
+  const auto files = libraryTreeFiles(true, pollCancel);
+  for (std::size_t begin = 0; begin < files.size(); begin += kBatch)
   {
     if (pollCancel)
     {
       pollCancel();
     }
-    const auto text = textForPath(path);
-    if (!text || isValidationExcluded(*text))
+    const auto end = std::min(begin + kBatch, files.size());
+    std::vector<std::optional<IndexEntry>> entries(end - begin);
+    std::vector<ParallelTask> tasks;
+    for (auto first = begin; first < end; first += kFilesPerTask)
     {
-      continue;
+      tasks.push_back([&, first]() {
+        for (auto i = first; i < std::min(first + kFilesPerTask, end); ++i)
+        {
+          entries[i - begin] = parseFile(files[i]);
+        }
+      });
     }
-    if (auto identity = layout_.overlayForPath(path))
+    runParallel(std::move(tasks));
+    for (auto& entry : entries)
     {
-      // One file that fails to parse (for example std::regex giving up on a
-      // very long line) must not abort the walk and leave the index empty.
-      try
+      if (entry)
       {
-        index_.upsert(parseIndexEntry(*text, std::move(*identity), layout_));
-      }
-      catch (const std::exception& error)
-      {
-        std::fprintf(stderr, "vertex-adt-ls: index skipped %s: %s\n", path.string().c_str(), error.what());
+        index_.upsert(std::move(*entry));
       }
     }
   }

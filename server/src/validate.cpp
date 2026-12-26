@@ -1,13 +1,18 @@
 #include "validate.h"
 
 #include "concat_whitespace.h"
+#include "parallel_tasks.h"
 #include "substring_index.h"
 #include "text_util.h"
 #include "validate_profile.h"
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
 #include <unordered_set>
 #include <utility>
 #include <variant>
@@ -132,11 +137,50 @@ bool skipSharedPerLine(ValidateContext& ctx, PerLineState& line)
     VERTEX_PROFILE_SCOPE("line:" #family); \
     family(ctx, line);                   \
   }
-#define VERTEX_POST_LOOP(family, ignoreCap)     \
-  {                                             \
-    VERTEX_PROFILE_SCOPE("post:" #family);      \
-    runPostLoop(ctx, family, ignoreCap);        \
+
+// A family that runs after the per-line pass, in output order.
+struct PostLoopFamily
+{
+  const char* name; // the VERTEX_ADT_TIME_FAMILIES mark
+  void (*run)(ValidateContext&);
+  bool ignoreCap;
+  // Reads the if/loop/indent stacks the per-line pass leaves behind.
+  bool readsIfLoop = false;
+  // Often slow: started first when the families run in parallel.
+  bool slow = false;
+};
+
+#define VERTEX_FAMILY(family)              \
+  [](ValidateContext& ctx) {               \
+    VERTEX_PROFILE_SCOPE("post:" #family); \
+    family(ctx);                           \
   }
+
+constexpr PostLoopFamily kPostLoopFamilies[] = {
+  {"bracketBalance", VERTEX_FAMILY(familyBracketBalance), false},
+  {"leftoverIf", VERTEX_FAMILY(familyLeftoverIf), true, true},
+  {"leftoverLoop", VERTEX_FAMILY(familyLeftoverLoop), true, true},
+  {"leftoverIndent", VERTEX_FAMILY(familyLeftoverIndent), true, true},
+  {"unusedVariables", VERTEX_FAMILY(familyUnusedVariables), false, false, true},
+  {"callParamCount", VERTEX_FAMILY(familyCallParamCount), false, false, true},
+  {"crossCallTypes", VERTEX_FAMILY(familyCrossCallTypes), false, false, true},
+  {"unknownSection", VERTEX_FAMILY(familyUnknownSection), false},
+  {"includedFromNotFound", VERTEX_FAMILY(familyIncludedFromNotFound), true},
+  {"unclosedResources", VERTEX_FAMILY(familyUnclosedResources), false, false, true},
+  {"infiniteLoops", VERTEX_FAMILY(familyInfiniteLoops), false, false, true},
+  {"iteratorTypes", VERTEX_FAMILY(familyIteratorTypes), false},
+  {"inFileDeclarationDuplicates", VERTEX_FAMILY(familyInFileDeclarationDuplicates), true},
+  {"redeclaration", VERTEX_FAMILY(familyRedeclaration), false},
+  {"localSlotsManifest", VERTEX_FAMILY(familyLocalSlotsManifest), false},
+  {"calleeCommonRequirements", VERTEX_FAMILY(familyCalleeCommonRequirements), false},
+  {"crossFileDeclarationConflicts", VERTEX_FAMILY(familyCrossFileDeclarationConflicts), false},
+  {"localSlotNameConflicts", VERTEX_FAMILY(familyLocalSlotNameConflicts), false},
+  {"calleeLocalNaming", VERTEX_FAMILY(familyCalleeLocalNaming), false},
+  {"jointSection", VERTEX_FAMILY(familyJointSection), false},
+  {"concatWhitespace", VERTEX_FAMILY(familyConcatWhitespace), false},
+  {"substringIndex", VERTEX_FAMILY(familySubstringIndex), false},
+};
+#undef VERTEX_FAMILY
 
 void familyPerLine(ValidateContext& ctx)
 {
@@ -166,14 +210,239 @@ void familyPerLine(ValidateContext& ctx)
   }
 }
 
-void runPostLoop(ValidateContext& ctx, void (*family)(ValidateContext&), bool ignoreCap)
+void runPostLoop(ValidateContext& ctx, const PostLoopFamily& family)
 {
   ctx.pollCancel();
-  if (!ignoreCap && ctx.atCap())
+  if (!family.ignoreCap && ctx.atCap())
   {
     return;
   }
-  family(ctx);
+  family.run(ctx);
+}
+
+// Shorter files finish in a few milliseconds on one thread.
+constexpr std::size_t kParallelMinLines = 400;
+
+// Files whose last pass reached the problem cap: they start serial.
+class CappedFiles
+{
+public:
+  [[nodiscard]] bool contains(const std::string& uri)
+  {
+    const auto lock = std::lock_guard(mutex_);
+    return uris_.contains(uri);
+  }
+  void set(const std::string& uri, bool capped)
+  {
+    const auto lock = std::lock_guard(mutex_);
+    if (!capped)
+    {
+      uris_.erase(uri);
+      return;
+    }
+    if (uris_.size() >= 1024)
+    {
+      uris_.clear();
+    }
+    uris_.insert(uri);
+  }
+
+private:
+  std::mutex mutex_;
+  std::unordered_set<std::string> uris_;
+};
+
+CappedFiles& cappedFiles()
+{
+  static CappedFiles files;
+  return files;
+}
+
+// A diagnostic and its place in the serial output.
+struct OrderedDiagnostic
+{
+  std::uint64_t order = 0;
+  lsp::Diagnostic diagnostic;
+};
+
+// Places in serial order: vector-to-value, then each line's families, then
+// the post-loop families.
+constexpr std::uint64_t kLineFamilies = 8;
+constexpr std::uint64_t kPostLoopOrder = std::uint64_t{1} << 48;
+constexpr std::uint64_t lineOrder(int line, std::uint64_t family)
+{
+  return 1 + static_cast<std::uint64_t>(line) * kLineFamilies + family;
+}
+
+struct CapReached
+{
+};
+
+// One task's context copy and what it reported.
+class FamilyRecorder
+{
+public:
+  FamilyRecorder(const ValidateContext& shared, std::atomic<int>& problems)
+    : ctx(shared)
+    , problems_(problems)
+  {
+    ctx.throwIfCanceled = throttledCheck(shared.throwIfCanceled);
+  }
+
+  template <class Family>
+  void run(std::uint64_t order, Family&& family)
+  {
+    const auto problemsBefore = ctx.problems;
+    family(ctx);
+    for (auto& diagnostic : ctx.diagnostics)
+    {
+      out.push_back(OrderedDiagnostic{.order = order, .diagnostic = std::move(diagnostic)});
+    }
+    ctx.diagnostics.clear();
+    if (const auto added = ctx.problems - problemsBefore;
+        added != 0 && problems_.fetch_add(added) + added >= ctx.settings.maxNumberOfProblems)
+    {
+      throw CapReached{};
+    }
+  }
+
+  ValidateContext ctx;
+  std::vector<OrderedDiagnostic> out;
+
+private:
+  std::atomic<int>& problems_;
+};
+
+// Every family side by side, on copies of `ctx`. False when the problem cap
+// was reached or anything threw: which problems are kept then depends on the
+// serial order, so the caller starts over with the serial pass. Below the cap
+// no family can see the difference (docs/adr/0035-*).
+bool runFamiliesParallel(ValidateContext& ctx)
+{
+  std::atomic<int> problems{0};
+  const auto lineCount = static_cast<int>(ctx.prep->lines.size());
+  std::vector<std::vector<OrderedDiagnostic>> outputs;
+  std::vector<ParallelTask> tasks;
+  const auto ranges = parallelRanges(ctx.prep->lines.size(), kParallelMinLines);
+  outputs.resize(std::size(kPostLoopFamilies) + ranges.size() + 2);
+  std::size_t slot = 0;
+  const auto addTask = [&](auto body) {
+    auto& output = outputs[slot++];
+    tasks.push_back([&ctx, &problems, &output, body]() {
+      FamilyRecorder recorder(ctx, problems);
+      body(recorder);
+      output = std::move(recorder.out);
+    });
+  };
+  const auto addPostLoop = [&](std::size_t index) {
+    addTask([index](FamilyRecorder& recorder) {
+      recorder.ctx.pollCancel();
+      recorder.run(kPostLoopOrder + index, kPostLoopFamilies[index].run);
+    });
+  };
+
+  // The families that carry state from line to line, and those that report
+  // what is left of it.
+  addTask([lineCount](FamilyRecorder& recorder) {
+    auto& own = recorder.ctx;
+    PerLineState line;
+    for (int i = 0; i < lineCount; ++i)
+    {
+      own.pollCancel();
+      line = {};
+      line.index = i;
+      line.raw = own.prep->lines[static_cast<std::size_t>(i)];
+      if (skipSharedPerLine(own, line))
+      {
+        continue;
+      }
+      recorder.run(lineOrder(i, 1), [&](ValidateContext& c) { familyIfLogicalAndMatching(c, line); });
+      recorder.run(lineOrder(i, 5), [&](ValidateContext& c) { familyIndentLine(c, line); });
+    }
+    for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
+    {
+      if (kPostLoopFamilies[f].readsIfLoop)
+      {
+        recorder.run(kPostLoopOrder + f, kPostLoopFamilies[f].run);
+      }
+    }
+  });
+  for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
+  {
+    if (kPostLoopFamilies[f].slow)
+    {
+      addPostLoop(f);
+    }
+  }
+  // The families that look at one line (or a shared table) at a time.
+  for (const auto& range : ranges)
+  {
+    addTask([range](FamilyRecorder& recorder) {
+      auto& own = recorder.ctx;
+      PerLineState line;
+      for (auto i = static_cast<int>(range.begin); i < static_cast<int>(range.end); ++i)
+      {
+        own.pollCancel();
+        line = {};
+        line.index = i;
+        line.raw = own.prep->lines[static_cast<std::size_t>(i)];
+        if (skipSharedPerLine(own, line))
+        {
+          continue;
+        }
+        recorder.run(lineOrder(i, 0), [&](ValidateContext& c) { familyLeadingDigit(c, line); });
+        recorder.run(lineOrder(i, 2), [&](ValidateContext& c) { familyUsedBeforeDeclaration(c, line); });
+        recorder.run(lineOrder(i, 3), [&](ValidateContext& c) { familyEqualsAngle(c, line); });
+        recorder.run(lineOrder(i, 4), [&](ValidateContext& c) { familyCommandSyntax(c, line); });
+      }
+    });
+  }
+  addTask([](FamilyRecorder& recorder) { recorder.run(0, familyVectorToValue); });
+  for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
+  {
+    if (!kPostLoopFamilies[f].slow && !kPostLoopFamilies[f].readsIfLoop)
+    {
+      addPostLoop(f);
+    }
+  }
+
+  try
+  {
+    runParallel(std::move(tasks));
+  }
+  catch (...)
+  {
+    return false;
+  }
+
+  std::vector<OrderedDiagnostic> all;
+  for (auto& output : outputs)
+  {
+    std::move(output.begin(), output.end(), std::back_inserter(all));
+  }
+  std::stable_sort(all.begin(), all.end(), [](const OrderedDiagnostic& a, const OrderedDiagnostic& b) {
+    return a.order < b.order;
+  });
+  ctx.diagnostics.reserve(all.size());
+  for (auto& item : all)
+  {
+    ctx.diagnostics.push_back(std::move(item.diagnostic));
+  }
+  ctx.problems = problems;
+  return true;
+}
+
+void runFamiliesSerial(ValidateContext& ctx, FamilyTimer& timer)
+{
+  familyVectorToValue(ctx);
+  timer.mark("vectorToValue");
+  familyPerLine(ctx);
+  timer.mark("perLine");
+  for (const auto& family : kPostLoopFamilies)
+  {
+    runPostLoop(ctx, family);
+    timer.mark(family.name);
+  }
 }
 
 auto diagnosticMessage(const lsp::Diagnostic& diagnostic) -> std::string
@@ -353,42 +622,79 @@ auto buildDocumentPrep(
   prep->strictModeEnabled = settings.strictModeEnabled;
   prep->lines = splitLines(prep->snapshot.text);
   prep->sections = parseFileSections(prep->lines);
-  prep->live = fillLiveBufferExtract(prep->snapshot.text);
-  if (stores.extracts)
-  {
-    stores.extracts->putLive(prep->snapshot.uri, prep->snapshot.version, prep->live);
-  }
 
-  const auto state = stores.extracts
-    ? stores.extracts->neighborhoodState(prep->snapshot.uri)
-    : NeighborhoodState{};
-  if (stores.extracts && !state.dirty)
-  {
-    prep->neighborhoodGeneration = state.generation;
-    if (state.extract)
-    {
-      prep->neighborhood = *state.extract;
-    }
-  }
-  else if (stores.layout && stores.textForPath)
-  {
-    prep->neighborhood = fillIncludeNeighborhoodExtract(
-      prep->snapshot.text,
-      pathFromUri(prep->snapshot.uri),
-      *stores.layout,
-      stores.index,
-      settings.inferIncludedFrom,
-      stores.textForPath);
+  // The three steps read the text and the stores, not each other.
+  const auto fillLive = [&]() {
+    prep->live = fillLiveBufferExtract(prep->snapshot.text);
     if (stores.extracts)
     {
-      prep->neighborhoodGeneration =
-        stores.extracts->putNeighborhood(prep->snapshot.uri, prep->neighborhood);
+      stores.extracts->putLive(prep->snapshot.uri, prep->snapshot.version, prep->live);
     }
-  }
-  else
+  };
+  const auto fillNeighborhood = [&]() {
+    const auto state = stores.extracts
+      ? stores.extracts->neighborhoodState(prep->snapshot.uri)
+      : NeighborhoodState{};
+    if (stores.extracts && !state.dirty)
+    {
+      prep->neighborhoodGeneration = state.generation;
+      if (state.extract)
+      {
+        prep->neighborhood = *state.extract;
+      }
+    }
+    else if (stores.layout && stores.textForPath)
+    {
+      prep->neighborhood = fillIncludeNeighborhoodExtract(
+        prep->snapshot.text,
+        pathFromUri(prep->snapshot.uri),
+        *stores.layout,
+        stores.index,
+        settings.inferIncludedFrom,
+        stores.textForPath);
+      if (stores.extracts)
+      {
+        prep->neighborhoodGeneration =
+          stores.extracts->putNeighborhood(prep->snapshot.uri, prep->neighborhood);
+      }
+    }
+    else
+    {
+      prep->neighborhoodGeneration = state.generation;
+    }
+  };
+
+  const bool withCrossCall = !injection && stores.crossCall && stores.layout;
+  const auto path = pathFromUri(prep->snapshot.uri);
+  const CrossCallEnvironment env{
+    .layout = stores.layout,
+    .index = stores.index,
+    .textForPath = stores.textForPath,
+    .includedParents = stores.includedParents,
+    .strictModeEnabled = settings.strictModeEnabled,
+    .pollCancel = throwIfCanceled,
+  };
+  CrossCallAnalysis analysis;
+  std::vector<ParallelTask> steps{fillLive, fillNeighborhood};
+  if (withCrossCall)
   {
-    prep->neighborhoodGeneration = state.generation;
+    steps.push_back([&]() {
+      analysis = stores.crossCall->analyze(path, prep->snapshot.text, env, false);
+    });
   }
+  const bool parallel = prep->lines.size() >= kParallelMinLines;
+  const auto runSteps = [parallel](std::vector<ParallelTask> list) {
+    if (parallel)
+    {
+      runParallel(std::move(list));
+      return;
+    }
+    for (const auto& step : list)
+    {
+      step();
+    }
+  };
+  runSteps(std::move(steps));
 
   const auto indexByName = [](TypeTimeline& types) {
     types.byName.clear();
@@ -397,7 +703,6 @@ auto buildDocumentPrep(
       types.byName[types.writes[i].name].push_back(i);
     }
   };
-  CrossCallAnalysis analysis;
   const auto collect = [&](const CrossCallInjection* with) {
     ctx.injection = with;
     if (analysis.sameInjectionPrep)
@@ -412,21 +717,12 @@ auto buildDocumentPrep(
     indexByName(prep->types);
   };
 
-  if (injection || !stores.crossCall || !stores.layout)
+  if (!withCrossCall)
   {
     collect(injection);
     return prep;
   }
 
-  const CrossCallEnvironment env{
-    .layout = stores.layout,
-    .index = stores.index,
-    .textForPath = stores.textForPath,
-    .includedParents = stores.includedParents,
-    .strictModeEnabled = settings.strictModeEnabled,
-    .pollCancel = throwIfCanceled,
-  };
-  const auto path = pathFromUri(prep->snapshot.uri);
   // The same text, extracts and settings with parameter writes only: what
   // callees read for this file's arguments (cross_call_types.h commit).
   const ParamsOnlyPrep paramsOnly = [&](const CrossCallInjection& paramsInjection) {
@@ -452,12 +748,28 @@ auto buildDocumentPrep(
   };
   for (const bool forceWalk : {false, true})
   {
-    analysis = stores.crossCall->analyze(path, prep->snapshot.text, env, forceWalk);
+    if (forceWalk)
+    {
+      analysis = stores.crossCall->analyze(path, prep->snapshot.text, env, true);
+    }
     prep->crossCall = analysis.report;
-    collect(&analysis.injection);
+    bool committed = false;
+    const auto collectFinal = [&]() { collect(&analysis.injection); };
+    const auto commit = [&]() {
+      committed = stores.crossCall->commit(path, analysis, *prep, paramsOnly);
+    };
+    if (commitReadsFinalPrep(analysis))
+    {
+      collectFinal();
+      commit();
+    }
+    else
+    {
+      runSteps({collectFinal, commit});
+    }
     // A reused analysis whose argument types moved walks again
     // (docs/adr/0032-cross-call-analysis-reuse.md).
-    if (stores.crossCall->commit(path, analysis, *prep, paramsOnly) || !analysis.reused)
+    if (committed || !analysis.reused)
     {
       break;
     }
@@ -491,37 +803,15 @@ auto fullDocumentValidate(
   ctx.diagnostics.clear();
   ctx.problems = 0;
   ctx.pollCancel();
-  familyVectorToValue(ctx);
-  timer.mark("vectorToValue");
-  familyPerLine(ctx);
-  timer.mark("perLine");
-  // Profile scope (validate_profile.h) plus a VERTEX_ADT_TIME_FAMILIES mark.
-#define VERTEX_TIMED_POST_LOOP(name, family, ignoreCap) \
-  VERTEX_POST_LOOP(family, ignoreCap)                   \
-  timer.mark(name);
-  VERTEX_TIMED_POST_LOOP("bracketBalance", familyBracketBalance, false);
-  VERTEX_TIMED_POST_LOOP("leftoverIf", familyLeftoverIf, true);
-  VERTEX_TIMED_POST_LOOP("leftoverLoop", familyLeftoverLoop, true);
-  VERTEX_TIMED_POST_LOOP("leftoverIndent", familyLeftoverIndent, true);
-  VERTEX_TIMED_POST_LOOP("unusedVariables", familyUnusedVariables, false);
-  VERTEX_TIMED_POST_LOOP("callParamCount", familyCallParamCount, false);
-  VERTEX_TIMED_POST_LOOP("crossCallTypes", familyCrossCallTypes, false);
-  VERTEX_TIMED_POST_LOOP("unknownSection", familyUnknownSection, false);
-  VERTEX_TIMED_POST_LOOP("includedFromNotFound", familyIncludedFromNotFound, true);
-  VERTEX_TIMED_POST_LOOP("unclosedResources", familyUnclosedResources, false);
-  VERTEX_TIMED_POST_LOOP("infiniteLoops", familyInfiniteLoops, false);
-  VERTEX_TIMED_POST_LOOP("iteratorTypes", familyIteratorTypes, false);
-  VERTEX_TIMED_POST_LOOP("inFileDeclarationDuplicates", familyInFileDeclarationDuplicates, true);
-  VERTEX_TIMED_POST_LOOP("redeclaration", familyRedeclaration, false);
-  VERTEX_TIMED_POST_LOOP("localSlotsManifest", familyLocalSlotsManifest, false);
-  VERTEX_TIMED_POST_LOOP("calleeCommonRequirements", familyCalleeCommonRequirements, false);
-  VERTEX_TIMED_POST_LOOP("crossFileDeclarationConflicts", familyCrossFileDeclarationConflicts, false);
-  VERTEX_TIMED_POST_LOOP("localSlotNameConflicts", familyLocalSlotNameConflicts, false);
-  VERTEX_TIMED_POST_LOOP("calleeLocalNaming", familyCalleeLocalNaming, false);
-  VERTEX_TIMED_POST_LOOP("jointSection", familyJointSection, false);
-  VERTEX_TIMED_POST_LOOP("concatWhitespace", familyConcatWhitespace, false);
-  VERTEX_TIMED_POST_LOOP("substringIndex", familySubstringIndex, false);
-#undef VERTEX_TIMED_POST_LOOP
+  const auto uri = snapshot.uri.toString();
+  const bool parallel = ctx.prep->lines.size() >= kParallelMinLines && parallelTasksEnabled()
+    && !familyTimingEnabled() && !validateProfileEnabled() && !ctx.atCap()
+    && !cappedFiles().contains(uri);
+  if (!parallel || !runFamiliesParallel(ctx))
+  {
+    runFamiliesSerial(ctx, timer);
+    cappedFiles().set(uri, ctx.atCap());
+  }
   {
     VERTEX_PROFILE_SCOPE("postFilter");
     postFilter(ctx);

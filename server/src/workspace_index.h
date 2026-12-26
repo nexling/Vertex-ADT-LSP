@@ -85,14 +85,19 @@ public:
   [[nodiscard]] auto snapshot() const -> std::vector<std::shared_ptr<const IndexEntry>>;
   // Every indexed `# include` / `call` link whose target is `targetKey`
   // (library-relative, lowercased), in parent-key then line order. The
-  // reverse map is rebuilt lazily after any change.
+  // reverse map is rebuilt lazily after a change of some entry's links.
   [[nodiscard]] auto incomingLinks(std::string_view targetKey) const -> std::vector<IncomingLink>;
 
 private:
   mutable std::mutex mutex_;
   std::unordered_map<std::string, std::shared_ptr<const IndexEntry>> entries_;
   mutable bool reverseValid_ = false;
-  mutable std::unordered_map<std::string, std::vector<IncomingLink>> reverse_;
+  // Link target -> keys of the entries that link to it, sorted. The links
+  // themselves are read from the current entry.
+  mutable std::unordered_map<std::string, std::vector<std::string>> reverse_;
+  // Normalized absolute path -> key, rebuilt lazily after a key or path change.
+  mutable bool byPathValid_ = false;
+  mutable std::unordered_map<std::string, std::string> byPath_;
 };
 
 } // namespace vertexadt

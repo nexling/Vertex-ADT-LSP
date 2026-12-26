@@ -4,7 +4,7 @@
 // the patterns care about and, given a corpus root, every line of every ADT
 // file under it (raw, comment-stripped and trimmed).
 //
-//   regex-parity-test.exe [corpus-root]
+//   regex-parity-test.exe [corpus-root [shard shards]]
 
 #include "regex_matchers.h"
 #include "text_util.h"
@@ -37,6 +37,7 @@ struct FinderCase
   std::regex re;
   Finder finder;
   bool hasGroup;
+  std::size_t group = 1;
   std::uint64_t checked = 0;
   std::uint64_t matched = 0;
   std::uint64_t mismatches = 0;
@@ -91,6 +92,23 @@ std::string render(const std::vector<Span>& spans)
 
 constexpr int kMaxReported = 10;
 
+// Texts the oracle could not answer: `std::regex` throws on some very long
+// lines, where a hand matcher just answers.
+std::uint64_t regexGaveUp = 0;
+
+template<class Check>
+void withOracle(Check check)
+{
+  try
+  {
+    check();
+  }
+  catch (const std::regex_error&)
+  {
+    ++regexGaveUp;
+  }
+}
+
 void checkFinder(FinderCase& test, const std::string& text)
 {
   ++test.checked;
@@ -103,7 +121,8 @@ void checkFinder(FinderCase& test, const std::string& text)
     if (test.hasGroup)
     {
       want.emplace_back(pos, static_cast<std::size_t>(match.length()),
-        static_cast<std::size_t>(match.position(1)), static_cast<std::size_t>(match.length(1)));
+        static_cast<std::size_t>(match.position(test.group)),
+        static_cast<std::size_t>(match.length(test.group)));
     }
     else
     {
@@ -196,6 +215,136 @@ std::vector<FinderCase> makeFinderCases()
     .re = std::regex(R"re(\bcall\s+([^\s,(]+))re", std::regex::icase),
     .finder = &findCallWordTarget,
     .hasGroup = true});
+  cases.push_back(FinderCase{
+    .name = "callParamGet",
+    .re = std::regex(R"re((\w+)\$?\s*=\s*get\(\s*\$(\w+)\s*\))re"),
+    .finder = &findCallParamGet,
+    .hasGroup = true,
+    .group = 2});
+  cases.push_back(FinderCase{
+    .name = "stringAssign",
+    .re = std::regex(R"re(\b([A-Za-z][A-Za-z0-9_-]*)\$(?=\s*=))re"),
+    .finder = &findStringAssignName,
+    .hasGroup = true});
+  cases.push_back(FinderCase{
+    .name = "assignName",
+    .re = std::regex(R"re(\b([A-Za-z][A-Za-z0-9_-]*)\b(?:\([^)]*\))?(?!$)(?=\s*=))re"),
+    .finder = &findAssignName,
+    .hasGroup = true});
+  cases.push_back(FinderCase{
+    .name = "setName",
+    .re = std::regex(R"re(\bset\s+([A-Za-z][A-Za-z0-9_-]*)\b)re"),
+    .finder = &findSetName,
+    .hasGroup = true});
+  cases.push_back(FinderCase{
+    .name = "snippetPlaceholder",
+    .re = std::regex(R"re(\$\{\d+:([^}]*)\})re"),
+    .finder = &findSnippetPlaceholder,
+    .hasGroup = true});
+  return cases;
+}
+
+// Matchers that give one answer for the whole text: yes/no, or one capture.
+struct WholeCase
+{
+  const char* name;
+  std::regex re;
+  bool search; // regex_search, else regex_match
+  bool hasGroup;
+  std::function<std::optional<std::string_view>(std::string_view)> matcher;
+  Counters counters;
+};
+
+std::vector<WholeCase> makeWholeCases()
+{
+  const auto yesNo = [](bool (*matcher)(std::string_view)) {
+    return [matcher](std::string_view text) {
+      return matcher(text) ? std::optional<std::string_view>(std::string_view{}) : std::nullopt;
+    };
+  };
+  std::vector<WholeCase> cases;
+  cases.push_back({"callParamName", std::regex(R"re(^CALLPARAM(\d+)$)re", std::regex::icase),
+    false, true, &matchCallParamName, {}});
+  cases.push_back({"sectionMarker", std::regex(R"re(^#([A-Za-z_][A-Za-z0-9_]*)#$)re"),
+    false, true, &matchSectionMarker, {}});
+  cases.push_back({"ifThen", std::regex(R"re(if\s+.*\s+then\s+.*)re", std::regex::icase),
+    true, false, yesNo(&hasIfThen), {}});
+  cases.push_back({"localSlot", std::regex(R"re(^l\d+[A-Za-z][A-Za-z0-9_-]*\$?$)re"),
+    false, false, yesNo(&matchesLocalSlotName), {}});
+  cases.push_back({"winstyle", std::regex(R"re(^vxdbase_winstyle\b)re", std::regex::icase),
+    true, false, yesNo(&startsWithVxdbaseWinstyle), {}});
+  cases.push_back({"dbcreateOpen", std::regex(R"re(\bdbcreate\s*\()re", std::regex::icase),
+    true, false, yesNo(&hasDbcreateOpen), {}});
+  cases.push_back({"thenWord", std::regex(R"re(\bthen\b)re", std::regex::icase),
+    true, false, yesNo(&hasThenWord), {}});
+  cases.push_back({"containsThen", std::regex(R"re(then)re", std::regex::icase), true, false,
+    [](std::string_view text) {
+      return containsIgnoreCase(text, "then") ? std::optional<std::string_view>("") : std::nullopt;
+    }, {}});
+  cases.push_back({"enabledFlag", std::regex(R"re(^common_dbases\s+1\b)re", std::regex::icase), true, false,
+    [](std::string_view text) {
+      return startsWithEnabledFlag(text, "common_dbases") ? std::optional<std::string_view>("") : std::nullopt;
+    }, {}});
+  cases.push_back({"trailingAssignment", std::regex(R"re(([A-Za-z][A-Za-z0-9_]*\$?\s*=\s*$))re"), true, true,
+    [](std::string_view text) {
+      const auto start = findTrailingAssignment(text);
+      return start ? std::optional(text.substr(*start)) : std::nullopt;
+    }, {}});
+  cases.push_back({"indexedAssignment",
+    std::regex(R"re(^([A-Za-z][A-Za-z0-9_]*)(\([^()]*\))?\s*=(?!=))re"), true, true, &matchIndexedAssignment, {}});
+  const auto statement = [](bool whole) {
+    return [whole](std::string_view text) {
+      const auto match = matchStatementAssignment(text);
+      return match ? std::optional(text.substr(0, whole ? match->length : match->groupLength)) : std::nullopt;
+    };
+  };
+  cases.push_back({"statementAssignment name",
+    std::regex(R"re(^([A-Za-z_][A-Za-z0-9_]*\$?)\s*(\([^=]*\))?\s*=(?!=))re"), true, true, statement(false), {}});
+  cases.push_back({"statementAssignment",
+    std::regex(R"re(^([A-Za-z_][A-Za-z0-9_]*\$?\s*(?:\([^=]*\))?\s*=)(?!=))re"), true, true, statement(true), {}});
+  cases.push_back({"sectionKeyword", std::regex(R"re(\s+SECTION(?:OFFILE)?$)re", std::regex::icase), true, false,
+    [](std::string_view text) {
+      return withoutSectionKeyword(text).size() < text.size() ? std::optional<std::string_view>("") : std::nullopt;
+    }, {}});
+  // Names the corpus and the fuzz both assign to.
+  cases.push_back({"assignedCall a", std::regex(R"re(\ba\s*=\s*(\w+)\s*\()re"),
+    true, true, [](std::string_view text) { return matchAssignedCall(text, "a"); }, {}});
+  cases.push_back({"assignedCall P1", std::regex(R"re(\bP1\s*=\s*(\w+)\s*\()re"),
+    true, true, [](std::string_view text) { return matchAssignedCall(text, "P1"); }, {}});
+  cases.push_back({"assignedName a", std::regex(R"re(\ba\s*=\s*([a-zA-Z][a-zA-Z0-9_]*))re"),
+    true, true, [](std::string_view text) { return matchAssignedName(text, "a"); }, {}});
+  cases.push_back({"assignedName x-a", std::regex(R"re(\bx-a\s*=\s*([a-zA-Z][a-zA-Z0-9_]*))re"),
+    true, true, [](std::string_view text) { return matchAssignedName(text, "x-a"); }, {}});
+  return cases;
+}
+
+void checkWhole(WholeCase& test, const std::string& text)
+{
+  auto& counters = test.counters;
+  ++counters.checked;
+  auto start = Clock::now();
+  std::smatch match;
+  const bool found = test.search ? std::regex_search(text, match, test.re)
+                                 : std::regex_match(text, match, test.re);
+  std::optional<std::string> want;
+  if (found) want = test.hasGroup ? match[1].str() : std::string{};
+  counters.regexMs += msSince(start);
+  counters.matched += want ? 1 : 0;
+
+  start = Clock::now();
+  const auto view = test.matcher(text);
+  counters.handMs += msSince(start);
+  const auto got = view ? std::optional<std::string>(*view) : std::nullopt;
+  if (got != want && counters.mismatches++ < kMaxReported)
+  {
+    std::cerr << "MISMATCH " << test.name << " on \"" << escaped(text) << "\"\n    got:  "
+              << (got ? escaped(*got) : "none") << "\n    want: " << (want ? escaped(*want) : "none") << "\n";
+  }
+}
+
+std::vector<WholeCase>& wholeCases()
+{
+  static auto cases = makeWholeCases();
   return cases;
 }
 
@@ -256,6 +405,91 @@ const std::vector<std::string>& handCases()
     "a\xC5=1",
     "x=dbvalid(DB)",
     "ok = dwgopen_bg(p, \"x\")",
+    "a = get($CALLPARAM1)",
+    "a$=get( $callparam12 ) b=get($X)",
+    "a$ $=get($X)",
+    "a=GET($X)",
+    "=get($X)",
+    "$=get($X)",
+    "a==get($X)",
+    "a=get(X)",
+    "a=get($)",
+    "a=get($X",
+    "a\n=\nget($X)",
+    "a=get(b=get($X)",
+    "set a",
+    "set  a-b-- c",
+    "reset a",
+    "set 1a",
+    "x-a = b(1)",
+    "1-a=b",
+    "1a=b",
+    "a(1)=b",
+    "a(1=b",
+    "a(1)b=c",
+    "a-=b",
+    "a-$=b",
+    "a =1 a = b c (d)",
+    "aa = b a=_c",
+    "a=1b(c)",
+    "CALLPARAM1",
+    "callparam",
+    "CallParam12x",
+    "CALLPARAM007",
+    "#SEC#",
+    "#_a1#",
+    "#1a#",
+    "##",
+    "#a b#",
+    "#a##",
+    "l1a",
+    "l12Abc-d_$",
+    "l1",
+    "la",
+    "L1a",
+    "l1a$$",
+    "l1a-",
+    "l1$",
+    "if a then b",
+    "IF a THEN ",
+    "if a then",
+    "if then x",
+    "if  then x",
+    "if \n then x",
+    "if a\nb then x",
+    "if a\n then x",
+    "if \na then x",
+    "if a then\nif b then c",
+    "elseif x then y",
+    "ifx then y",
+    "vxdbase_winstyle",
+    "VXDBASE_WINSTYLE(1)",
+    "vxdbase_winstyle1",
+    "dbcreate (x)",
+    "xdbcreate(x) DBCREATE (x)",
+    "dbcreate",
+    "athen then_ THEN",
+    "common_dbases 1",
+    "Common_Dbases\t1 x",
+    "common_dbases 12",
+    "common_dbases1",
+    "x = 1a$ = ",
+    "9 = ",
+    "a = b = ",
+    "a(b)  (c) = d",
+    "a (b=c)=d",
+    "a()=d",
+    "a(1)==d",
+    "a(1) )=d",
+    "a$(1) =d",
+    "a$ b=d",
+    "f.prg SECTION",
+    "f.prg \t sectionoffile",
+    "SECTION",
+    " SECTION",
+    "f.prgSECTION",
+    "x(${1:in_A},${2:out_B$}) ${3}${x:4}${12:}",
+    "${1:open ${2:b}",
   };
   return cases;
 }
@@ -264,21 +498,33 @@ void runAll(std::vector<FinderCase>& finders, Counters& assign, const std::strin
 {
   for (auto& test : finders)
   {
-    checkFinder(test, text);
+    withOracle([&] { checkFinder(test, text); });
+  }
+  for (auto& test : wholeCases())
+  {
+    withOracle([&] { checkWhole(test, text); });
   }
   if (assignToo)
   {
-    checkAssignment(assign, text);
+    withOracle([&] { checkAssignment(assign, text); });
   }
 }
 
-// Random strings built from the tokens the patterns react to.
-void fuzz(std::vector<FinderCase>& finders, Counters& assign, int count)
+// Random strings built from the tokens the patterns react to. Every shard
+// generates the same strings and checks its own share.
+void fuzz(
+  std::vector<FinderCase>& finders,
+  Counters& assign,
+  int count,
+  std::uint64_t shard,
+  std::uint64_t shards)
 {
   static const std::vector<std::string> tokens = {
     "call", "CaLl", "dbcreate", "dbclose_by_name", "dbopen", "DBCLOSE", "open", "close", "dwgopen_bg",
     "dwgclose", "DwgClose", " ", " ", "\t", "\r", "\n", "\v", "\f", "(", ")", "\"", "'", "$", ",", "=", "==",
-    "_", "a", "Z", "9", "x", "\x80", "\xC5", "\xFF", "!", ";", "#", ".", "&", "\\"};
+    "_", "a", "Z", "9", "x", "\x80", "\xC5", "\xFF", "!", ";", "#", ".", "&", "\\",
+    "if", "IF", "then", "Then", "get(", "=get($", "CALLPARAM", "callparam1", "l", "1", "-", "set", "set ", "a =", "x-a", "vxdbase_winstyle",
+    "common_dbases", " 1", "SECTION", " sectionoffile", "${", "${1:", "}", ":"};
   std::mt19937 rng(20261129);
   std::uniform_int_distribution<std::size_t> pick(0, tokens.size() - 1);
   std::uniform_int_distribution<int> length(0, 12);
@@ -286,14 +532,19 @@ void fuzz(std::vector<FinderCase>& finders, Counters& assign, int count)
   {
     // A third start with a prefix that is one step from a match.
     static const std::vector<std::string> prefixes = {
-      "call(", "CALL ( ", "call(\"", "call( '", "call($", "call ( $", "call ", "dbopen(", "x=", "a$ = "};
+      "call(", "CALL ( ", "call(\"", "call( '", "call($", "call ( $", "call ", "dbopen(", "x=", "a$ = ",
+      "if ", "if a then", "a=get(", "a$ = get( $", "CALLPARAM", "#a", "l1", "vxdbase_winstyle",
+      "a(", "a$ (", "common_dbases 1", "dbcreate"};
     std::string text = i % 3 == 0 ? prefixes[(i / 3) % prefixes.size()] : std::string{};
     const auto n = length(rng);
     for (int t = 0; t < n; ++t)
     {
       text += tokens[pick(rng)];
     }
-    runAll(finders, assign, text, true);
+    if (static_cast<std::uint64_t>(i) % shards == shard)
+    {
+      runAll(finders, assign, text, true);
+    }
   }
 }
 
@@ -309,8 +560,12 @@ bool isCorpusFile(const std::filesystem::path& path)
   return extensions.contains(ext);
 }
 
-std::uint64_t corpus(std::vector<FinderCase>& finders, Counters& assign, const std::filesystem::path& root)
+// Only every `shards`-th file, from `shard`, so several processes can split
+// the corpus.
+std::uint64_t corpus(std::vector<FinderCase>& finders, Counters& assign, const std::filesystem::path& root,
+  std::uint64_t shard, std::uint64_t shards)
 {
+  std::uint64_t seen = 0;
   std::uint64_t lines = 0;
   std::uint64_t files = 0;
   std::error_code ec;
@@ -319,6 +574,10 @@ std::uint64_t corpus(std::vector<FinderCase>& finders, Counters& assign, const s
        it != last; it.increment(ec))
   {
     if (ec || !it->is_regular_file(ec) || !isCorpusFile(it->path()))
+    {
+      continue;
+    }
+    if (seen++ % shards != shard)
     {
       continue;
     }
@@ -347,7 +606,11 @@ std::uint64_t corpus(std::vector<FinderCase>& finders, Counters& assign, const s
       const std::string trimmed(trim(stripped));
       if (trimmed != raw)
       {
-        checkAssignment(assign, trimmed);
+        withOracle([&] { checkAssignment(assign, trimmed); });
+        for (auto& test : wholeCases())
+        {
+          withOracle([&] { checkWhole(test, trimmed); });
+        }
       }
       if (end == text.size()) break;
     }
@@ -367,10 +630,12 @@ int main(int argc, char** argv)
   {
     runAll(finders, assign, text, true);
   }
-  fuzz(finders, assign, 300000);
+  const std::uint64_t shards = argc > 3 ? std::stoull(argv[3]) : 1;
+  const std::uint64_t shard = argc > 3 ? std::stoull(argv[2]) : 0;
+  fuzz(finders, assign, 300000, shard, shards);
   if (argc > 1)
   {
-    corpus(finders, assign, argv[1]);
+    corpus(finders, assign, argv[1], shard, shards);
   }
 
   std::uint64_t mismatches = assign.mismatches;
@@ -384,6 +649,15 @@ int main(int argc, char** argv)
   std::cout << "assignRe: " << assign.checked << " checked, " << assign.matched << " matched, "
             << assign.mismatches << " mismatches, regex "
             << static_cast<int>(assign.regexMs) << " ms, hand " << static_cast<int>(assign.handMs) << " ms\n";
+  for (const auto& test : wholeCases())
+  {
+    const auto& counters = test.counters;
+    mismatches += counters.mismatches;
+    std::cout << test.name << ": " << counters.checked << " checked, " << counters.matched << " matched, "
+              << counters.mismatches << " mismatches, regex "
+              << static_cast<int>(counters.regexMs) << " ms, hand " << static_cast<int>(counters.handMs) << " ms\n";
+  }
+  std::cout << "regex gave up on " << regexGaveUp << " checks\n";
   std::cout << (mismatches == 0 ? "regex-parity-test: PASS" : "regex-parity-test: FAIL") << "\n";
   return mismatches == 0 ? 0 : 1;
 }
