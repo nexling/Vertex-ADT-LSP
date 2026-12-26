@@ -3,10 +3,10 @@
 	"displayName": "Vertex-ADT",
 	"description": "Vertex ADT unofficial VSCode Plugin",
 	"license": "MIT",
-	"version": "0.0.1",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/nexling/Vertex-ADT-LSP"
+	"version": "0.0.2",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nexling/Vertex-ADT-LSP"
 	},
 	"publisher": "Emil-TTM",
 	"categories": [
@@ -193,7 +193,7 @@
 					"default": true,
 					"description": "When enabled, warns when a variable is used on a line before its first assignment in the file (or before its first assignment in the same #SECTION#). Variables that are never assigned are always reported as used before declaration.."
 				},
-                "vertexadt.diagnostics.maxNumberOfProblems": {
+				"vertexadt.diagnostics.maxNumberOfProblems": {
 					"scope": "resource",
 					"type": "number",
 					"default": 100,
