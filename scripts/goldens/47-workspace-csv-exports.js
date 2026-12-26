@@ -149,7 +149,9 @@ async function withPair(fixture, extraFiles, fn) {
         await native.initialize();
         native.didChangeConfiguration({ vertexadt: BASE_SETTINGS });
         await oracle.initialize();
-        await native.waitQuiet(300);
+        // Past the server's 300 ms debounce: an export that overlaps the startup
+        // index walk reports only part of the files.
+        await native.waitQuiet(1000);
         await oracle.waitQuiet(300);
         await fn({ native, oracle, nativeRoot, nodeRoot });
         await native.shutdownAndExit();

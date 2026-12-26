@@ -37,6 +37,10 @@ cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\Tools\VsDe
 - Against the build output instead of the (possibly locked) copy: set `VERTEX_ADT_LS_EXE` first, e.g. in Bash `VERTEX_ADT_LS_EXE="server/build/Release/vertex-adt-ls.exe" npm run test:goldens 2>&1 | tail -25`
 - A new feature gets a fixture folder under `test-fixtures/` and a numbered golden in `scripts/goldens/`.
 
+## Release
+
+`npm run release -- patch` (or `minor`, `major`, `x.y.z`) from a clean `main` builds, tests, commits the version, tags, pushes and publishes a GitHub release with the `.vsix`, all on this machine (ADR 0036). Add `--dry-run` to publish nothing. It builds in its own worktree, `scratch/release`; only committed changes are included.
+
 ## Conventions
 
 - Line endings: everything is LF except `test-fixtures/`, which is stored byte-for-byte (mostly CRLF, some LF; the oracle tapes depend on the exact bytes). Keep a fixture's existing line endings when editing it.

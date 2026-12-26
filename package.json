@@ -321,7 +321,8 @@
 		"test:goldens": "node scripts/lsp-golden-harness.js",
 		"test": "node scripts/lsp-golden-harness.js",
 		"test:detection": "node --test scripts/adt-detection.test.js",
-		"package": "vsce package --target win32-x64"
+		"package": "vsce package --target win32-x64",
+		"release": "node scripts/release.js"
 	},
 	"devDependencies": {
 		"@vscode/vsce": "^3.2.1"

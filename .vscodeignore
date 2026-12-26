@@ -9,6 +9,7 @@ test-fixtures/**
 docs/**
 scripts/**
 CONTEXT.md
+CLAUDE.md
 skills-lock.json
 *.vsix
 *.png
@@ -27,4 +28,6 @@ client/out/**
 !client/out/slotSuggest.js
 !client/out/signatureFollow.js
 !client/out/adtDetection.js
+# Hover images only; the rest is held back from the public repo (.gitignore).
+ADT-documentation/**
 !ADT-documentation/*explainer.png

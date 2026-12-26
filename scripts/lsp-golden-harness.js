@@ -872,6 +872,7 @@ const FAMILY_GOLDENS = [
     '65-infinite-loops',
     '66-typed-iterators',
     '67-math-in-set-param',
+    '68-parallel-validation',
 ];
 
 async function runFamilyGoldens() {
