@@ -1,8 +1,8 @@
 #include "validate.h"
+#include "ascii.h"
 #include "utf16_text.h"
 
 #include <algorithm>
-#include <cctype>
 #include <optional>
 #include <regex>
 #include <string>
@@ -15,7 +15,7 @@ namespace {
 
 bool isJsWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 bool hasWordBoundaryAt(std::string_view text, std::size_t index)
@@ -37,8 +37,8 @@ bool startsWithWord(std::string_view text, std::string_view word, bool caseInsen
     auto want = static_cast<unsigned char>(word[i]);
     if (caseInsensitive)
     {
-      have = static_cast<unsigned char>(std::tolower(have));
-      want = static_cast<unsigned char>(std::tolower(want));
+      have = static_cast<unsigned char>(ascii::tolower(have));
+      want = static_cast<unsigned char>(ascii::tolower(want));
     }
     if (have != want)
     {
@@ -46,38 +46,6 @@ bool startsWithWord(std::string_view text, std::string_view word, bool caseInsen
     }
   }
   return hasWordBoundaryAt(text, 0) && hasWordBoundaryAt(text, word.size());
-}
-
-bool containsWord(std::string_view text, std::string_view word, bool caseInsensitive)
-{
-  if (word.empty() || text.size() < word.size())
-  {
-    return false;
-  }
-  for (std::size_t i = 0; i + word.size() <= text.size(); ++i)
-  {
-    bool match = true;
-    for (std::size_t j = 0; j < word.size(); ++j)
-    {
-      auto have = static_cast<unsigned char>(text[i + j]);
-      auto want = static_cast<unsigned char>(word[j]);
-      if (caseInsensitive)
-      {
-        have = static_cast<unsigned char>(std::tolower(have));
-        want = static_cast<unsigned char>(std::tolower(want));
-      }
-      if (have != want)
-      {
-        match = false;
-        break;
-      }
-    }
-    if (match && hasWordBoundaryAt(text, i) && hasWordBoundaryAt(text, i + word.size()))
-    {
-      return true;
-    }
-  }
-  return false;
 }
 
 std::optional<std::size_t> findWord(std::string_view text, std::string_view word, bool caseInsensitive)
@@ -95,8 +63,8 @@ std::optional<std::size_t> findWord(std::string_view text, std::string_view word
       auto want = static_cast<unsigned char>(word[j]);
       if (caseInsensitive)
       {
-        have = static_cast<unsigned char>(std::tolower(have));
-        want = static_cast<unsigned char>(std::tolower(want));
+        have = static_cast<unsigned char>(ascii::tolower(have));
+        want = static_cast<unsigned char>(ascii::tolower(want));
       }
       if (have != want)
       {
@@ -110,6 +78,11 @@ std::optional<std::size_t> findWord(std::string_view text, std::string_view word
     }
   }
   return std::nullopt;
+}
+
+bool containsWord(std::string_view text, std::string_view word, bool caseInsensitive)
+{
+  return findWord(text, word, caseInsensitive).has_value();
 }
 
 bool searchRegex(std::string_view text, const std::regex& re)
@@ -158,7 +131,7 @@ struct TextSpan
 std::size_t ifPrefixLength(std::string_view trimmed)
 {
   std::size_t i = 2;
-  while (i < trimmed.size() && std::isspace(static_cast<unsigned char>(trimmed[i])) != 0)
+  while (i < trimmed.size() && ascii::isspace(static_cast<unsigned char>(trimmed[i])) != 0)
   {
     ++i;
   }
@@ -168,7 +141,7 @@ std::size_t ifPrefixLength(std::string_view trimmed)
 // Whether `text` can end in `and`, `or`, `&&` or `||`. A cheap gate.
 bool mayEndWithLogicalOperator(std::string_view text)
 {
-  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back())) != 0)
+  while (!text.empty() && ascii::isspace(static_cast<unsigned char>(text.back())) != 0)
   {
     text.remove_suffix(1);
   }
@@ -178,7 +151,7 @@ bool mayEndWithLogicalOperator(std::string_view text)
 // Whether `text` can start with `and`, `or`, `&&` or `||` after whitespace.
 bool mayStartWithLogicalOperator(std::string_view text)
 {
-  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front())) != 0)
+  while (!text.empty() && ascii::isspace(static_cast<unsigned char>(text.front())) != 0)
   {
     text.remove_prefix(1);
   }
@@ -188,7 +161,7 @@ bool mayStartWithLogicalOperator(std::string_view text)
 // The trimmed text between `if` and the first `then`, as a span of `line`.
 auto extractIfConditionSpan(std::string_view line) -> std::optional<TextSpan>
 {
-  const auto stripped = stripValidationComment(line);
+  const auto stripped = withoutValidationComment(line);
   const auto trimmed = trim(stripped);
   if (!startsWithWord(trimmed, "if", true))
   {
@@ -297,7 +270,7 @@ bool isContinuationOperatorStart(std::string_view trimmed)
 auto getIfLogicalOperatorPlacementError(std::string_view line, bool pendingIfHeader)
   -> std::optional<std::string>
 {
-  const auto stripped = stripValidationComment(line);
+  const auto stripped = withoutValidationComment(line);
   const auto trimmed = trim(stripped);
   if (trimmed.empty())
   {
@@ -413,7 +386,7 @@ auto blankQuotedStrings(std::string_view text) -> std::string
 bool matchWordOperator(std::string_view remainder, std::string_view word, std::size_t& length)
 {
   std::size_t i = 0;
-  while (i < remainder.size() && std::isspace(static_cast<unsigned char>(remainder[i])) != 0)
+  while (i < remainder.size() && ascii::isspace(static_cast<unsigned char>(remainder[i])) != 0)
   {
     ++i;
   }
@@ -427,7 +400,7 @@ bool matchWordOperator(std::string_view remainder, std::string_view word, std::s
   }
   for (std::size_t j = 0; j < word.size(); ++j)
   {
-    if (std::tolower(static_cast<unsigned char>(remainder[i + j])) != word[j])
+    if (ascii::tolower(static_cast<unsigned char>(remainder[i + j])) != word[j])
     {
       return false;
     }
@@ -558,6 +531,10 @@ bool advancePendingIfHeaderState(std::string_view trimmedLine, bool current)
     return false;
   }
   const bool hasIf = startsWithWord(trimmedLine, "if", true);
+  if (!hasIf && !current)
+  {
+    return false;
+  }
   const bool hasThen = containsWord(trimmedLine, "then", true);
   if (hasIf && !hasThen)
   {
@@ -574,6 +551,8 @@ bool advancePendingIfHeaderState(std::string_view trimmedLine, bool current)
   return false;
 }
 
+// `hasThen` is only filled on lines that start with `if`, `inlineIfThen` only on
+// lines that start with `if` or `loop`: nothing asks on any other line.
 struct LineFlags
 {
   bool startsWithIf = false;
@@ -600,8 +579,14 @@ LineFlags classify(const PerLineState& line)
   flags.startsWithInclude = trimmed.starts_with("# include");
   flags.beginsWithIfKeyword = startsWithWord(trimmed, "if", false);
   flags.beginsWithLoopKeyword = startsWithWord(trimmed, "loop", false);
-  flags.hasThen = containsWord(line.stripped, "then", true);
-  flags.inlineIfThen = isInlineIfThen(trimmed);
+  if (flags.startsWithIf)
+  {
+    flags.hasThen = containsWord(line.stripped, "then", true);
+  }
+  if (flags.startsWithIf || flags.startsWithLoop)
+  {
+    flags.inlineIfThen = isInlineIfThen(trimmed);
+  }
   return flags;
 }
 
@@ -927,7 +912,7 @@ void checkContinuedIfHeader(ValidateContext& ctx, const PerLineState& line, cons
     ctx.append(makeDiagnostic(
       ctx,
       range,
-      line.stripped + " has an error.",
+      std::string(line.stripped) + " has an error.",
       lsp::DiagnosticSeverity::Error,
       "If statement must be followed by a then."));
   }
@@ -971,7 +956,7 @@ const IfHeaderLines& ifHeaderLinesFor(ValidateContext& ctx)
       const auto last = static_cast<std::size_t>(joined.lastLine);
       // Lines continuing any other statement are skipped, so they never
       // start a header themselves.
-      if (startsWithIfKeyword(trim(stripValidationComment(lines[i]))))
+      if (startsWithIfKeyword(trim(withoutValidationComment(lines[i]))))
       {
         for (auto k = i + 1; k <= last; ++k)
         {
@@ -1009,7 +994,7 @@ void familyLeadingDigit(ValidateContext& ctx, PerLineState& line)
   static const std::regex pattern{R"(^\s*[0-9][A-Za-z0-9_-]*\s*=\s*)"};
   std::cmatch match;
   const auto& stripped = line.stripped;
-  if (!std::regex_search(stripped.c_str(), stripped.c_str() + stripped.size(), match, pattern))
+  if (!std::regex_search(stripped.data(), stripped.data() + stripped.size(), match, pattern))
   {
     return;
   }
@@ -1058,7 +1043,7 @@ void familyIfLogicalAndMatching(ValidateContext& ctx, PerLineState& line)
     {
       const auto offset = lineStartOffset(ctx, line.index);
       const auto range = rangeFromOffsets(ctx, offset, offset + line.stripped.size());
-      auto message = line.stripped + " has an error.";
+      auto message = std::string(line.stripped) + " has an error.";
       ctx.append(makeDiagnostic(
         ctx,
         range,
@@ -1160,7 +1145,7 @@ int indentStepFor(ValidateContext& ctx)
     PerLineState line;
     line.index = i;
     line.raw = raw;
-    line.stripped = stripValidationComment(raw);
+    line.stripped = withoutValidationComment(raw);
     line.trimmed = trim(line.stripped);
     if (line.trimmed.empty())
     {

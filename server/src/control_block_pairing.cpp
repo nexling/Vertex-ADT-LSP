@@ -1,9 +1,9 @@
 #include "control_block_pairing.h"
 
+#include "ascii.h"
 #include "text_util.h"
 #include "utf16_text.h"
 
-#include <cctype>
 #include <string>
 #include <utility>
 
@@ -15,7 +15,7 @@ constexpr std::size_t kMaxHeaderLines = 20;
 bool isWordChar(char ch)
 {
   const auto c = static_cast<unsigned char>(ch);
-  return std::isalnum(c) != 0 || c == '_';
+  return ascii::isalnum(c) != 0 || c == '_';
 }
 
 // `trimmed` starts with `word` as a whole, case-sensitive word. `$` also
@@ -32,7 +32,7 @@ bool startsWithKeyword(std::string_view trimmed, std::string_view word)
 
 bool equalsIgnoreCase(char a, char b)
 {
-  return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+  return ascii::tolower(static_cast<unsigned char>(a)) == ascii::tolower(static_cast<unsigned char>(b));
 }
 
 bool containsWordIgnoreCase(std::string_view text, std::string_view word)

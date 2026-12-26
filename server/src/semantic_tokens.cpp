@@ -231,7 +231,7 @@ public:
       if (!fallback.written)
       {
         // Every hover tuple is scanned, so once per name.
-        const auto type = hoverTypeFromExtracts(prep_.live, prep_.neighborhood, name);
+        const auto type = hoverTypeFromExtracts(*prep_.live, prep_.neighborhood, name);
         fallback.tokenType = type ? tokenTypeForObjectType(*type) : 0;
       }
     }

@@ -1,12 +1,12 @@
 #include "piece_setup_sets.h"
 
+#include "ascii.h"
 #include "form_name_completion.h"
 #include "text_util.h"
 #include "vxsettings_xml.h"
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cstdint>
 #include <fstream>
 #include <iterator>
@@ -32,12 +32,12 @@ auto splitWords(std::string_view text) -> std::vector<std::string_view>
   std::size_t i = 0;
   while (i < text.size())
   {
-    while (i < text.size() && std::isspace(static_cast<unsigned char>(text[i])))
+    while (i < text.size() && ascii::isspace(static_cast<unsigned char>(text[i])))
     {
       ++i;
     }
     const auto start = i;
-    while (i < text.size() && !std::isspace(static_cast<unsigned char>(text[i])))
+    while (i < text.size() && !ascii::isspace(static_cast<unsigned char>(text[i])))
     {
       ++i;
     }

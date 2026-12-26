@@ -1,11 +1,11 @@
 #include "iterator_types.h"
 
+#include "ascii.h"
 #include "catalog/catalog.h"
 #include "command_parse.h"
 #include "regex_matchers.h"
 #include "text_util.h"
 
-#include <cctype>
 #include <optional>
 
 namespace vertexadt {
@@ -13,12 +13,12 @@ namespace {
 
 bool isWordChar(char ch)
 {
-  return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_';
+  return ascii::isalnum(static_cast<unsigned char>(ch)) || ch == '_';
 }
 
 bool isIdentifier(std::string_view text)
 {
-  if (text.empty() || !std::isalpha(static_cast<unsigned char>(text[0])))
+  if (text.empty() || !ascii::isalpha(static_cast<unsigned char>(text[0])))
   {
     return false;
   }
@@ -40,7 +40,7 @@ bool equalsIgnoreCase(std::string_view a, std::string_view b)
   }
   for (std::size_t i = 0; i < a.size(); ++i)
   {
-    if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i])))
+    if (ascii::tolower(static_cast<unsigned char>(a[i])) != ascii::tolower(static_cast<unsigned char>(b[i])))
     {
       return false;
     }

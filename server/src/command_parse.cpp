@@ -1,6 +1,6 @@
 #include "command_parse.h"
+#include "ascii.h"
 
-#include <cctype>
 #include <regex>
 #include <utility>
 
@@ -21,7 +21,7 @@ bool isMathOperator(char ch)
 
 bool isStartOfNewParam(std::string_view text)
 {
-  return !text.empty() && (std::isalpha(static_cast<unsigned char>(text[0])) || text[0] == '_'
+  return !text.empty() && (ascii::isalpha(static_cast<unsigned char>(text[0])) || text[0] == '_'
     || text[0] == '"');
 }
 
@@ -32,7 +32,7 @@ bool isEndOfParam(std::string_view text)
     return false;
   }
   const auto ch = text.back();
-  return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_' || ch == ')' || ch == ']'
+  return ascii::isalnum(static_cast<unsigned char>(ch)) || ch == '_' || ch == ')' || ch == ']'
     || ch == '"';
 }
 

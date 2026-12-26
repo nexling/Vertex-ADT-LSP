@@ -104,9 +104,8 @@ bool skipSharedPerLine(ValidateContext& ctx, PerLineState& line)
     return true;
   }
 
-  line.stripped = stripValidationComment(line.raw);
+  line.stripped = withoutValidationComment(line.raw);
   line.trimmed = trim(line.stripped);
-  line.lowercaseTrimmed = toLowerAscii(line.trimmed);
   const auto bang = findInlineBangCommentIndex(line.stripped);
   line.codeLine = bang < 0 ? line.stripped : line.stripped.substr(0, static_cast<std::size_t>(bang));
   line.indentation = -1;
@@ -148,6 +147,9 @@ struct PostLoopFamily
   bool readsIfLoop = false;
   // Often slow: started first when the families run in parallel.
   bool slow = false;
+  // Reads more of the prep than the snapshot, lines and sections. The others
+  // run while the prep is still being built.
+  bool needsFullPrep = false;
 };
 
 #define VERTEX_FAMILY(family)              \
@@ -163,14 +165,14 @@ constexpr PostLoopFamily kPostLoopFamilies[] = {
   {"leftoverIndent", VERTEX_FAMILY(familyLeftoverIndent), true, true},
   {"unusedVariables", VERTEX_FAMILY(familyUnusedVariables), false, false, true},
   {"callParamCount", VERTEX_FAMILY(familyCallParamCount), false, false, true},
-  {"crossCallTypes", VERTEX_FAMILY(familyCrossCallTypes), false, false, true},
+  {"crossCallTypes", VERTEX_FAMILY(familyCrossCallTypes), false, false, true, true},
   {"unknownSection", VERTEX_FAMILY(familyUnknownSection), false},
   {"includedFromNotFound", VERTEX_FAMILY(familyIncludedFromNotFound), true},
   {"unclosedResources", VERTEX_FAMILY(familyUnclosedResources), false, false, true},
   {"infiniteLoops", VERTEX_FAMILY(familyInfiniteLoops), false, false, true},
   {"iteratorTypes", VERTEX_FAMILY(familyIteratorTypes), false},
-  {"inFileDeclarationDuplicates", VERTEX_FAMILY(familyInFileDeclarationDuplicates), true},
-  {"redeclaration", VERTEX_FAMILY(familyRedeclaration), false},
+  {"inFileDeclarationDuplicates", VERTEX_FAMILY(familyInFileDeclarationDuplicates), true, false, false, true},
+  {"redeclaration", VERTEX_FAMILY(familyRedeclaration), false, false, false, true},
   {"localSlotsManifest", VERTEX_FAMILY(familyLocalSlotsManifest), false},
   {"calleeCommonRequirements", VERTEX_FAMILY(familyCalleeCommonRequirements), false},
   {"crossFileDeclarationConflicts", VERTEX_FAMILY(familyCrossFileDeclarationConflicts), false},
@@ -313,13 +315,22 @@ private:
   std::atomic<int>& problems_;
 };
 
-// Every family side by side, on copies of `ctx`. False when the problem cap
-// was reached or anything threw: which problems are kept then depends on the
-// serial order, so the caller starts over with the serial pass. Below the cap
-// no family can see the difference (docs/adr/0035-*).
-bool runFamiliesParallel(ValidateContext& ctx)
+// Every family side by side, on copies of `ctx`: first the text-only ones next
+// to `buildPrep`, on `textPrep` (docs/adr/0037-*), then those that read the
+// whole prep. Sets `ctx.prep` to the built prep; what `buildPrep` throws goes
+// to the caller. False when the problem cap was reached or a family threw:
+// which problems are kept then depends on the serial order, so the caller
+// starts over with the serial pass. Below the cap no family can see the
+// difference (docs/adr/0035-*).
+bool runFamiliesParallel(
+  ValidateContext& ctx,
+  const std::shared_ptr<const DocumentPrep>& textPrep,
+  const PrepProvider& buildPrep)
 {
+  ctx.prep = textPrep;
   std::atomic<int> problems{0};
+  std::atomic<bool> familyFailed{false};
+  std::shared_ptr<const DocumentPrep> fullPrep;
   const auto lineCount = static_cast<int>(ctx.prep->lines.size());
   std::vector<std::vector<OrderedDiagnostic>> outputs;
   std::vector<ParallelTask> tasks;
@@ -328,10 +339,21 @@ bool runFamiliesParallel(ValidateContext& ctx)
   std::size_t slot = 0;
   const auto addTask = [&](auto body) {
     auto& output = outputs[slot++];
-    tasks.push_back([&ctx, &problems, &output, body]() {
-      FamilyRecorder recorder(ctx, problems);
-      body(recorder);
-      output = std::move(recorder.out);
+    tasks.push_back([&ctx, &problems, &familyFailed, &output, body]() {
+      if (familyFailed)
+      {
+        return;
+      }
+      try
+      {
+        FamilyRecorder recorder(ctx, problems);
+        body(recorder);
+        output = std::move(recorder.out);
+      }
+      catch (...)
+      {
+        familyFailed = true;
+      }
     });
   };
   const auto addPostLoop = [&](std::size_t index) {
@@ -341,6 +363,7 @@ bool runFamiliesParallel(ValidateContext& ctx)
     });
   };
 
+  tasks.push_back([&]() { fullPrep = buildPrep(); });
   // The families that carry state from line to line, and those that report
   // what is left of it.
   addTask([lineCount](FamilyRecorder& recorder) {
@@ -367,13 +390,28 @@ bool runFamiliesParallel(ValidateContext& ctx)
       }
     }
   });
-  for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
-  {
-    if (kPostLoopFamilies[f].slow)
+  const auto addFamilies = [&](bool needsFullPrep) {
+    for (const bool slow : {true, false})
     {
-      addPostLoop(f);
+      for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
+      {
+        const auto& family = kPostLoopFamilies[f];
+        if (family.slow == slow && !family.readsIfLoop && family.needsFullPrep == needsFullPrep)
+        {
+          addPostLoop(f);
+        }
+      }
     }
+  };
+  addFamilies(false);
+  // The prep and the tokens request need helpers of their own meanwhile.
+  runParallel(std::exchange(tasks, {}), std::max<std::size_t>(parallelWidth() * 2 / 3, 1));
+  ctx.prep = fullPrep;
+  if (familyFailed)
+  {
+    return false;
   }
+
   // The families that look at one line (or a shared table) at a time.
   for (const auto& range : ranges)
   {
@@ -398,19 +436,9 @@ bool runFamiliesParallel(ValidateContext& ctx)
     });
   }
   addTask([](FamilyRecorder& recorder) { recorder.run(0, familyVectorToValue); });
-  for (std::size_t f = 0; f < std::size(kPostLoopFamilies); ++f)
-  {
-    if (!kPostLoopFamilies[f].slow && !kPostLoopFamilies[f].readsIfLoop)
-    {
-      addPostLoop(f);
-    }
-  }
-
-  try
-  {
-    runParallel(std::move(tasks));
-  }
-  catch (...)
+  addFamilies(true);
+  runParallel(std::move(tasks));
+  if (familyFailed)
   {
     return false;
   }
@@ -625,11 +653,12 @@ auto buildDocumentPrep(
 
   // The three steps read the text and the stores, not each other.
   const auto fillLive = [&]() {
-    prep->live = fillLiveBufferExtract(prep->snapshot.text);
-    if (stores.extracts)
-    {
-      stores.extracts->putLive(prep->snapshot.uri, prep->snapshot.version, prep->live);
-    }
+    const auto& own = prep->snapshot;
+    prep->live = stores.live
+      ? stores.live
+      : stores.extracts
+      ? stores.extracts->liveFor(own.uri, own.version, own.text)
+      : std::make_shared<const VariableExtract>(fillLiveBufferExtract(own.text));
   };
   const auto fillNeighborhood = [&]() {
     const auto state = stores.extracts
@@ -793,22 +822,37 @@ auto fullDocumentValidate(
 
   VERTEX_PROFILE_SCOPE("validate");
   FamilyTimer timer(snapshot.uri.toString());
-  {
-    VERTEX_PROFILE_SCOPE("prep");
-    ctx.prep = prepare
+  const auto buildPrep = [&]() {
+    return prepare
       ? prepare()
       : buildDocumentPrep(snapshot, ctx.settings, ctx.stores, ctx.throwIfCanceled);
-  }
-  timer.mark("prep");
+  };
   ctx.diagnostics.clear();
   ctx.problems = 0;
   ctx.pollCancel();
   const auto uri = snapshot.uri.toString();
-  const bool parallel = ctx.prep->lines.size() >= kParallelMinLines && parallelTasksEnabled()
-    && !familyTimingEnabled() && !validateProfileEnabled() && !ctx.atCap()
-    && !cappedFiles().contains(uri);
-  if (!parallel || !runFamiliesParallel(ctx))
+  // Only what the text-only families read; the rest stays empty.
+  const auto textPrep = std::make_shared<DocumentPrep>();
+  if (parallelTasksEnabled() && !familyTimingEnabled() && !validateProfileEnabled()
+    && !ctx.atCap() && !cappedFiles().contains(uri))
   {
+    textPrep->snapshot = snapshot;
+    textPrep->lines = splitLines(textPrep->snapshot.text);
+  }
+  const bool parallel = textPrep->lines.size() >= kParallelMinLines;
+  if (parallel)
+  {
+    textPrep->sections = parseFileSections(textPrep->lines);
+  }
+  if (!parallel || !runFamiliesParallel(ctx, textPrep, buildPrep))
+  {
+    if (!parallel)
+    {
+      VERTEX_PROFILE_SCOPE("prep");
+      ctx.prep = buildPrep();
+    }
+    timer.mark("prep");
+    ctx.pollCancel();
     runFamiliesSerial(ctx, timer);
     cappedFiles().set(uri, ctx.atCap());
   }

@@ -2,6 +2,8 @@
 
 #include "regex_classes.h"
 
+#include <algorithm>
+
 namespace vertexadt {
 namespace {
 
@@ -528,6 +530,76 @@ bool hasThenWord(std::string_view text)
     }
   }
   return false;
+}
+
+auto matchIfThen(std::string_view text) -> std::optional<IfThenParts>
+{
+  constexpr std::string_view kThen = "then";
+  if (!hasWordAt(text, 0, "if") || (text.size() > 2 && isRegexWord(text[2])))
+  {
+    return std::nullopt;
+  }
+  const auto hasBreak = [](std::string_view part) {
+    return std::any_of(part.begin(), part.end(), isRegexDotExcluded);
+  };
+  const auto begin = skipRegexSpace(text, 2);
+  for (auto i = begin; i + kThen.size() <= text.size(); ++i)
+  {
+    const auto after = i + kThen.size();
+    if (foldAscii(text[i]) != 't' || !hasWordAt(text, i, kThen) || !wordStartsAt(text, i)
+        || (after < text.size() && isRegexWord(text[after])))
+    {
+      continue;
+    }
+    // The lazy group stops where the space run before `then` starts.
+    auto end = i;
+    while (end > begin && isRegexSpace(text[end - 1])) --end;
+    const auto condition = text.substr(begin, end - begin);
+    if (hasBreak(condition))
+    {
+      return std::nullopt;
+    }
+    if (const auto tail = text.substr(after); !hasBreak(tail))
+    {
+      return IfThenParts{.condition = condition, .tail = tail};
+    }
+  }
+  return std::nullopt;
+}
+
+auto matchEqualsZero(std::string_view text) -> std::optional<std::string_view>
+{
+  const auto trimEnd = [&text] {
+    while (!text.empty() && isRegexSpace(text.back())) text.remove_suffix(1);
+  };
+  if (text.empty() || text.back() != '0')
+  {
+    return std::nullopt;
+  }
+  text.remove_suffix(1);
+  trimEnd();
+  if (text.size() < 2 || text.back() != '=')
+  {
+    return std::nullopt;
+  }
+  text.remove_suffix(1);
+  // `==?` takes a second `=` when that leaves something for the group.
+  if (text.size() >= 2 && text.back() == '=')
+  {
+    text.remove_suffix(1);
+  }
+  // The lazy group takes at least one byte, so a leading space stays in it.
+  while (text.size() > 1 && isRegexSpace(text.back())) text.remove_suffix(1);
+  if (std::any_of(text.begin(), text.end(), isRegexDotExcluded))
+  {
+    return std::nullopt;
+  }
+  return text;
+}
+
+bool matchesIdentifier(std::string_view text)
+{
+  return !text.empty() && !isAsciiDigit(text.front()) && regexWordRunEnd(text, 0) == text.size();
 }
 
 bool startsWithEnabledFlag(std::string_view text, std::string_view lowerWord)

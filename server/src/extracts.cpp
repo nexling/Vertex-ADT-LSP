@@ -421,13 +421,43 @@ auto scopeFor(const VariableExtract& neighborhood, const std::string& sectionNam
   return neighborhood.outsideSections;
 }
 
-void ExtractStore::putLive(const lsp::Uri& uri, int version, VariableExtract extract)
+auto ExtractStore::liveFor(const lsp::Uri& uri, int version, std::string_view text)
+  -> std::shared_ptr<const VariableExtract>
 {
-  const auto lock = std::lock_guard(mutex_);
-  live_[uriKey(uri)] = LiveSlot{
-    .version = version,
-    .extract = std::make_shared<const VariableExtract>(std::move(extract)),
+  using Extract = std::shared_ptr<const VariableExtract>;
+  const auto build = [text]() -> Extract {
+    return std::make_shared<const VariableExtract>(fillLiveBufferExtract(text));
   };
+  // A reopened document can repeat a version with other text.
+  const auto textHash = std::hash<std::string_view>{}(text);
+  std::promise<Extract> promise;
+  {
+    auto lock = std::unique_lock(mutex_);
+    auto& slot = live_[uriKey(uri)];
+    if (slot.extract.valid() && slot.version == version && slot.textHash == textHash)
+    {
+      const auto shared = slot.extract;
+      lock.unlock();
+      return shared.get();
+    }
+    if (slot.extract.valid() && slot.version > version)
+    {
+      lock.unlock();
+      return build();
+    }
+    slot = LiveSlot{.version = version, .textHash = textHash, .extract = promise.get_future().share()};
+  }
+  try
+  {
+    auto extract = build();
+    promise.set_value(extract);
+    return extract;
+  }
+  catch (...)
+  {
+    promise.set_exception(std::current_exception());
+    throw;
+  }
 }
 
 void ExtractStore::eraseLive(const lsp::Uri& uri)
@@ -436,23 +466,20 @@ void ExtractStore::eraseLive(const lsp::Uri& uri)
   live_.erase(uriKey(uri));
 }
 
-auto ExtractStore::live(const lsp::Uri& uri, int version) const
-  -> std::shared_ptr<const VariableExtract>
-{
-  const auto lock = std::lock_guard(mutex_);
-  const auto it = live_.find(uriKey(uri));
-  if (it == live_.end() || it->second.version != version)
-  {
-    return {};
-  }
-  return it->second.extract;
-}
-
 auto ExtractStore::putNeighborhood(const lsp::Uri& uri, VariableExtract extract) -> std::uint64_t
 {
+  // The background refill and the first prep after an open both fill the slot;
+  // the second one must not invalidate the prep built from the first.
+  const auto stored = neighborhood(uri);
+  const auto unchanged = stored && *stored == extract;
   const auto lock = std::lock_guard(mutex_);
   const auto key = uriKey(uri);
   auto& slot = neighborhood_[key];
+  if (unchanged && slot.extract == stored)
+  {
+    slot.dirty = false;
+    return slot.generation;
+  }
   for (const auto& path : slot.includedPaths)
   {
     auto reverse = reverseIncludes_.find(path);

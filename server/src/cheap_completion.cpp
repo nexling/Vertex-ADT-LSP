@@ -133,19 +133,6 @@ void appendUniqueExtractItems(
   }
 }
 
-const VariableExtract* liveExtract(
-  const Snapshot& snapshot,
-  const ExtractStore& extracts,
-  VariableExtract& fallback)
-{
-  if (auto installed = extracts.live(snapshot.uri, snapshot.version))
-  {
-    return installed.get();
-  }
-  fallback = fillLiveBufferExtract(snapshot.text);
-  return &fallback;
-}
-
 } // namespace
 
 auto cheapCompletion(const CheapCompletionContext& context) -> lsp::TextDocumentCompletionResult
@@ -182,8 +169,8 @@ auto cheapCompletion(const CheapCompletionContext& context) -> lsp::TextDocument
       "Creates a loop-endloop block structure"));
   }
 
-  VariableExtract fallback;
-  const auto* live = liveExtract(context.snapshot, context.extracts, fallback);
+  const auto live =
+    context.extracts.liveFor(context.snapshot.uri, context.snapshot.version, context.snapshot.text);
   const auto neighborhood = context.extracts.neighborhood(context.snapshot.uri);
   const auto* included = neighborhood.get();
   appendUniqueExtractItems(

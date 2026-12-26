@@ -1,10 +1,10 @@
 #include "substring_index.h"
 
+#include "ascii.h"
 #include "text_util.h"
 #include "utf16_text.h"
 #include "validate.h"
 
-#include <cctype>
 #include <charconv>
 #include <cstdint>
 #include <optional>
@@ -16,7 +16,7 @@ namespace {
 bool isIdentChar(char ch)
 {
   const auto byte = static_cast<unsigned char>(ch);
-  return byte >= 0x80 || std::isalnum(byte) != 0 || ch == '_';
+  return byte >= 0x80 || ascii::isalnum(byte) != 0 || ch == '_';
 }
 
 bool isBlank(char ch)
@@ -62,7 +62,7 @@ auto literalInteger(std::string_view text) -> std::optional<long long>
   }
   for (const auto ch : text)
   {
-    if (std::isdigit(static_cast<unsigned char>(ch)) == 0)
+    if (ascii::isdigit(static_cast<unsigned char>(ch)) == 0)
     {
       return std::nullopt;
     }

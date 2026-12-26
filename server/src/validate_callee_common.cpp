@@ -1,8 +1,8 @@
 #include "validate.h"
+#include "ascii.h"
 #include "regex_matchers.h"
 #include "utf16_text.h"
 
-#include <cctype>
 #include <regex>
 #include <unordered_set>
 #include <utility>
@@ -38,7 +38,7 @@ const RequirementSpec* specForDirective(std::string_view directive)
 
 bool isWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 bool isSectionKeyword(std::string_view token)
@@ -67,7 +67,7 @@ bool looksLikeStringVariable(std::string_view text)
     return false;
   }
   const auto first = static_cast<unsigned char>(trimmed.front());
-  if (!std::isalpha(first))
+  if (!ascii::isalpha(first))
   {
     return false;
   }
@@ -227,7 +227,7 @@ std::vector<std::string> parseCommaParams(std::string_view text)
       continue;
     }
     current.push_back(ch);
-    if (!std::isspace(static_cast<unsigned char>(ch)))
+    if (!ascii::isspace(static_cast<unsigned char>(ch)))
     {
       lastWasComma = false;
     }
@@ -350,7 +350,7 @@ void extractParenthesizedCallTargets(
       continue;
     }
     auto after = at + 4;
-    while (after < line.size() && std::isspace(static_cast<unsigned char>(line[after])))
+    while (after < line.size() && ascii::isspace(static_cast<unsigned char>(line[after])))
     {
       ++after;
     }
@@ -412,11 +412,11 @@ void extractSpaceFormCallTargets(
       continue;
     }
     auto after = at + 4;
-    if (after >= line.size() || !std::isspace(static_cast<unsigned char>(line[after])))
+    if (after >= line.size() || !ascii::isspace(static_cast<unsigned char>(line[after])))
     {
       continue;
     }
-    while (after < line.size() && std::isspace(static_cast<unsigned char>(line[after])))
+    while (after < line.size() && ascii::isspace(static_cast<unsigned char>(line[after])))
     {
       ++after;
     }
@@ -428,7 +428,7 @@ void extractSpaceFormCallTargets(
     while (end < line.size())
     {
       const auto ch = line[end];
-      if (std::isspace(static_cast<unsigned char>(ch)) || ch == ',' || ch == '(')
+      if (ascii::isspace(static_cast<unsigned char>(ch)) || ch == ',' || ch == '(')
       {
         break;
       }

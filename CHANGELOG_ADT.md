@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+- **Large files respond twice as fast.** After a keystroke in `walldetailing.prg` (14,800 lines), diagnostics and coloring are ready in about 28 ms instead of 56 ms, and opening it for the first time takes about 88 ms instead of 181. The `floordetailing` files (7,000–7,750 lines) now take 13–15 ms after a keystroke instead of 27–29.
+- **`if … then exit` and `if … then break` count for unclosed databases, files and drawings.** A handle still open there now gets the same warning as at a bare `exit` or `break`, e.g. `Database shtPDB is opened here and still open at exit (line 765)`. Before, the one-line form was missed.
+
 ## 2026-12-25
 - **Faster everywhere, most of all in large files.** After a keystroke in `walldetailing.prg` (14,800 lines), diagnostics and coloring are ready in about 55 ms instead of 226 ms. Files up to about 2,700 lines take 11 ms or less. Opening that file for the first time takes 177 ms instead of 420 ms, and indexing the workspace at startup takes about 0.6 seconds instead of 2.3. Hover, completion, highlighting and links are 1.5–4 times faster on the slowest files. The server now uses several processor cores for large files. What is reported is unchanged. A program file created or deleted in a folder VS Code does not watch can take up to 2 seconds to be noticed by path checks.
 

@@ -1,14 +1,15 @@
 #include "cross_call_types.h"
 
+#include "ascii.h"
 #include "command_parse.h"
 #include "included_parent_cache.h"
+#include "parallel_tasks.h"
 #include "text_util.h"
 #include "utf16_text.h"
 #include "validate.h"
 #include "workspace_index.h"
 
 #include <algorithm>
-#include <cctype>
 #include <map>
 #include <regex>
 #include <set>
@@ -29,12 +30,12 @@ const std::unordered_set<std::string_view> kVectorFamily{
 
 bool isIdentStart(char ch)
 {
-  return std::isalpha(static_cast<unsigned char>(ch)) != 0;
+  return ascii::isalpha(static_cast<unsigned char>(ch)) != 0;
 }
 
 bool isIdentChar(char ch)
 {
-  return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
+  return ascii::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
 }
 
 bool isSpace(char ch)
@@ -50,8 +51,8 @@ bool iequals(std::string_view a, std::string_view b)
   }
   for (std::size_t i = 0; i < a.size(); ++i)
   {
-    if (std::tolower(static_cast<unsigned char>(a[i]))
-      != std::tolower(static_cast<unsigned char>(b[i])))
+    if (ascii::tolower(static_cast<unsigned char>(a[i]))
+      != ascii::tolower(static_cast<unsigned char>(b[i])))
     {
       return false;
     }
@@ -415,7 +416,7 @@ void scanFormatLine(
         else
         {
           while (end < raw.size()
-            && (std::isdigit(static_cast<unsigned char>(raw[end])) || raw[end] == '.'
+            && (ascii::isdigit(static_cast<unsigned char>(raw[end])) || raw[end] == '.'
               || raw[end] == '-'))
           {
             ++end;
@@ -459,7 +460,7 @@ bool isNumberLiteral(std::string_view text)
   }
   const auto digits = [&]() {
     const auto start = i;
-    while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
+    while (i < text.size() && ascii::isdigit(static_cast<unsigned char>(text[i])))
     {
       ++i;
     }
@@ -989,6 +990,7 @@ public:
   {
     auto& node = makeNode(path, text);
     root_ = &node;
+    prefetch(node);
     for (const auto& site : node.facts->calls)
     {
       if (const auto* resolved = resolveSite(site.calleePath); resolved && resolved->norm == node.norm)
@@ -1041,6 +1043,7 @@ private:
     std::shared_ptr<const DocumentPrep> upPrep;
     // Built with parameter and receiver writes: what callers read for returns.
     std::shared_ptr<const DocumentPrep> prep;
+    std::vector<CrossCallReturnField> returnFields;
     std::unordered_map<std::string, std::string> returnTypes; // key -> agreed type
   };
 
@@ -1058,12 +1061,168 @@ private:
     }
   }
 
-  auto factsFor(const std::string& norm, const std::string& text) -> std::shared_ptr<const CallFacts>
+  auto factsFor(const std::string& norm, const std::string& text) const
+    -> std::shared_ptr<const CallFacts>
   {
     return resolver_.factsFor(norm, text);
   }
 
-  auto makeNode(const std::filesystem::path& path, std::string text) -> Node&
+  // What the walk will read of one file.
+  struct Wanted
+  {
+    std::filesystem::path path;
+    enum Stage
+    {
+      Facts, // its call facts only
+      Up,    // ensureUp
+      Full,  // ensureFull
+    } stage = Facts;
+  };
+
+  struct Fetched
+  {
+    std::string norm;
+    std::size_t textHash = 0;
+    std::shared_ptr<const VariableExtract> live;
+    std::vector<Wanted> next;
+  };
+
+  // Reads and scans the files the walk below will visit, side by side and
+  // level by level from the root, so the serial walk finds their facts, live
+  // extracts and caller-independent preps ready. Only fills caches: the walk
+  // decides everything itself (docs/adr/0037-*).
+  void prefetch(const Node& root)
+  {
+    if (!parallelTasksEnabled())
+    {
+      return;
+    }
+    std::unordered_map<std::string, int> seen{{root.norm, Wanted::Full}};
+    auto level = wantedBy(root, Wanted::Full);
+    for (const auto& site : root.facts->calls)
+    {
+      if (!site.args.empty())
+      {
+        addCallee(site, Wanted::Facts, level);
+      }
+    }
+    for (int depth = 1; depth <= kMaxDepth && !level.empty(); ++depth)
+    {
+      std::unordered_map<std::string, Wanted> merged;
+      for (auto& wanted : level)
+      {
+        auto norm = normalizeFsPath(wanted.path.string());
+        const auto known = seen.find(norm);
+        if (known != seen.end() ? known->second >= wanted.stage : seen.size() >= kMaxFiles)
+        {
+          continue;
+        }
+        seen[norm] = wanted.stage;
+        merged[std::move(norm)] = std::move(wanted);
+      }
+      std::vector<Fetched> fetched(merged.size());
+      std::vector<ParallelTask> tasks;
+      for (const auto& [norm, wanted] : merged)
+      {
+        tasks.push_back([this, &wanted, &out = fetched[tasks.size()]]() { out = fetch(wanted); });
+      }
+      runParallel(std::move(tasks));
+      level.clear();
+      for (auto& file : fetched)
+      {
+        if (file.live)
+        {
+          lives_[file.norm] = {file.textHash, std::move(file.live)};
+        }
+        std::move(file.next.begin(), file.next.end(), std::back_inserter(level));
+      }
+    }
+  }
+
+  auto fetch(const Wanted& wanted) -> Fetched
+  {
+    poll();
+    Fetched out;
+    auto text = textOf(wanted.path);
+    if (!text)
+    {
+      return out;
+    }
+    const auto node = newNode(wanted.path, std::move(*text));
+    out.norm = node->norm;
+    out.textHash = textHash(node->text);
+    if (wanted.stage == Wanted::Facts)
+    {
+      return out;
+    }
+    out.next = wantedBy(*node, wanted.stage);
+    {
+      const auto lock = std::lock_guard(resolver_.cacheMutex_);
+      if (const auto it = resolver_.preps_.find(node->norm); it != resolver_.preps_.end())
+      {
+        for (const auto& entry : it->second)
+        {
+          if (entry.textHash == out.textHash)
+          {
+            out.live = entry.prep->live;
+          }
+        }
+      }
+    }
+    if (!out.live)
+    {
+      out.live = std::make_shared<const VariableExtract>(fillLiveBufferExtract(node->text));
+    }
+    if (node->facts->params.empty())
+    {
+      // No caller can change what callees read from this file.
+      (void)prepFor(*node, injectionFor(*node, false), out.live);
+    }
+    return out;
+  }
+
+  // The files `ensureParams` and, for `Full`, `ensureReceivers` go on to.
+  auto wantedBy(const Node& node, typename Wanted::Stage stage) const -> std::vector<Wanted>
+  {
+    std::vector<Wanted> out;
+    if (!node.facts->params.empty())
+    {
+      for (const auto& target : targetsOf(node))
+      {
+        const auto it = target.key.empty() ? callersByKey_.end() : callersByKey_.find(target.key);
+        if (it == callersByKey_.end())
+        {
+          continue;
+        }
+        for (const auto& entry : it->second)
+        {
+          out.push_back(Wanted{.path = entry->identity.absPath, .stage = Wanted::Up});
+        }
+      }
+    }
+    if (stage == Wanted::Full)
+    {
+      for (const auto& receiver : node.facts->receivers)
+      {
+        addCallee(node.facts->calls[receiver.callSite], Wanted::Full, out);
+      }
+    }
+    return out;
+  }
+
+  void addCallee(const CallSiteFact& site, typename Wanted::Stage stage, std::vector<Wanted>& out) const
+  {
+    if (site.calleePath.empty() || !env_.layout)
+    {
+      return;
+    }
+    if (auto path = env_.layout->resolveVertexFilePath(site.calleePath))
+    {
+      out.push_back(Wanted{.path = std::move(*path), .stage = stage});
+    }
+  }
+
+  auto newNode(const std::filesystem::path& path, std::string text) const -> std::unique_ptr<Node>
   {
     auto node = std::make_unique<Node>();
     node->norm = normalizeFsPath(path.string());
@@ -1074,6 +1233,12 @@ private:
     node->facts = factsFor(node->norm, node->text);
     node->report = std::make_shared<CrossCallReport>();
     node->report->facts = node->facts;
+    return node;
+  }
+
+  auto makeNode(const std::filesystem::path& path, std::string text) -> Node&
+  {
+    auto node = newNode(path, std::move(text));
     auto& ref = *node;
     nodes_[ref.norm] = std::move(node);
     return ref;
@@ -1103,12 +1268,6 @@ private:
       it = resolved_.emplace(raw, std::move(value)).first;
     }
     return it->second ? &*it->second : nullptr;
-  }
-
-  auto resolvePath(std::string_view raw) -> std::optional<std::filesystem::path>
-  {
-    const auto* resolved = resolveSite(std::string(raw));
-    return resolved ? std::optional(resolved->path) : std::nullopt;
   }
 
   auto keyOf(const std::filesystem::path& path) const -> std::string
@@ -1183,7 +1342,8 @@ private:
     node->full = State::InProgress;
     ensureReceivers(*node, depth);
     node->prep = prepFor(*node, injectionFor(*node, true));
-    for (const auto& field : crossCallReturnFieldTypes(*node->prep, *node->facts, node->uri))
+    node->returnFields = crossCallReturnFieldTypes(*node->prep, *node->facts, node->uri);
+    for (const auto& field : node->returnFields)
     {
       const auto [type, conflict] = agree(field.lines);
       if (!conflict && !type.empty())
@@ -1195,8 +1355,10 @@ private:
     return node;
   }
 
-  auto prepFor(const Node& node, const CrossCallInjection& injection)
-    -> std::shared_ptr<const DocumentPrep>
+  auto prepFor(
+    const Node& node,
+    const CrossCallInjection& injection,
+    std::shared_ptr<const VariableExtract> live = nullptr) -> std::shared_ptr<const DocumentPrep>
   {
     const auto hash = textHash(node.text);
     const auto signature = injection.signature();
@@ -1232,6 +1394,12 @@ private:
     ValidateStores stores;
     stores.layout = env_.layout;
     stores.includedParents = env_.includedParents;
+    if (const auto it = lives_.find(node.norm);
+      !live && it != lives_.end() && it->second.first == hash)
+    {
+      live = it->second.second;
+    }
+    stores.live = std::move(live);
     stores.textForPath = [this, &dependencies](const std::filesystem::path& p) {
       auto text = textOf(p);
       dependencies.emplace_back(p.string(), text ? textHash(*text) : 0);
@@ -1261,7 +1429,7 @@ private:
     return prep;
   }
 
-  auto targetsOf(const Node& node) -> std::vector<Target>
+  auto targetsOf(const Node& node) const -> std::vector<Target>
   {
     std::vector<Target> targets{Target{.norm = node.norm, .key = keyOf(node.path)}};
     if (!env_.layout)
@@ -1273,7 +1441,10 @@ private:
       auto parent = env_.layout->findIncludedFile(raw);
       if (!parent)
       {
-        parent = resolvePath(stripPathQuotes(raw));
+        if (const std::string path{stripPathQuotes(raw)}; !path.empty())
+        {
+          parent = env_.layout->resolveVertexFilePath(path);
+        }
       }
       if (parent)
       {
@@ -1439,7 +1610,7 @@ private:
       {
         receiver.type = found->second;
       }
-      for (const auto& field : crossCallReturnFieldTypes(*callee->prep, *callee->facts, callee->uri))
+      for (const auto& field : callee->returnFields)
       {
         if (field.key == fact.key)
         {
@@ -1459,6 +1630,7 @@ private:
     {
       std::shared_ptr<const CallFacts> facts;
       std::string text;
+      std::vector<std::string_view> lines; // of `text`, once stored
     };
     std::unordered_map<std::string, Callee> callees;
     for (std::size_t s = 0; s < facts.calls.size(); ++s)
@@ -1488,13 +1660,13 @@ private:
           callee = Callee{.facts = factsFor(norm, *text), .text = std::move(*text)};
         }
         found = callees.emplace(norm, std::move(callee)).first;
+        found->second.lines = splitLines(found->second.text);
       }
       const auto& callee = found->second;
       if (!callee.facts)
       {
         continue;
       }
-      const auto calleeLines = splitLines(callee.text);
       const auto calleeUri = uriFromPath(*resolved);
       for (const auto& read : callee.facts->params)
       {
@@ -1513,7 +1685,7 @@ private:
           .arg = argIndex,
           .expectedType = read.commentType,
           .callee = locationOn(
-            calleeUri, calleeLines, read.line, read.commentStart, read.commentEnd, read.commentType),
+            calleeUri, callee.lines, read.line, read.commentStart, read.commentEnd, read.commentType),
         });
       }
     }
@@ -1527,6 +1699,8 @@ private:
   std::unordered_map<std::string, std::vector<std::shared_ptr<const IndexEntry>>> callersByKey_;
   std::unordered_map<std::string, std::unique_ptr<Node>> nodes_;
   std::unordered_map<std::string, std::optional<Resolved>> resolved_;
+  // Prefetched live extracts by path, with the hash of the text they are of.
+  std::unordered_map<std::string, std::pair<std::size_t, std::shared_ptr<const VariableExtract>>> lives_;
 };
 
 auto CrossCallResolver::factsFor(const std::string& norm, const std::string& text)

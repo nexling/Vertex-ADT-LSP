@@ -10,7 +10,7 @@ namespace vertexadt {
 struct CheapCompletionContext
 {
   const Snapshot& snapshot;
-  const ExtractStore& extracts;
+  ExtractStore& extracts;
   bool useExpandedSyntax = false;
 };
 

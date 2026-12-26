@@ -685,7 +685,7 @@ auto WorkspaceState::watcherGlobs() const -> std::vector<std::string>
 void WorkspaceState::scheduleExtracts(const Snapshot& snapshot, bool prefetchNeighborhood)
 {
   scheduler_.postCheapDetached([this, snapshot]() {
-    extracts_.putLive(snapshot.uri, snapshot.version, fillLiveBufferExtract(snapshot.text));
+    (void)extracts_.liveFor(snapshot.uri, snapshot.version, snapshot.text);
   });
   if (prefetchNeighborhood || extracts_.neighborhoodDirty(snapshot.uri))
   {

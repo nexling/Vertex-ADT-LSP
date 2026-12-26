@@ -1,12 +1,12 @@
 #include "program_move.h"
 
+#include "ascii.h"
 #include "dir_paths.h"
 #include "text_util.h"
 #include "utf16_text.h"
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <regex>
 #include <set>
 #include <system_error>
@@ -241,7 +241,7 @@ bool isSectionKeyword(std::string_view token)
 
 bool isWordChar(char ch)
 {
-  return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
+  return ascii::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
 }
 
 // `needle` (lowercase) in `hayLower` as a whole file name: not glued to a
@@ -336,12 +336,12 @@ auto scanMoveReferences(std::string_view text) -> std::vector<MoveReference>
       const bool quoted = token.front() == '"' || token.front() == '\'';
       auto inner = quoted ? token.substr(1, token.size() >= 2 ? token.size() - 2 : 0) : token;
       auto begin = tokenBegin + (quoted ? 1 : 0);
-      while (!inner.empty() && std::isspace(static_cast<unsigned char>(inner.front())))
+      while (!inner.empty() && ascii::isspace(static_cast<unsigned char>(inner.front())))
       {
         inner.remove_prefix(1);
         ++begin;
       }
-      while (!inner.empty() && std::isspace(static_cast<unsigned char>(inner.back())))
+      while (!inner.empty() && ascii::isspace(static_cast<unsigned char>(inner.back())))
       {
         inner.remove_suffix(1);
       }

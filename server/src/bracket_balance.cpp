@@ -1,9 +1,9 @@
 #include "bracket_balance.h"
 
+#include "ascii.h"
 #include "utf16_text.h"
 #include "validate.h"
 
-#include <cctype>
 #include <cstdint>
 #include <optional>
 
@@ -50,7 +50,7 @@ auto codeOf(std::string_view raw) -> CodeSpan
   }
   auto code = raw.substr(0, end);
   auto trimEnd = [&code] {
-    while (!code.empty() && std::isspace(static_cast<unsigned char>(code.back())) != 0)
+    while (!code.empty() && ascii::isspace(static_cast<unsigned char>(code.back())) != 0)
     {
       code.remove_suffix(1);
     }
@@ -71,7 +71,7 @@ namespace {
 
 bool isWordChar(char ch)
 {
-  return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
+  return ascii::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
 }
 
 // `name` directly before `at` (word chars, optionally ending in `$`), or empty
@@ -89,7 +89,7 @@ auto nameBefore(std::string_view code, std::size_t at) -> std::string
   {
     --start;
   }
-  if (start == wordEnd || std::isdigit(static_cast<unsigned char>(code[start])) != 0)
+  if (start == wordEnd || ascii::isdigit(static_cast<unsigned char>(code[start])) != 0)
   {
     return {};
   }

@@ -1,10 +1,10 @@
 #include "text_util.h"
 
+#include "ascii.h"
 #include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
-#include <cctype>
 #include <charconv>
 
 namespace vertexadt {
@@ -92,7 +92,7 @@ auto toLowerAscii(std::string_view text) -> std::string
   std::string out(text);
   for (char& ch : out)
   {
-    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    ch = static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch)));
   }
   return out;
 }
@@ -195,7 +195,12 @@ bool lineHasIgnoreClose(std::string_view line)
 
 auto stripValidationComment(std::string_view line) -> std::string
 {
-  return std::string(line.substr(0, validationCommentStart(line)));
+  return std::string(withoutValidationComment(line));
+}
+
+auto withoutValidationComment(std::string_view line) -> std::string_view
+{
+  return line.substr(0, validationCommentStart(line));
 }
 
 bool isSharedPerLineSkip(std::string_view raw)
@@ -426,12 +431,12 @@ namespace {
 
 bool isSuffixWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 bool isSuffixIdentStart(unsigned char ch)
 {
-  return std::isalpha(ch) != 0 || ch == '_';
+  return ascii::isalpha(ch) != 0 || ch == '_';
 }
 
 bool isSectionKeyword(std::string_view token)

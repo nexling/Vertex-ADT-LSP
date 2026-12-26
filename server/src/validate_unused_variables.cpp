@@ -1,9 +1,9 @@
 #include "validate.h"
 
+#include "ascii.h"
 #include "catalog/catalog.h"
 
 #include <algorithm>
-#include <cctype>
 #include <regex>
 #include <unordered_map>
 #include <unordered_set>
@@ -14,7 +14,7 @@ namespace {
 
 bool isJsWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 bool isAlpha(unsigned char ch)
@@ -54,7 +54,7 @@ bool startsWithKeyword(std::string_view text, std::string_view keyword)
   {
     const auto have = static_cast<unsigned char>(text[i + k]);
     const auto want = static_cast<unsigned char>(keyword[k]);
-    if (std::tolower(have) != std::tolower(want))
+    if (ascii::tolower(have) != ascii::tolower(want))
     {
       return false;
     }
@@ -96,7 +96,7 @@ std::optional<std::size_t> findKeyword(std::string_view text, std::string_view k
     {
       const auto have = static_cast<unsigned char>(text[i + k]);
       const auto want = static_cast<unsigned char>(keyword[k]);
-      if (std::tolower(have) != std::tolower(want))
+      if (ascii::tolower(have) != ascii::tolower(want))
       {
         same = false;
         break;
@@ -266,8 +266,8 @@ auto extractIfConditionFromLine(std::string_view line) -> std::optional<std::str
   {
     return std::nullopt;
   }
-  if (std::tolower(static_cast<unsigned char>(trimmed[i])) != 'i'
-      || std::tolower(static_cast<unsigned char>(trimmed[i + 1])) != 'f')
+  if (ascii::tolower(static_cast<unsigned char>(trimmed[i])) != 'i'
+      || ascii::tolower(static_cast<unsigned char>(trimmed[i + 1])) != 'f')
   {
     return std::nullopt;
   }
@@ -294,6 +294,10 @@ bool advancePendingIfHeaderState(std::string_view trimmedLine, bool currentPendi
     return false;
   }
   const auto hasIf = startsWithKeyword(trimmedLine, "if");
+  if (!hasIf && !currentPendingIfHeader)
+  {
+    return false;
+  }
   const auto hasThen = findKeyword(trimmedLine, "then").has_value();
   if (hasIf && !hasThen)
   {
@@ -826,7 +830,7 @@ auto findParenthesizedCommandSegments(std::string_view line, std::string_view co
     bool same = true;
     for (std::size_t k = 0; k < needle.size(); ++k)
     {
-      if (std::tolower(static_cast<unsigned char>(line[i + k])) != static_cast<unsigned char>(needle[k]))
+      if (ascii::tolower(static_cast<unsigned char>(line[i + k])) != static_cast<unsigned char>(needle[k]))
       {
         same = false;
         break;

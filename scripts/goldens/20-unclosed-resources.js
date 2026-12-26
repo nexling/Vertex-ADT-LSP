@@ -403,6 +403,12 @@ async function runAliasCloseGoldens(session) {
 
     const lines = async (name, text) => summary(await pullUnclosed(session, await openText(session, name, text)));
 
+    // A one-line `if … then exit` leaves the program like a bare `exit`.
+    const inlineExit = await lines('inline_exit.prg',
+        'dbopen(1) "A",1\nif !ok then exit\ndbclose(1)\n');
+    assertEqual(inlineExit.map((item) => item.line), [0], 'open handle at an inline exit');
+    assert(inlineExit[0].message.includes('still open at exit (line 2)'), `inline exit: ${inlineExit[0].message}`);
+
     assertEqual(await lines('alias_function_form.prg',
         'Cid = dbopen(Id,"ALREADY_OPEN",Cid)\n'),
     [], 'function-form ALREADY_OPEN needs no close');

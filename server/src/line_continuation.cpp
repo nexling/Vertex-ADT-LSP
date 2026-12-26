@@ -44,7 +44,7 @@ bool isContinuationCodeLine(std::string_view line)
 
 bool endsWithContinuation(std::string_view line)
 {
-  if (!isContinuationCodeLine(line))
+  if (line.find('\\') == std::string_view::npos || !isContinuationCodeLine(line))
   {
     return false;
   }

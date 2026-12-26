@@ -1,11 +1,11 @@
 #include "local_slot_rename.h"
 
+#include "ascii.h"
 #include "object_parameter_completion.h"
 #include "text_util.h"
 #include "utf16_text.h"
 
 #include <algorithm>
-#include <cctype>
 #include <set>
 #include <tuple>
 
@@ -30,8 +30,8 @@ bool equalsAsciiIgnoreCase(std::string_view a, std::string_view b)
 {
   return a.size() == b.size()
     && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
-         return std::tolower(static_cast<unsigned char>(x))
-           == std::tolower(static_cast<unsigned char>(y));
+         return ascii::tolower(static_cast<unsigned char>(x))
+           == ascii::tolower(static_cast<unsigned char>(y));
        });
 }
 
@@ -40,7 +40,7 @@ auto upper(std::string_view text) -> std::string
   std::string out(text);
   for (auto& ch : out)
   {
-    ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    ch = static_cast<char>(ascii::toupper(static_cast<unsigned char>(ch)));
   }
   return out;
 }
@@ -89,12 +89,12 @@ auto applyCasePattern(std::string_view source, std::string_view pattern) -> std:
     const auto p = pattern[i];
     if (isUpperLetter(p))
     {
-      result.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(ch))));
+      result.push_back(static_cast<char>(ascii::toupper(static_cast<unsigned char>(ch))));
     }
     else
     {
       // JS: `p === p.toLowerCase()` holds for every non-uppercase ASCII char.
-      result.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+      result.push_back(static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch))));
     }
   }
   return result;

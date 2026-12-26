@@ -123,6 +123,8 @@ struct ValidateStores
   IncludedParentCache* includedParents = nullptr;
   // Null: no cross-call types (callers' arguments, callees' return fields).
   CrossCallResolver* crossCall = nullptr;
+  // The snapshot's live extract, when the caller already has it.
+  std::shared_ptr<const VariableExtract> live;
 };
 
 struct DbcreateLineFlags
@@ -149,14 +151,14 @@ struct IfHeaderLines
   std::unordered_set<int> anyContinuation;
 };
 
+// Views into the document text.
 struct PerLineState
 {
   int index = 0;
   std::string_view raw;
-  std::string stripped;
+  std::string_view stripped;
   std::string_view trimmed;
-  std::string lowercaseTrimmed;
-  std::string codeLine;
+  std::string_view codeLine;
   int indentation = -1;
 };
 
@@ -169,7 +171,8 @@ struct DocumentPrep
   Snapshot snapshot;
   std::vector<std::string_view> lines;
   std::vector<NamedSection> sections;
-  VariableExtract live;
+  // Never null in a built prep; shared with the ExtractStore.
+  std::shared_ptr<const VariableExtract> live;
   VariableExtract neighborhood;
   TypeTimeline types;
   // Cross-call facts and resolutions this prep's timeline was built with.

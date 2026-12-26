@@ -1,10 +1,10 @@
 #include "table_validator.h"
 
+#include "ascii.h"
 #include "catalog.h"
 #include "text_util.h"
 
 #include <algorithm>
-#include <cctype>
 #include <optional>
 #include <regex>
 #include <utility>
@@ -19,7 +19,7 @@ bool isAsciiSpace(unsigned char ch)
 
 bool isWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 auto trimCopy(std::string_view text) -> std::string
@@ -42,7 +42,7 @@ auto toLowerAscii(std::string_view text) -> std::string
   std::string out(text);
   for (char& ch : out)
   {
-    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    ch = static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch)));
   }
   return out;
 }
@@ -55,8 +55,8 @@ bool equalsIgnoreCase(std::string_view left, std::string_view right)
   }
   for (std::size_t i = 0; i < left.size(); ++i)
   {
-    if (std::tolower(static_cast<unsigned char>(left[i]))
-        != std::tolower(static_cast<unsigned char>(right[i])))
+    if (ascii::tolower(static_cast<unsigned char>(left[i]))
+        != ascii::tolower(static_cast<unsigned char>(right[i])))
     {
       return false;
     }
@@ -189,7 +189,7 @@ bool isStartOfNewParam(std::string_view str)
     return false;
   }
   const auto ch = static_cast<unsigned char>(str.front());
-  return std::isalpha(ch) != 0 || ch == '_' || str.front() == '"';
+  return ascii::isalpha(ch) != 0 || ch == '_' || str.front() == '"';
 }
 
 bool isEndOfParam(std::string_view str)
@@ -199,7 +199,7 @@ bool isEndOfParam(std::string_view str)
     return false;
   }
   const auto ch = static_cast<unsigned char>(str.back());
-  return std::isalnum(ch) != 0 || ch == '_' || ch == ')' || ch == ']' || str.back() == '"';
+  return ascii::isalnum(ch) != 0 || ch == '_' || ch == ')' || ch == ']' || str.back() == '"';
 }
 
 
@@ -657,7 +657,7 @@ bool isValidMathExpressionWithCommands(std::string_view exprView)
     {
       std::string beforeParen;
       std::ptrdiff_t j = static_cast<std::ptrdiff_t>(i) - 1;
-      while (j >= 0 && (std::isalpha(static_cast<unsigned char>(expr[static_cast<std::size_t>(j)])) != 0
+      while (j >= 0 && (ascii::isalpha(static_cast<unsigned char>(expr[static_cast<std::size_t>(j)])) != 0
                         || expr[static_cast<std::size_t>(j)] == '_'))
       {
         beforeParen.insert(beforeParen.begin(), expr[static_cast<std::size_t>(j)]);
@@ -1777,7 +1777,7 @@ std::size_t leadingLogicalWord(std::string_view text)
   {
     if (text.size() >= word.size() && toLowerAscii(text.substr(0, word.size())) == word
         && (text.size() == word.size()
-            || !(std::isalnum(static_cast<unsigned char>(text[word.size()])) != 0
+            || !(ascii::isalnum(static_cast<unsigned char>(text[word.size()])) != 0
                  || text[word.size()] == '_' || text[word.size()] == '$')))
     {
       return word.size();

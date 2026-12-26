@@ -1,10 +1,10 @@
 #include "validate.h"
 
+#include "ascii.h"
 #include "local_slot_rename.h"
 #include "utf16_text.h"
 
 #include <algorithm>
-#include <cctype>
 #include <filesystem>
 #include <regex>
 #include <system_error>
@@ -132,7 +132,7 @@ auto declarationNumber(std::string_view fragment) -> std::optional<int>
     {
       return std::nullopt;
     }
-    while (idx < value.size() && std::isspace(static_cast<unsigned char>(value[idx])))
+    while (idx < value.size() && ascii::isspace(static_cast<unsigned char>(value[idx])))
     {
       ++idx;
     }

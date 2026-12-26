@@ -16,7 +16,8 @@ using ParallelTask = std::function<void()>;
 // the caller does more of the work itself. That also makes nested calls safe.
 // The first exception skips the tasks that have not started and is rethrown
 // here. With VERTEX_ADT_SERIAL=1 the tasks run in list order on the caller.
-void runParallel(std::vector<ParallelTask> tasks);
+// At most `maxHelpers` helpers join in (0: all of them).
+void runParallel(std::vector<ParallelTask> tasks, std::size_t maxHelpers = 0);
 
 // False with VERTEX_ADT_SERIAL=1.
 [[nodiscard]] bool parallelTasksEnabled();

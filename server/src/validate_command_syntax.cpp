@@ -1,4 +1,5 @@
 #include "utf16_text.h"
+#include "ascii.h"
 #include "validate.h"
 
 #include "catalog/catalog.h"
@@ -9,7 +10,6 @@
 #include "text_util.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cstdint>
 #include <optional>
 #include <regex>
@@ -27,7 +27,7 @@ bool isAsciiSpace(unsigned char ch)
 
 bool isWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 auto trimCopy(std::string_view text) -> std::string
@@ -269,11 +269,11 @@ auto hoverTypeFrom(const std::vector<HoverTuple>& tuples, std::string_view name)
 auto hoverTypeFromExtracts(const ValidateContext& ctx, std::string_view name)
   -> std::optional<std::string>
 {
-  if (auto found = hoverTypeFrom(ctx.prep->live.hoverVariables, name))
+  if (auto found = hoverTypeFrom(ctx.prep->live->hoverVariables, name))
   {
     return found;
   }
-  if (auto found = hoverTypeFrom(ctx.prep->live.hoverStringVariables, name))
+  if (auto found = hoverTypeFrom(ctx.prep->live->hoverStringVariables, name))
   {
     return found;
   }
@@ -1112,7 +1112,7 @@ void familyCommandSyntax(ValidateContext& ctx, PerLineState& line)
       reportLine = joined.locate(statementAt).line;
     }
   }
-  else if (line.lowercaseTrimmed.starts_with("if") && hasThenWord(line.stripped))
+  else if (containsIgnoreCase(line.trimmed.substr(0, 2), "if") && hasThenWord(line.stripped))
   {
     validationLine = afterThenFragment(line.stripped);
   }

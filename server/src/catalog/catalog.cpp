@@ -1,11 +1,11 @@
 #include "catalog.h"
 
+#include "ascii.h"
 #include "custom_validators.h"
 #include "generated/catalog_data.h"
 #include "table_validator.h"
 
 #include <algorithm>
-#include <cctype>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -99,7 +99,7 @@ bool isKeywordLabelIgnoreCase(std::string_view name)
       std::string lower(entry.label);
       for (char& ch : lower)
       {
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        ch = static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch)));
       }
       out.insert(std::move(lower));
     }
@@ -108,7 +108,7 @@ bool isKeywordLabelIgnoreCase(std::string_view name)
   std::string lower(name);
   for (char& ch : lower)
   {
-    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    ch = static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch)));
   }
   return labels.contains(lower);
 }

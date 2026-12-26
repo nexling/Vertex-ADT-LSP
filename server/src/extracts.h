@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -22,6 +23,8 @@ struct HoverTuple
   std::string name;
   std::optional<std::string> comment;
   std::string objectType;
+
+  bool operator==(const HoverTuple&) const = default;
 };
 
 // Where a name is assigned: 0-based line and byte offset of the name in the
@@ -32,6 +35,8 @@ struct AssignmentSite
 {
   int line = 0;
   std::size_t begin = std::string::npos;
+
+  bool operator==(const AssignmentSite&) const = default;
 };
 
 // Names a parent context makes visible to one part of a child file.
@@ -39,6 +44,8 @@ struct ScopedNames
 {
   std::unordered_set<std::string> variables;
   std::unordered_set<std::string> stringVariables;
+
+  bool operator==(const ScopedNames&) const = default;
 };
 
 struct VariableExtract
@@ -62,6 +69,8 @@ struct VariableExtract
   // match variablesSet / stringVariablesSet (string names without `$`).
   std::unordered_map<std::string, std::vector<AssignmentSite>> assignmentSites;
   std::unordered_map<std::string, std::vector<AssignmentSite>> stringAssignmentSites;
+
+  bool operator==(const VariableExtract&) const = default;
 };
 
 // The neighborhood names visible on a line in `sectionName` ("" outside every
@@ -98,12 +107,15 @@ struct NeighborhoodState
 class ExtractStore
 {
 public:
-  void putLive(const lsp::Uri& uri, int version, VariableExtract extract);
-  void eraseLive(const lsp::Uri& uri);
-  [[nodiscard]] auto live(const lsp::Uri& uri, int version) const
+  // The live extract of `text`, the buffer of `uri` at `version`. The first
+  // caller for a version builds it on its own thread; concurrent ones wait for
+  // that build. A version older than the stored one builds without storing.
+  [[nodiscard]] auto liveFor(const lsp::Uri& uri, int version, std::string_view text)
     -> std::shared_ptr<const VariableExtract>;
+  void eraseLive(const lsp::Uri& uri);
 
-  // Returns the slot's new generation.
+  // Returns the slot's generation: a new one unless `extract` equals the
+  // stored one.
   auto putNeighborhood(const lsp::Uri& uri, VariableExtract extract) -> std::uint64_t;
   void markNeighborhoodDirty(const lsp::Uri& uri);
   [[nodiscard]] bool neighborhoodDirty(const lsp::Uri& uri) const;
@@ -120,7 +132,8 @@ private:
   struct LiveSlot
   {
     int version = 0;
-    std::shared_ptr<const VariableExtract> extract;
+    std::size_t textHash = 0;
+    std::shared_future<std::shared_ptr<const VariableExtract>> extract;
   };
 
   struct NeighborhoodSlot

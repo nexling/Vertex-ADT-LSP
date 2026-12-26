@@ -1297,7 +1297,7 @@ void collectTypeTimeline(ValidateContext& ctx)
   ctx.buildingTypes->byName.clear();
   ctx.buildingTypes->iteratorItems.clear();
   CommentTypes comments;
-  ingestComments(ctx.prep->live, comments);
+  ingestComments(*ctx.prep->live, comments);
   ingestComments(ctx.prep->neighborhood, comments);
 
   ParentLinks parentLinks;
@@ -1438,7 +1438,7 @@ void familyVectorToValue(ValidateContext& ctx)
 
 auto commentObjectType(const ValidateContext& ctx, std::string_view name) -> std::string
 {
-  for (const auto* extract : {&ctx.prep->live, &ctx.prep->neighborhood})
+  for (const auto* extract : {ctx.prep->live.get(), &ctx.prep->neighborhood})
   {
     for (const auto& tuple : extract->hoverVariables)
     {

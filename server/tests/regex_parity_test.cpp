@@ -277,6 +277,19 @@ std::vector<WholeCase> makeWholeCases()
     true, false, yesNo(&hasDbcreateOpen), {}});
   cases.push_back({"thenWord", std::regex(R"re(\bthen\b)re", std::regex::icase),
     true, false, yesNo(&hasThenWord), {}});
+  cases.push_back({"ifThen condition", std::regex(R"re(^if\b\s*(.*?)\s*\bthen\b(.*)$)re", std::regex::icase),
+    false, true, [](std::string_view text) {
+      const auto parts = matchIfThen(text);
+      return parts ? std::optional(parts->condition) : std::nullopt;
+    }, {}});
+  cases.push_back({"ifThen tail", std::regex(R"re(^if\b\s*(?:.*?)\s*\bthen\b(.*)$)re", std::regex::icase),
+    false, true, [](std::string_view text) {
+      const auto parts = matchIfThen(text);
+      return parts ? std::optional(parts->tail) : std::nullopt;
+    }, {}});
+  cases.push_back({"equalsZero", std::regex(R"re(^(.+?)\s*==?\s*0$)re"), false, true, &matchEqualsZero, {}});
+  cases.push_back({"identifier", std::regex(R"re(^[A-Za-z_][A-Za-z0-9_]*$)re"),
+    false, false, yesNo(&matchesIdentifier), {}});
   cases.push_back({"containsThen", std::regex(R"re(then)re", std::regex::icase), true, false,
     [](std::string_view text) {
       return containsIgnoreCase(text, "then") ? std::optional<std::string_view>("") : std::nullopt;
@@ -469,6 +482,30 @@ const std::vector<std::string>& handCases()
     "xdbcreate(x) DBCREATE (x)",
     "dbcreate",
     "athen then_ THEN",
+    "if then",
+    "if(a)then exit",
+    "ifthen",
+    "if athen then then",
+    "if a then \r then",
+    "if \r then \n then b",
+    "if a\r then b",
+    "if a then b\r",
+    "ok=0",
+    "ok == 0",
+    "ok = = 0",
+    "ok===0",
+    "==0",
+    "=0",
+    " =0",
+    "  = 0",
+    "a=10",
+    "a\r=0",
+    "a=\r0",
+    "a=0\r",
+    "a",
+    "_a1",
+    "1a",
+    "a b",
     "common_dbases 1",
     "Common_Dbases\t1 x",
     "common_dbases 12",

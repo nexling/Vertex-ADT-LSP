@@ -1,11 +1,12 @@
 #include "call_param_sites.h"
 
+#include "ascii.h"
 #include "command_parse.h"
+#include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
 #include <cstdint>
-#include <cctype>
 #include <filesystem>
 #include <regex>
 #include <system_error>
@@ -17,7 +18,7 @@ namespace {
 
 bool isWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) || ch == '_';
+  return ascii::isalnum(ch) || ch == '_';
 }
 
 bool isAsciiSpace(unsigned char ch)
@@ -32,7 +33,7 @@ bool startsWithCall(std::string_view text, std::size_t index)
     return false;
   }
   auto eq = [](char ch, char lower) {
-    return std::tolower(static_cast<unsigned char>(ch)) == lower;
+    return ascii::tolower(static_cast<unsigned char>(ch)) == lower;
   };
   return eq(text[index], 'c') && eq(text[index + 1], 'a') && eq(text[index + 2], 'l')
     && eq(text[index + 3], 'l');
@@ -74,7 +75,10 @@ auto parseIncludeCallPathAndSection(std::string_view rawPath, std::string_view r
   std::string targetSection;
   static const std::regex pathSection{R"(^(.+?)\s+([A-Za-z_][A-Za-z0-9_]*)$)"};
   std::smatch match;
-  if (std::regex_match(pathPart, match, pathSection))
+  const auto hasSpace = std::any_of(pathPart.begin(), pathPart.end(), [](char ch) {
+    return isAsciiSpace(static_cast<unsigned char>(ch));
+  });
+  if (hasSpace && std::regex_match(pathPart, match, pathSection))
   {
     const auto token = match[2].str();
     if (!isSectionKeyword(token))
@@ -105,10 +109,8 @@ auto parseIncludeCallPathAndSection(std::string_view rawPath, std::string_view r
 
 bool looksLikeQuotedString(std::string_view part)
 {
-  static const std::regex dquote{R"("[^"]*")"};
-  static const std::regex squote{R"('[^']*')"};
-  return std::regex_search(part.begin(), part.end(), dquote)
-    || std::regex_search(part.begin(), part.end(), squote);
+  // Two of the same quote, anywhere.
+  return part.find('"') != part.rfind('"') || part.find('\'') != part.rfind('\'');
 }
 
 bool isValidStringVariable(std::string_view expr)
@@ -133,6 +135,11 @@ bool isValidCallPathParameter(std::string_view expr)
   if (trim(expr).empty())
   {
     return false;
+  }
+  if (expr.find('&') == std::string_view::npos)
+  {
+    const auto part = trim(expr);
+    return looksLikeQuotedString(part) || isValidStringVariable(part);
   }
   static const std::regex concatOp{R"(\s*&\s*)"};
   const std::string text{expr};
@@ -333,13 +340,9 @@ auto sitesOnLine(
     }
 
     auto startIndex = i;
-    const auto prefix = std::string(line.substr(0, i));
-    static const std::regex assignmentPrefix{R"(([A-Za-z][A-Za-z0-9_]*\$?)\s*=\s*$)"};
-    std::smatch assignmentMatch;
-    if (std::regex_search(prefix, assignmentMatch, assignmentPrefix)
-        && assignmentMatch.position() + assignmentMatch.length() == prefix.size())
+    if (const auto assignment = findTrailingAssignment(line.substr(0, i)))
     {
-      startIndex = prefix.size() - assignmentMatch[0].length();
+      startIndex = *assignment;
     }
 
     const auto segment = std::string(
@@ -409,9 +412,9 @@ void familyCallParamCount(ValidateContext& ctx)
       return;
     }
 
-    auto line = std::string(ctx.prep->lines[static_cast<std::size_t>(i)]);
+    auto line = ctx.prep->lines[static_cast<std::size_t>(i)];
     const auto trimmed = trim(line);
-    if (trimmed.empty() || trimmed.starts_with("!"))
+    if (trimmed.starts_with("!") || !lineHasCallToken(line))
     {
       continue;
     }
@@ -419,7 +422,7 @@ void familyCallParamCount(ValidateContext& ctx)
     {
       continue;
     }
-    line = stripValidationComment(line);
+    line = withoutValidationComment(line);
     const auto bang = findInlineBangCommentIndex(line);
     const auto codeLine = bang < 0 ? line : line.substr(0, static_cast<std::size_t>(bang));
     for (const auto& site : sitesOnLine(ctx.stores, codeLine, &memo))

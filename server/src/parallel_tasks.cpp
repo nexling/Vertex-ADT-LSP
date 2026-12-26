@@ -18,7 +18,7 @@ std::size_t helperCount()
 {
   // Half the logical processors, like the heavy workers, but never more than
   // the tasks of one validation can use.
-  return std::clamp<std::size_t>(std::thread::hardware_concurrency() / 2, 1, 7);
+  return std::clamp<std::size_t>(std::thread::hardware_concurrency() / 2, 1, 11);
 }
 
 struct TaskGroup
@@ -149,7 +149,7 @@ std::size_t parallelWidth()
   return parallelTasksEnabled() ? helperCount() + 1 : 1;
 }
 
-void runParallel(std::vector<ParallelTask> tasks)
+void runParallel(std::vector<ParallelTask> tasks, std::size_t maxHelpers)
 {
   if (tasks.size() < 2 || !parallelTasksEnabled())
   {
@@ -161,7 +161,8 @@ void runParallel(std::vector<ParallelTask> tasks)
   }
   const auto group = std::make_shared<TaskGroup>();
   group->tasks = std::move(tasks);
-  helperPool().offer(group, std::min(group->tasks.size() - 1, helperCount()));
+  const auto helpers = maxHelpers == 0 ? helperCount() : std::min(maxHelpers, helperCount());
+  helperPool().offer(group, std::min(group->tasks.size() - 1, helpers));
   group->work();
   std::exception_ptr error;
   {

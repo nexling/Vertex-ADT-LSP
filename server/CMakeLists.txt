@@ -40,6 +40,22 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(lsp-framework)
 
+# 2.0.0 starts its response pool empty and adds a thread only when two results
+# are already queued, so tokens could wait behind a running validation. Start
+# every response thread up front (docs/adr/0037-edits-reuse-unchanged-lines.md).
+set(LSP_MESSAGE_HANDLER "${lsp-framework_SOURCE_DIR}/lsp/message_handler.cpp")
+file(READ "${LSP_MESSAGE_HANDLER}" LSP_MESSAGE_HANDLER_TEXT)
+set(LSP_POOL_LAZY "m_threadPool(0, maxResponseThreads)")
+set(LSP_POOL_WARM "m_threadPool(maxResponseThreads, maxResponseThreads)")
+string(FIND "${LSP_MESSAGE_HANDLER_TEXT}" "${LSP_POOL_LAZY}" LSP_POOL_LAZY_AT)
+string(FIND "${LSP_MESSAGE_HANDLER_TEXT}" "${LSP_POOL_WARM}" LSP_POOL_WARM_AT)
+if(NOT LSP_POOL_LAZY_AT EQUAL -1)
+  string(REPLACE "${LSP_POOL_LAZY}" "${LSP_POOL_WARM}" LSP_MESSAGE_HANDLER_TEXT "${LSP_MESSAGE_HANDLER_TEXT}")
+  file(WRITE "${LSP_MESSAGE_HANDLER}" "${LSP_MESSAGE_HANDLER_TEXT}")
+elseif(LSP_POOL_WARM_AT EQUAL -1)
+  message(FATAL_ERROR "lsp-framework's response pool changed; review the thread-pool patch in CMakeLists.txt")
+endif()
+
 # Generated catalog TUs: npm run generate-catalogs, from server/catalog/*.json (CMake does not run it).
 # Custom validators (hand-maintained): abs, dbcreate, get_area_param, new_iterator, pnt_to_plane.
 # Everything but main.cpp, so tests can link the real validators and code actions.

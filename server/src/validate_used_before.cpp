@@ -53,14 +53,14 @@ const ScopedNames& neighborhoodScope(const ValidateContext& ctx, int lineIndex)
 bool inVariablesSet(const ValidateContext& ctx, int lineIndex, std::string_view name)
 {
   const std::string key(name);
-  return ctx.prep->live.variablesSet.contains(key)
+  return ctx.prep->live->variablesSet.contains(key)
     || neighborhoodScope(ctx, lineIndex).variables.contains(key);
 }
 
 bool inStringVariablesSet(const ValidateContext& ctx, int lineIndex, std::string_view name)
 {
   const std::string key(name);
-  return ctx.prep->live.stringVariablesSet.contains(key)
+  return ctx.prep->live->stringVariablesSet.contains(key)
     || neighborhoodScope(ctx, lineIndex).stringVariables.contains(key);
 }
 
@@ -636,7 +636,7 @@ lsp::Diagnostic reportProblem123(
   };
   lsp::Diagnostic diagnostic;
   diagnostic.range = range;
-  diagnostic.message = lineText + " has an error: " + inner;
+  diagnostic.message = std::string(lineText) + " has an error: " + inner;
   diagnostic.severity = lsp::DiagnosticSeverity::Warning;
   diagnostic.source = std::string("ADT-Syntax");
   diagnostic.relatedInformation = std::vector<lsp::DiagnosticRelatedInformation>{
@@ -703,7 +703,7 @@ std::string caseOnlyMatch(const ValidateContext& ctx, int lineIndex, std::string
 {
   const auto wanted = toLowerAscii(name);
   const auto& scope = neighborhoodScope(ctx, lineIndex);
-  const auto& live = stringVariable ? ctx.prep->live.stringVariablesSet : ctx.prep->live.variablesSet;
+  const auto& live = stringVariable ? ctx.prep->live->stringVariablesSet : ctx.prep->live->variablesSet;
   const auto& visible = stringVariable ? scope.stringVariables : scope.variables;
   for (const auto* names : {&live, &visible})
   {
@@ -956,8 +956,8 @@ void familyUsedBeforeDeclaration(ValidateContext& ctx, PerLineState& line)
       {
         emitUsedBeforeAssignment(ctx, line, variableName, std::string::npos, {
           variableName.ends_with('$')
-            ? SiteKey{&ctx.prep->live.stringAssignmentSites, stringVariant}
-            : SiteKey{&ctx.prep->live.assignmentSites, variableName},
+            ? SiteKey{&ctx.prep->live->stringAssignmentSites, stringVariant}
+            : SiteKey{&ctx.prep->live->assignmentSites, variableName},
         });
       }
     }
@@ -968,8 +968,8 @@ void familyUsedBeforeDeclaration(ValidateContext& ctx, PerLineState& line)
     static const std::regex dbcreateOutRe{
       R"(\bdbcreate\s*\(\s*([A-Za-z][A-Za-z0-9_]*)\s*\))",
       std::regex::icase};
-    std::smatch match;
-    if (std::regex_search(codeLine, match, dbcreateOutRe))
+    std::cmatch match;
+    if (std::regex_search(codeLine.data(), codeLine.data() + codeLine.size(), match, dbcreateOutRe))
     {
       const auto variableName = match[1].str();
       if (catalog::isKeywordLabel(variableName))
@@ -983,7 +983,7 @@ void familyUsedBeforeDeclaration(ValidateContext& ctx, PerLineState& line)
       else if (ctx.settings.warnUsedBeforeAssignment)
       {
         emitUsedBeforeAssignment(ctx, line, variableName, std::string::npos, {
-          SiteKey{&ctx.prep->live.assignmentSites, variableName},
+          SiteKey{&ctx.prep->live->assignmentSites, variableName},
         });
       }
     }
@@ -1048,7 +1048,7 @@ void familyUsedBeforeDeclaration(ValidateContext& ctx, PerLineState& line)
     else if (ctx.settings.warnUsedBeforeAssignment)
     {
       emitUsedBeforeAssignment(ctx, line, variableName, usage.begin, {
-        SiteKey{&ctx.prep->live.assignmentSites, variableName},
+        SiteKey{&ctx.prep->live->assignmentSites, variableName},
       });
     }
   }
@@ -1071,7 +1071,7 @@ void familyUsedBeforeDeclaration(ValidateContext& ctx, PerLineState& line)
     else if (ctx.settings.warnUsedBeforeAssignment)
     {
       emitUsedBeforeAssignment(ctx, line, variableName, usage.begin, {
-        SiteKey{&ctx.prep->live.stringAssignmentSites, baseName},
+        SiteKey{&ctx.prep->live->stringAssignmentSites, baseName},
       });
     }
   }

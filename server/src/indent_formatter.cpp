@@ -1,10 +1,10 @@
 #include "indent_formatter.h"
 
+#include "ascii.h"
 #include "line_continuation.h"
 #include "text_util.h"
 
 #include <algorithm>
-#include <cctype>
 #include <string>
 #include <utility>
 
@@ -14,7 +14,7 @@ namespace {
 bool isWordChar(char ch)
 {
   const auto c = static_cast<unsigned char>(ch);
-  return std::isalnum(c) != 0 || c == '_';
+  return ascii::isalnum(c) != 0 || c == '_';
 }
 
 // Same whole-word, case-sensitive rule as control-block pairing (ADR 0010):
@@ -39,7 +39,7 @@ auto findThen(std::string_view text) -> std::optional<std::size_t>
     bool match = true;
     for (std::size_t j = 0; j < word.size() && match; ++j)
     {
-      match = std::tolower(static_cast<unsigned char>(text[i + j])) == word[j];
+      match = ascii::tolower(static_cast<unsigned char>(text[i + j])) == word[j];
     }
     if (!match)
     {
@@ -75,7 +75,7 @@ bool isSectionMarker(std::string_view trimmed)
     return false;
   }
   const auto name = trimmed.substr(1, trimmed.size() - 2);
-  if (std::isdigit(static_cast<unsigned char>(name.front())) != 0)
+  if (ascii::isdigit(static_cast<unsigned char>(name.front())) != 0)
   {
     return false;
   }

@@ -48,6 +48,8 @@ private:
   char active_ = 0;
 };
 [[nodiscard]] auto stripValidationComment(std::string_view line) -> std::string;
+// The same as a view into `line`.
+[[nodiscard]] auto withoutValidationComment(std::string_view line) -> std::string_view;
 // Full-document validate's shared per-line skip, the part decided on the raw
 // line before comment stripping (bang comments, `##`, `#SECTION#`, debug,
 // messagebox, blank). Also used by control-block pairing.

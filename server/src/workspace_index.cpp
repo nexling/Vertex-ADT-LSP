@@ -1,11 +1,11 @@
 #include "workspace_index.h"
+#include "ascii.h"
 
 #include <algorithm>
 
 #include "regex_matchers.h"
 #include "text_util.h"
 
-#include <cctype>
 #include <regex>
 #include <unordered_set>
 #include <utility>
@@ -127,7 +127,7 @@ std::optional<int> declarationNumber(std::string_view fragment)
     {
       return std::nullopt;
     }
-    while (idx < value.size() && std::isspace(static_cast<unsigned char>(value[idx])))
+    while (idx < value.size() && ascii::isspace(static_cast<unsigned char>(value[idx])))
     {
       ++idx;
     }

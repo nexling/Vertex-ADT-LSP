@@ -106,6 +106,20 @@ struct SimpleAssignment
 // `std::regex_search` of `\bthen\b`, icase.
 [[nodiscard]] bool hasThenWord(std::string_view text);
 
+// `std::regex_match` of `^if\b\s*(.*?)\s*\bthen\b(.*)$`, icase.
+struct IfThenParts
+{
+  std::string_view condition; // group 1
+  std::string_view tail;      // group 2
+};
+[[nodiscard]] auto matchIfThen(std::string_view text) -> std::optional<IfThenParts>;
+
+// `std::regex_match` of `^(.+?)\s*==?\s*0$`: group 1.
+[[nodiscard]] auto matchEqualsZero(std::string_view text) -> std::optional<std::string_view>;
+
+// `std::regex_match` of `^[A-Za-z_][A-Za-z0-9_]*$`.
+[[nodiscard]] bool matchesIdentifier(std::string_view text);
+
 // `std::regex_search` of `^<lowerWord>\s+1\b`, icase (`common_dbases 1`).
 [[nodiscard]] bool startsWithEnabledFlag(std::string_view text, std::string_view lowerWord);
 

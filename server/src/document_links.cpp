@@ -1,11 +1,11 @@
 #include "document_links.h"
 
+#include "ascii.h"
 #include "definition.h"
 #include "regex_matchers.h"
 #include "text_util.h"
 
 #include <algorithm>
-#include <cctype>
 #include <fstream>
 #include <iterator>
 #include <optional>
@@ -46,7 +46,7 @@ bool isNodeAbsolute(std::string_view text)
     return true;
   }
   return text.size() >= 3
-    && std::isalpha(static_cast<unsigned char>(text[0])) != 0
+    && ascii::isalpha(static_cast<unsigned char>(text[0])) != 0
     && text[1] == ':'
     && (text[2] == '/' || text[2] == '\\');
 }
@@ -505,12 +505,12 @@ void collectPattern(
       // `#SECTION#` marker here.
       std::size_t end = 0;
       while (end < afterTrimmed.size()
-             && (std::isalnum(static_cast<unsigned char>(afterTrimmed[end])) != 0
+             && (ascii::isalnum(static_cast<unsigned char>(afterTrimmed[end])) != 0
                  || afterTrimmed[end] == '_'))
       {
         ++end;
       }
-      if (end > 0 && std::isdigit(static_cast<unsigned char>(afterTrimmed.front())) == 0)
+      if (end > 0 && ascii::isdigit(static_cast<unsigned char>(afterTrimmed.front())) == 0)
       {
         item.remainderSection = std::string(afterTrimmed.substr(0, end));
       }

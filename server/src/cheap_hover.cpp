@@ -1,5 +1,6 @@
 #include "cheap_hover.h"
 
+#include "ascii.h"
 #include "control_block_pairing.h"
 #include "piece_setup_sets.h"
 #include "utf16_text.h"
@@ -12,7 +13,6 @@
 #include "text_util.h"
 
 #include <array>
-#include <cctype>
 #include <string>
 #include <utility>
 #include <vector>
@@ -40,7 +40,7 @@ bool isJsWordChar(char16_t ch)
 
 bool isAsciiWordChar(unsigned char ch)
 {
-  return std::isalnum(ch) != 0 || ch == '_';
+  return ascii::isalnum(ch) != 0 || ch == '_';
 }
 
 bool commentTruthy(const std::optional<std::string>& comment)
@@ -122,7 +122,7 @@ std::string stripHoverMarkers(std::string text)
       {
         const auto have = static_cast<unsigned char>(withoutBrackets[i + n]);
         const auto want = static_cast<unsigned char>(kNeedle[n]);
-        if (std::toupper(have) != std::toupper(want))
+        if (ascii::toupper(have) != ascii::toupper(want))
         {
           match = false;
           break;
@@ -217,19 +217,6 @@ lsp::Hover makeHover(std::string markdown)
       .value = std::move(markdown),
     },
   };
-}
-
-const VariableExtract* liveExtract(
-  const Snapshot& snapshot,
-  const ExtractStore& extracts,
-  VariableExtract& fallback)
-{
-  if (auto installed = extracts.live(snapshot.uri, snapshot.version))
-  {
-    return installed.get();
-  }
-  fallback = fillLiveBufferExtract(snapshot.text);
-  return &fallback;
 }
 
 } // namespace
@@ -382,8 +369,8 @@ auto cheapHover(const CheapHoverContext& context) -> lsp::TextDocumentHoverResul
         context.position,
         *word);
     }
-    VariableExtract fallback;
-    const auto* live = liveExtract(context.snapshot, context.extracts, fallback);
+    const auto live =
+      context.extracts.liveFor(context.snapshot.uri, context.snapshot.version, context.snapshot.text);
     const auto neighborhood = context.extracts.neighborhood(context.snapshot.uri);
     const auto* included = neighborhood.get();
     if (const auto* row = firstTruthy(live->hoverVariables, included ? &included->hoverVariables : nullptr, *word))

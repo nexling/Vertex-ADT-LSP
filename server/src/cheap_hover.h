@@ -16,7 +16,7 @@ struct CheapHoverContext
 {
   const Snapshot& snapshot;
   lsp::Position position;
-  const ExtractStore& extracts;
+  ExtractStore& extracts;
   std::string_view extensionUri;
   // $DIR_* path hover; skipped when null.
   const LibraryLayout* layout = nullptr;

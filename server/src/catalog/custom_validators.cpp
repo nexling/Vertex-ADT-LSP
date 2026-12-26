@@ -1,7 +1,7 @@
 #include "custom_validators.h"
+#include "ascii.h"
 
 #include <algorithm>
-#include <cctype>
 #include <regex>
 #include <vector>
 
@@ -13,7 +13,7 @@ auto toLowerAscii(std::string_view text) -> std::string
   std::string out(text);
   for (char& ch : out)
   {
-    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    ch = static_cast<char>(ascii::tolower(static_cast<unsigned char>(ch)));
   }
   return out;
 }
@@ -47,7 +47,7 @@ auto splitWhitespace(std::string_view text) -> std::vector<std::string>
   std::string current;
   for (char ch : text)
   {
-    if (std::isspace(static_cast<unsigned char>(ch)))
+    if (ascii::isspace(static_cast<unsigned char>(ch)))
     {
       if (!current.empty())
       {
@@ -77,12 +77,12 @@ std::optional<std::string> validateDbcreateFieldDefinitions(std::string_view fie
 {
   auto normalized = replaceContinuations(std::string(fieldDefinitionText));
   std::size_t begin = 0;
-  while (begin < normalized.size() && std::isspace(static_cast<unsigned char>(normalized[begin])))
+  while (begin < normalized.size() && ascii::isspace(static_cast<unsigned char>(normalized[begin])))
   {
     ++begin;
   }
   std::size_t end = normalized.size();
-  while (end > begin && std::isspace(static_cast<unsigned char>(normalized[end - 1])))
+  while (end > begin && ascii::isspace(static_cast<unsigned char>(normalized[end - 1])))
   {
     --end;
   }
@@ -195,12 +195,12 @@ std::optional<ValidatorDiagnostic> validateDbcreate(const ParsedCommand& parsed)
   }
   std::size_t begin = 0;
   while (begin < fieldDefinitions.size()
-         && std::isspace(static_cast<unsigned char>(fieldDefinitions[begin])))
+         && ascii::isspace(static_cast<unsigned char>(fieldDefinitions[begin])))
   {
     ++begin;
   }
   std::size_t end = fieldDefinitions.size();
-  while (end > begin && std::isspace(static_cast<unsigned char>(fieldDefinitions[end - 1])))
+  while (end > begin && ascii::isspace(static_cast<unsigned char>(fieldDefinitions[end - 1])))
   {
     --end;
   }

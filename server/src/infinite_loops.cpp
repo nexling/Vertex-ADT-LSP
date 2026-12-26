@@ -1,11 +1,11 @@
 #include "infinite_loops.h"
 
+#include "ascii.h"
 #include "catalog/catalog.h"
 #include "regex_matchers.h"
 #include "utf16_text.h"
 
 #include <algorithm>
-#include <cctype>
 #include <regex>
 #include <tuple>
 #include <unordered_map>
@@ -20,13 +20,13 @@ constexpr int kMaxIncludeDepth = 16;
 bool isIdentStart(char ch)
 {
   const auto c = static_cast<unsigned char>(ch);
-  return std::isalpha(c) != 0 || c == '_';
+  return ascii::isalpha(c) != 0 || c == '_';
 }
 
 bool isIdentChar(char ch)
 {
   const auto c = static_cast<unsigned char>(ch);
-  return std::isalnum(c) != 0 || c == '_';
+  return ascii::isalnum(c) != 0 || c == '_';
 }
 
 // `text` starts with `word` as a whole, case-sensitive word (`$` counts as a
@@ -43,7 +43,7 @@ bool startsWithKeyword(std::string_view text, std::string_view word)
 bool equalsIgnoreCase(std::string_view a, std::string_view b)
 {
   return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
-    return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+    return ascii::tolower(static_cast<unsigned char>(x)) == ascii::tolower(static_cast<unsigned char>(y));
   });
 }
 
@@ -164,7 +164,7 @@ std::vector<Ident> identifiers(std::string_view text)
       continue;
     }
     if (inQuotes || !isIdentStart(ch)
-      || (i > 0 && (std::isdigit(static_cast<unsigned char>(text[i - 1])) != 0 || text[i - 1] == '.')))
+      || (i > 0 && (ascii::isdigit(static_cast<unsigned char>(text[i - 1])) != 0 || text[i - 1] == '.')))
     {
       ++i;
       continue;
@@ -186,6 +186,25 @@ std::vector<Ident> identifiers(std::string_view text)
     out.push_back(Ident{.name = text.substr(start, i - start), .call = j < text.size() && text[j] == '('});
   }
   return out;
+}
+
+// The identifier `text` starts with (a trailing `$` included), or empty.
+std::string_view leadingIdentifier(std::string_view text)
+{
+  if (text.empty() || !isIdentStart(text.front()))
+  {
+    return {};
+  }
+  std::size_t end = 1;
+  while (end < text.size() && isIdentChar(text[end]))
+  {
+    ++end;
+  }
+  if (end < text.size() && text[end] == '$')
+  {
+    ++end;
+  }
+  return text.substr(0, end);
 }
 
 bool isOperatorWord(std::string_view name)
@@ -444,13 +463,14 @@ private:
       {
         continue;
       }
-      auto code = stripValidationComment(raw);
+      auto code = withoutValidationComment(raw);
+      std::string joined;
       // Join `\` continuations into one logical statement.
       const int startLine = i;
       while (true)
       {
-        auto view = std::string_view(code);
-        while (!view.empty() && std::isspace(static_cast<unsigned char>(view.back())) != 0)
+        auto view = code;
+        while (!view.empty() && ascii::isspace(static_cast<unsigned char>(view.back())) != 0)
         {
           view.remove_suffix(1);
         }
@@ -458,8 +478,10 @@ private:
         {
           break;
         }
-        code = std::string(view.substr(0, view.size() - 1)) + " "
-          + std::string(trim(stripValidationComment(lines[static_cast<std::size_t>(i + 1)])));
+        auto next = std::string(view.substr(0, view.size() - 1)) + " ";
+        next += trim(withoutValidationComment(lines[static_cast<std::size_t>(i + 1)]));
+        joined = std::move(next);
+        code = joined;
         ++i;
       }
       const auto trimmed = trim(code);
@@ -652,6 +674,10 @@ private:
 
   void handleStatements(std::string_view text, const LineRef& ref)
   {
+    if (stack_.empty())
+    {
+      return;
+    }
     for (const auto piece : splitTopLevel(text, ';'))
     {
       handleStatement(trim(piece), ref);
@@ -724,22 +750,20 @@ private:
     {
       markChanged(s.substr(0, match->groupLength));
       const auto rhs = trim(s.substr(match->length));
-      const auto ids = identifiers(rhs);
       // `X = cmd(...) ...`: the command may write its output arguments.
-      if (!ids.empty() && ids.front().name.data() == rhs.data() && isCatalogedCommand(ids.front().name))
+      if (const auto name = leadingIdentifier(rhs); !name.empty() && isCatalogedCommand(name))
       {
-        applyInvocation(ids.front().name, rhs.substr(ids.front().name.size()));
+        applyInvocation(name, rhs.substr(name.size()));
       }
       return;
     }
 
     // A statement-level command.
-    const auto ids = identifiers(s);
-    if (ids.empty() || ids.front().name.data() != s.data())
+    const auto name = leadingIdentifier(s);
+    if (name.empty())
     {
       return;
     }
-    const auto name = ids.front().name;
     const auto rest = s.substr(name.size());
     if (isCatalogedCommand(name) || keywordFor(name))
     {
