@@ -3,7 +3,7 @@
 	"displayName": "Vertex-ADT",
 	"description": "Vertex ADT unofficial VSCode Plugin",
 	"license": "MIT",
-	"version": "0.0.3",
+	"version": "0.0.4",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/nexling/Vertex-ADT-LSP"
