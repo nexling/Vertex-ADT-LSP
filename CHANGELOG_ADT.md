@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01
+- **Variables named like `looplen` no longer cause false loop warnings.** A line such as `looplen = dblen` was counted as a `loop`, so a balanced file got `loop without matching endloop` and `endloop at different indentation level`, often far from that line. `if`, `else`, `endif`, `loop` and `endloop` now only count as whole words, so names like `elsewhere` and `loop$` are safe too.
+
 ## 2026-12-26
 - **Large files respond twice as fast.** After a keystroke in `walldetailing.prg` (14,800 lines), diagnostics and coloring are ready in about 28 ms instead of 56 ms, and opening it for the first time takes about 88 ms instead of 181. The `floordetailing` files (7,000–7,750 lines) now take 13–15 ms after a keystroke instead of 27–29.
 - **`if … then exit` and `if … then break` count for unclosed databases, files and drawings.** A handle still open there now gets the same warning as at a bare `exit` or `break`, e.g. `Database shtPDB is opened here and still open at exit (line 765)`. Before, the one-line form was missed.

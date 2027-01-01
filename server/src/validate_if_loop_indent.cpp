@@ -561,24 +561,28 @@ struct LineFlags
   bool startsWithEndloop = false;
   bool startsWithElse = false;
   bool startsWithInclude = false;
-  bool beginsWithIfKeyword = false;
-  bool beginsWithLoopKeyword = false;
   bool hasThen = false;
   bool inlineIfThen = false;
 };
+
+// `word` as the whole first word, case-sensitive; `$` continues the word
+// (ADR 0013), so `looplen = 1` and `loop$ = ""` are assignments.
+bool startsWithKeyword(std::string_view trimmed, std::string_view word)
+{
+  return startsWithWord(trimmed, word, false)
+    && (trimmed.size() == word.size() || trimmed[word.size()] != '$');
+}
 
 LineFlags classify(const PerLineState& line)
 {
   LineFlags flags;
   const auto trimmed = line.trimmed;
-  flags.startsWithIf = trimmed.starts_with("if");
-  flags.startsWithEndif = trimmed.starts_with("endif");
-  flags.startsWithLoop = trimmed.starts_with("loop");
-  flags.startsWithEndloop = trimmed.starts_with("endloop");
-  flags.startsWithElse = trimmed.starts_with("else");
+  flags.startsWithIf = startsWithKeyword(trimmed, "if");
+  flags.startsWithEndif = startsWithKeyword(trimmed, "endif");
+  flags.startsWithLoop = startsWithKeyword(trimmed, "loop");
+  flags.startsWithEndloop = startsWithKeyword(trimmed, "endloop");
+  flags.startsWithElse = startsWithKeyword(trimmed, "else");
   flags.startsWithInclude = trimmed.starts_with("# include");
-  flags.beginsWithIfKeyword = startsWithWord(trimmed, "if", false);
-  flags.beginsWithLoopKeyword = startsWithWord(trimmed, "loop", false);
   if (flags.startsWithIf)
   {
     flags.hasThen = containsWord(line.stripped, "then", true);
@@ -709,10 +713,10 @@ void updateStacksSilently(ValidateContext& ctx, const PerLineState& line, const 
     state.loopStack.pop_back();
   }
 
-  if ((flags.beginsWithIfKeyword || flags.beginsWithLoopKeyword) && !flags.inlineIfThen)
+  if ((flags.startsWithIf || flags.startsWithLoop) && !flags.inlineIfThen)
   {
     state.indentStack.push_back(
-      IfLoopIndentState::IndentFrame{.opener = line.indentation, .isLoop = flags.beginsWithLoopKeyword});
+      IfLoopIndentState::IndentFrame{.opener = line.indentation, .isLoop = flags.startsWithLoop});
   }
   else if (flags.startsWithEndif || flags.startsWithEndloop || flags.startsWithElse)
   {
@@ -792,13 +796,6 @@ void matchLoopEndloop(ValidateContext& ctx, const PerLineState& line, const Line
       lsp::DiagnosticSeverity::Warning));
   }
   stack.pop_back();
-}
-
-// `if` as the first word, case-sensitive; `$` continues the word (ADR 0013).
-bool startsWithIfKeyword(std::string_view trimmed)
-{
-  return trimmed.starts_with("if")
-    && (trimmed.size() == 2 || (!isJsWordChar(static_cast<unsigned char>(trimmed[2])) && trimmed[2] != '$'));
 }
 
 bool isIfHeaderContinuation(ValidateContext& ctx, int line)
@@ -956,7 +953,7 @@ const IfHeaderLines& ifHeaderLinesFor(ValidateContext& ctx)
       const auto last = static_cast<std::size_t>(joined.lastLine);
       // Lines continuing any other statement are skipped, so they never
       // start a header themselves.
-      if (startsWithIfKeyword(trim(withoutValidationComment(lines[i]))))
+      if (startsWithKeyword(trim(withoutValidationComment(lines[i])), "if"))
       {
         for (auto k = i + 1; k <= last; ++k)
         {
@@ -1113,7 +1110,7 @@ namespace {
 
 bool opensIndentBlock(const LineFlags& flags)
 {
-  return (flags.beginsWithIfKeyword || flags.beginsWithLoopKeyword) && !flags.inlineIfThen;
+  return (flags.startsWithIf || flags.startsWithLoop) && !flags.inlineIfThen;
 }
 
 // The file's indent step (docs/adr/0026-native-over-indent-warnings.md): the
@@ -1310,7 +1307,7 @@ void familyIndentLine(ValidateContext& ctx, PerLineState& line)
   if (opensIndentBlock(flags))
   {
     stack.push_back(
-      IfLoopIndentState::IndentFrame{.opener = line.indentation, .isLoop = flags.beginsWithLoopKeyword});
+      IfLoopIndentState::IndentFrame{.opener = line.indentation, .isLoop = flags.startsWithLoop});
   }
 }
 

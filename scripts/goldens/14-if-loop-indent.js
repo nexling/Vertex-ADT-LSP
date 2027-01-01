@@ -216,21 +216,25 @@ async function run(session) {
     `extra endloop: ${dump(extraEndloop.items)}`
   );
 
-  const elsewhere = await pull(session, 'elsewhere = 1\n', 'elsewhere');
-  assert(
-    hasRelated(
-      elsewhere.items,
-      "Found an 'endif', 'endloop', or 'else' without a matching 'if' or 'loop'.",
-      0
-    ),
-    `elsewhere prefix-else: ${dump(elsewhere.items)}`
-  );
+  // Block keywords are whole words: names that only start with one open or close nothing.
+  const blockMessage = /matching|different indentation|indented|line up/;
+  const prefixNames = ['looplen', 'loop_n', 'loop$', 'ifdef', 'if$', 'elsewhere', 'else$', 'endifx', 'endif$', 'endloops', 'endloop$'];
+  for (const name of prefixNames) {
+    const value = name.endsWith('$') ? '"a"' : '1';
+    const text = `loop 2\n  ${name} = ${value}\n  if A = 1 then\n    loop 3\n      B = 1\n    endloop\n  endif\nendloop\n`;
+    const result = await pull(session, text, `prefix_${name.replace('$', '_str')}`);
+    assert(
+      !result.items.some((item) => blockMessage.test(related(item))),
+      `${name} is not a block keyword: ${dump(result.items)}`
+    );
+  }
 
-  const ifdef = await pull(session, 'ifdef x\n', 'ifdef');
-  assert(hasRelated(ifdef.items, 'if without matching endif', 0), `ifdef leftover if: ${dump(ifdef.items)}`);
+  // The same name must not hide a real unclosed loop, which is reported on its own line.
+  const prefixUnclosed = await pull(session, 'looplen = 1\nloop looplen\n  B = 1\n', 'prefix_unclosed');
   assert(
-    !ifdef.items.some((item) => String(related(item)).includes("Found ")),
-    `ifdef should not leftover-indent: ${dump(ifdef.items)}`
+    prefixUnclosed.items.filter((item) => related(item) === 'loop without matching endloop').length === 1 &&
+      hasRelated(prefixUnclosed.items, 'loop without matching endloop', 1),
+    `looplen before an unclosed loop: ${dump(prefixUnclosed.items)}`
   );
 
   const inlineEndif = await pull(session, 'if A = 1 and B = 2 then C = 3\nendif\n', 'inline_endif');

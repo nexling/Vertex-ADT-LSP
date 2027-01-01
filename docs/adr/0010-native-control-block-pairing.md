@@ -7,7 +7,7 @@ Hovering `endif` used to show only the catalog line, and VS Code's built-in word
 - One on-demand pass over the live buffer, current file only. Pairing does not follow `# include` or `##included_from`.
 - Lines are skipped and stripped the same way as in full-document validate: the shared per-line skip (`isSharedPerLineSkip` in `text_util`, also used by `validate.cpp`), then `;!` comment stripping.
 - Keywords are case-sensitive and must open the trimmed line. An inline if-then (`isInlineIfThen`, now shared with the validator) opens no block. `else` attaches to the innermost open `if`. The if and loop stacks are independent, as in the validator.
-- **Divergence from the validator:** keywords must be whole words. `endiffoo`, `elsewhere = 1`, `loopn` and `if$` are not keywords. The validator uses prefix matching for its stacks, so in those rare lines the validator and the hover can disagree. Hover is the more useful of the two here, and changing the validator would move existing diagnostics.
+- **Whole words:** `endiffoo`, `elsewhere = 1`, `loopn` and `if$` are not keywords. The validator follows the same rule since 2027-01-01. Before that it matched prefixes, as the Node server did, and `looplen = dblen` in `walldetailing.prg` gave false `loop without matching endloop` warnings.
 - Unlike the validator, the pass ignores `maxNumberOfProblems` and pairs inside verification-ignored sections such as `#EDIT_FORM#`.
 
 ## Hover
